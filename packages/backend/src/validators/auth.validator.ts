@@ -1,11 +1,12 @@
 import { body } from "express-validator";
+import { solanaAddressRegex } from "../constants";
 
 export const userAuthValidator = [
   body("address")
     .isString()
     .withMessage("Address must be a string")
-    .isLength({ min: 48, max: 48 })
-    .withMessage("Invalid TON wallet address length"),
+    .matches(solanaAddressRegex)
+    .withMessage("Invalid Solana wallet address"),
   body("signature")
     .isString()
     .withMessage("Signature must be a string")

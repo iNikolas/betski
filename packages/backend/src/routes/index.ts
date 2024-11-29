@@ -1,10 +1,10 @@
 import express from "express";
-import userRoutes from "./user";
 import authRoutes from "./auth";
+import userRoutes from "./user";
 
 const routes = express.Router();
 
-routes.use("/user", userRoutes);
 routes.use("/auth", authRoutes);
+routes.use("/user", userRoutes);
 
 export default routes;

@@ -12,7 +12,7 @@ export const userSchema = new Schema<IUserDoc>(
     address: { type: String, unique: true },
     email: {
       type: String,
-      required: true,
+      required: false,
       unique: true,
       lowercase: true,
       trim: true,

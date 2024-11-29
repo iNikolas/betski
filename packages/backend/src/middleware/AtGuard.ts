@@ -17,7 +17,7 @@ const AtGuard = async (req: any, res: Response, next: NextFunction) => {
     const decoded = jwt.verify(token, process.env.AT_SECRET as string);
     req.user = decoded;
 
-    const user = await UserModel.findOne({ email: req.user.address });
+    const user = await UserModel.findOne({ address: req.user.address });
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }

@@ -16,7 +16,7 @@ const RtGuard = async (req: any, res: Response, next: NextFunction) => {
       process.env.RT_SECRET as string
     ) as IUserDoc;
 
-    const user = await UserModel.findOne({ email: decoded.address });
+    const user = await UserModel.findOne({ address: decoded.address });
     if (!user) {
       return res.status(403).json({ message: "Access denied: User not found" });
     }
