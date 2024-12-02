@@ -5,6 +5,26 @@ export interface IUserDoc extends Document {
   email: string;
   name: string;
   refreshToken: string;
+  wallets: {
+    evm: {
+      address: string;
+      privateKey: string;
+      mnemonic: string | null;
+    };
+    bitcoin: {
+      address: string;
+      privateKey: string;
+      mnemonic: string;
+    };
+    tron: {
+      privateKey: string;
+      publicKey: string;
+      address: {
+        base58: string;
+        hex: string;
+      };
+    };
+  };
 }
 
 export const userSchema = new Schema<IUserDoc>(
@@ -19,6 +39,26 @@ export const userSchema = new Schema<IUserDoc>(
     },
     name: { type: String, required: false },
     refreshToken: { type: String, default: "" },
+    wallets: {
+      evm: {
+        address: { type: String, required: true },
+        privateKey: { type: String, required: true },
+        mnemonic: { type: String, default: null },
+      },
+      bitcoin: {
+        address: { type: String, required: true },
+        privateKey: { type: String, required: true },
+        mnemonic: { type: String, required: true },
+      },
+      tron: {
+        privateKey: { type: String, required: true },
+        publicKey: { type: String, required: true },
+        address: {
+          base58: { type: String, required: true },
+          hex: { type: String, required: true },
+        },
+      },
+    },
   },
   { timestamps: false }
 );

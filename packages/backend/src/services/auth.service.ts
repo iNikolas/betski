@@ -3,6 +3,12 @@ import bcrypt from "bcrypt";
 import { Mutex } from "async-mutex";
 import { UserModel } from "../models/User";
 import jwtService from "../services/jwt.service";
+import {
+  encrypt,
+  generateBitcoinWallet,
+  generateEVMWallet,
+  generateTronWallet,
+} from "../utils";
 
 class AuthService {
   private refreshMutex = new Mutex();
@@ -11,11 +17,29 @@ class AuthService {
     try {
       let user = await UserModel.findOne({ address });
       if (!user) {
+        const evmWallet = await generateEVMWallet();
+        const bitcoinWallet = await generateBitcoinWallet();
+        const tronWallet = await generateTronWallet();
+
         const newUser = new UserModel({
           address,
           email: "",
           name: "",
           refreshToken: "",
+          wallets: {
+            evm: {
+              ...evmWallet,
+              privateKey: encrypt(evmWallet.privateKey),
+            },
+            bitcoin: {
+              ...bitcoinWallet,
+              privateKey: encrypt(bitcoinWallet.privateKey),
+            },
+            tron: {
+              ...tronWallet,
+              privateKey: encrypt(tronWallet.privateKey),
+            },
+          },
         });
 
         const tokens = await this.getTokens(newUser.id, address);
