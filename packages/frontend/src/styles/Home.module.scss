@@ -1,0 +1,35 @@
+.startPage {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+  overflow: hidden;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: -50px;
+    right: -50px;
+    width: 600px;
+    height: 950px;
+    background-image: url("../app/assets/top-right.svg");
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+  }
+
+  &::before {
+    content: "";
+    position: absolute;
+    bottom: -50px;
+    left: -50px;
+    width: 400px;
+    height: 700px;
+    background-image: url("../app/assets/bottom-left.svg");
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+  }
+}

@@ -1,0 +1,7 @@
+@use "./reset" as *;
+@use "./variables/colors" as *;
+
+body {
+  color: var(--clr-white);
+  background-color: var(--clr-bg);
+}
