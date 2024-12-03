@@ -5,3 +5,37 @@ body {
   color: var(--clr-white);
   background-color: var(--clr-bg);
 }
+
+body::-webkit-scrollbar {
+  display: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  user-select: none;
+  pointer-events: none;
+}
+
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+a {
+  text-decoration: none;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px white inset !important;
+}
+
+/* delete Browser background when autofilling input */
+input:-webkit-autofill {
+  transition: all 5000s ease-in-out;
+}

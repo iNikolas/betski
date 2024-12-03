@@ -1,8 +1,24 @@
 import Head from "next/head";
+import Image from "next/image";
+import { useRouter } from "next/router";
+import { Button } from "@/shared/Button";
+import { ButtonSize, ButtonVariant } from "@/shared/Button/types";
+import CoreBlock from "@/shared/CoreBlock";
+import LogoImg from "../app/assets/logo.svg";
+import VerifiedImg from "../app/assets/icons/verified.svg";
+
 import st from "@/styles/Home.module.scss";
-import CoreBlock from "@/shared/CoreBlock/CoreBlock";
+import { useModalsContext } from "@/app/providers/ModalProvider/provider";
+import { useEffect } from "react";
 
 export default function Home() {
+  const router = useRouter();
+  const { setModalName, modalName } = useModalsContext();
+
+  useEffect(() => {
+    console.log("modalName", modalName);
+  }, [setModalName]);
+
   return (
     <>
       <Head>
@@ -13,7 +29,35 @@ export default function Home() {
       </Head>
 
       <div className={st.startPage}>
-        <CoreBlock>1</CoreBlock>
+        <CoreBlock>
+          <div className={st.homeConnect}>
+            <div className={st.homeConnectImages}>
+              <Image src={LogoImg} alt="logo" />
+              <Image src={VerifiedImg} alt="verified" />
+            </div>
+            <div className={st.homeContainer}>
+              <h3>Welcome to Betski Dashboard</h3>
+              <p>To reach dashboard connect your wallet first!</p>
+            </div>
+            <div className={st.homeContainerButtons}>
+              <Button
+                onClick={() => router.push("/home")}
+                variant={ButtonVariant.SOLID}
+                size={ButtonSize.M}
+              >
+                Go home
+              </Button>
+              <w3m-button />
+              <Button
+                onClick={() => setModalName("UPDATE_USER")}
+                variant={ButtonVariant.SOLID}
+                size={ButtonSize.M}
+              >
+                Open modal
+              </Button>
+            </div>
+          </div>
+        </CoreBlock>
       </div>
     </>
   );
