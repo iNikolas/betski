@@ -9,6 +9,7 @@ import {
   generateEVMWallet,
   generateTronWallet,
 } from "../utils";
+import { Chain } from "../constants";
 
 class AuthService {
   private refreshMutex = new Mutex();
@@ -27,17 +28,18 @@ class AuthService {
           name: "",
           refreshToken: "",
           wallets: {
-            evm: {
+            EVM: {
               ...evmWallet,
               privateKey: encrypt(evmWallet.privateKey),
             },
-            bitcoin: {
+            [Chain.Bitcoin]: {
               ...bitcoinWallet,
               privateKey: encrypt(bitcoinWallet.privateKey),
             },
-            tron: {
+            [Chain.Tron]: {
               ...tronWallet,
               privateKey: encrypt(tronWallet.privateKey),
+              address: tronWallet.address.base58,
             },
           },
         });
@@ -55,6 +57,7 @@ class AuthService {
 
       return { tokens };
     } catch (error) {
+      console.error(error);
       throw new Error(`Auth User Error`);
     }
   }

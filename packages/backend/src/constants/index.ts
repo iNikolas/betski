@@ -4,4 +4,15 @@ export const solanaAddressRegex = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export const envs = {
   ENCRYPT_SECRET_KEY: getEnvVariable("ENCRYPT_SECRET_KEY"),
+  MASTER_WALLET_SOL: getEnvVariable("MASTER_WALLET_SOL"),
+  // COIN_GECKO_API_KEY: getEnvVariable("COIN_GECKO_API_KEY"),
 };
+
+export enum Chain {
+  Bitcoin = "BTC",
+  Ethereum = "ETH",
+  BinanceSmartChain = "BSC",
+  Solana = "SOL",
+  Cardano = "ADA",
+  Tron = "TRX",
+}

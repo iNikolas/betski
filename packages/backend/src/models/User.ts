@@ -1,30 +1,30 @@
 import { Document, Schema, model } from "mongoose";
+import { Chain } from "../constants";
+
+export interface IUserWallets {
+  EVM: {
+    address: string;
+    privateKey: string;
+    mnemonic: string | null;
+  };
+  [Chain.Bitcoin]: {
+    address: string;
+    privateKey: string;
+    mnemonic: string;
+  };
+  [Chain.Tron]: {
+    privateKey: string;
+    publicKey: string;
+    address: string;
+  };
+}
 
 export interface IUserDoc extends Document {
   address: string;
   email: string;
   name: string;
   refreshToken: string;
-  wallets: {
-    evm: {
-      address: string;
-      privateKey: string;
-      mnemonic: string | null;
-    };
-    bitcoin: {
-      address: string;
-      privateKey: string;
-      mnemonic: string;
-    };
-    tron: {
-      privateKey: string;
-      publicKey: string;
-      address: {
-        base58: string;
-        hex: string;
-      };
-    };
-  };
+  wallets: IUserWallets;
 }
 
 export const userSchema = new Schema<IUserDoc>(
@@ -40,23 +40,20 @@ export const userSchema = new Schema<IUserDoc>(
     name: { type: String, required: false },
     refreshToken: { type: String, default: "" },
     wallets: {
-      evm: {
+      EVM: {
         address: { type: String, required: true },
         privateKey: { type: String, required: true },
         mnemonic: { type: String, default: null },
       },
-      bitcoin: {
+      [Chain.Bitcoin]: {
         address: { type: String, required: true },
         privateKey: { type: String, required: true },
         mnemonic: { type: String, required: true },
       },
-      tron: {
+      [Chain.Tron]: {
         privateKey: { type: String, required: true },
         publicKey: { type: String, required: true },
-        address: {
-          base58: { type: String, required: true },
-          hex: { type: String, required: true },
-        },
+        address: { type: String, required: true },
       },
     },
   },

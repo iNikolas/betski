@@ -4,6 +4,8 @@ import express, { Request, Response } from "express";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import routes from "./routes";
+import { coinService } from "./services";
+import { errorHandler } from "./middleware";
 
 dotenv.config();
 
@@ -19,14 +21,15 @@ const options: cors.CorsOptions = {
 app.use(cookieParser());
 app.use(cors(options));
 app.use(express.json());
-app.get("/", (req: Request, res: Response) => {
-  res.json({ success: true });
-});
 app.use("/api", routes);
+app.use(errorHandler);
 
 const start = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URL as string);
+
+    await coinService.initializeDefaultData();
+
     app.listen(PORT, () => {
       console.log(`Server is listening on port ${PORT}`);
     });
