@@ -9,15 +9,10 @@ import VerifiedImg from "../app/assets/icons/verified.svg";
 
 import st from "@/styles/Home.module.scss";
 import { useModalsContext } from "@/app/providers/ModalProvider/provider";
-import { useEffect } from "react";
 
 export default function Home() {
   const router = useRouter();
   const { setModalName, modalName } = useModalsContext();
-
-  useEffect(() => {
-    console.log("modalName", modalName);
-  }, [setModalName]);
 
   return (
     <>
