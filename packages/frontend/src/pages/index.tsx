@@ -12,7 +12,7 @@ import { useModalsContext } from "@/app/providers/ModalProvider/provider";
 
 export default function Home() {
   const router = useRouter();
-  const { setModalName, modalName } = useModalsContext();
+  const { setModalName } = useModalsContext();
 
   return (
     <>
