@@ -29,7 +29,7 @@ export interface IPayment {
   coinId: Types.ObjectId | string;
   durationMinutes: number;
   status: PaymentStatus;
-  expireAt: Date;
+  expireAt: Date | null;
   txHash?: string;
 }
 
@@ -53,7 +53,6 @@ const paymentSchema = new Schema<IPaymentDoc>(
     expireAt: {
       type: Date,
       index: { expireAfterSeconds: 0 },
-      required: true,
     },
     txHash: { type: String },
   },

@@ -8,6 +8,7 @@ export interface ICoin {
   decimals: number;
   image: string;
   isNative: boolean;
+  nativeChain?: Chain;
   addresses?: { [key in Chain]?: string };
   coinGeckoId: string;
 }
@@ -30,6 +31,7 @@ const coinSchema = new Schema<ICoinDoc>(
       },
     },
     isNative: { type: Boolean, required: true },
+    nativeChain: { type: String, enum: Object.values(Chain) },
     addresses: {
       type: Map,
       of: String,

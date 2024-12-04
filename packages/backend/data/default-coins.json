@@ -5,6 +5,7 @@
     "decimals": 18,
     "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
     "isNative": true,
+    "nativeChain": "ETH",
     "addresses": {},
     "coinGeckoId": "ethereum"
   },
@@ -25,6 +26,7 @@
     "decimals": 18,
     "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
     "isNative": true,
+    "nativeChain": "BSC",
     "addresses": {},
     "coinGeckoId": "binancecoin"
   },
@@ -34,6 +36,7 @@
     "decimals": 8,
     "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/1.png",
     "isNative": true,
+    "nativeChain": "BTC",
     "addresses": {},
     "coinGeckoId": "bitcoin"
   },
@@ -43,6 +46,7 @@
     "decimals": 6,
     "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/2010.png",
     "isNative": true,
+    "nativeChain": "ADA",
     "addresses": {},
     "coinGeckoId": "cardano"
   },
@@ -52,6 +56,7 @@
     "decimals": 9,
     "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/5426.png",
     "isNative": true,
+    "nativeChain": "SOL",
     "addresses": {},
     "coinGeckoId": "solana"
   }

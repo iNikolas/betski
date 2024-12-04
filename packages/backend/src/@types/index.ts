@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { Types, Document } from "mongoose";
 // import { Chain } from "../constants";
 
 export interface IBaseDoc extends Document {

@@ -11,6 +11,8 @@ import userService from "./user.service";
 import { coinService } from "./coin.service";
 import { Chain, envs } from "../constants";
 import { coinGeckoService } from "./coinGecko.service";
+import { HttpError } from "../utils";
+import { StatusCodes } from "http-status-codes";
 
 class PaymentService {
   private model: Model<IPaymentDoc>;
@@ -23,11 +25,16 @@ class PaymentService {
     const user = await userService.getUser(userId);
     const coin = await coinService.getCoinById(dto.coinId);
 
-    const network = (coin.isNative ? coin.symbol : Chain.Tron) as Chain;
+    const network = coin.isNative ? coin.nativeChain : Chain.Tron;
+    if (!network) {
+      throw new HttpError("Chain not found", StatusCodes.NOT_FOUND);
+    }
     const walletAddress =
       network === Chain.Solana
         ? envs.MASTER_WALLET_SOL
-        : network === Chain.Bitcoin || network === Chain.Cardano
+        : network === Chain.Bitcoin ||
+            network === Chain.Cardano ||
+            network === Chain.Tron
           ? user.wallets[network as keyof IUserWallets].address
           : user.wallets.EVM.address;
     const durationMinutes = coin.symbol === "BTC" ? 60 : 20;
