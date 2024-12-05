@@ -43,7 +43,7 @@ class PaymentService {
       coin.coinGeckoId,
       "usd"
     );
-    const amount = dto.usdAmount / price;
+    const amount = Number((dto.usdAmount / price).toFixed(coin.decimals));
 
     const payment = await PaymentModel.create({
       ...dto,

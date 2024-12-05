@@ -1,5 +1,9 @@
 import { Request, Response } from "express";
-import { paymentService, EVMMonitor } from "../services";
+import {
+  paymentService,
+  EVMMonitor,
+  SolanaWebSocketMonitor,
+} from "../services";
 import { ICreatePaymentDto, IJwtPayload } from "../@types";
 import { StatusCodes } from "http-status-codes";
 import { Chain } from "../constants";
@@ -28,6 +32,33 @@ class PaymentController {
             console.log(`Payment: ${paymentId} completed successfully!`);
             payment.txHash = result.txHash;
             payment.status = PaymentStatus.Completed;
+            payment.expireAt = null;
+            await payment.save();
+          } else {
+            console.log(`Payment: ${paymentId} expired.`);
+            payment.status = PaymentStatus.Expired;
+            await payment.save();
+          }
+        })
+        .catch(async (error) => {
+          console.error(error);
+          payment.status = PaymentStatus.Failed;
+          await payment.save();
+        });
+    }
+
+    if (payment.network === Chain.Solana) {
+      const paymentId = payment._id.toString();
+      const monitor = new SolanaWebSocketMonitor(payment);
+
+      monitor
+        .startMonitoring()
+        .then(async (result) => {
+          if (result.success) {
+            console.log(`Payment: ${paymentId} completed successfully!`);
+            payment.txHash = result.txHash;
+            payment.status = PaymentStatus.Completed;
+            payment.expireAt = null;
             await payment.save();
           } else {
             console.log(`Payment: ${paymentId} expired.`);
