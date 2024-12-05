@@ -1,3 +1,4 @@
+import { TronWeb } from "tronweb";
 import { getEnvVariable } from "./helper";
 import { Connection } from "@solana/web3.js";
 
@@ -27,4 +28,10 @@ export const moralisIds = {
 
 export const solConnection = new Connection(envs.SOL_RPC_URL, {
   commitment: "confirmed",
+});
+
+export const tronWeb = new TronWeb({
+  fullHost: "https://api.trongrid.io",
+  // headers: { "TRON-PRO-API-KEY": "your api key" },
+  // privateKey: "your private key",
 });

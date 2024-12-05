@@ -1,6 +1,7 @@
 import { Model } from "mongoose";
 import QRCode from "qrcode";
 import {
+  ICoinDoc,
   IPaymentDoc,
   IUserWallets,
   PaymentModel,
@@ -21,9 +22,8 @@ class PaymentService {
     this.model = model;
   }
 
-  async createPayment(userId: string, dto: ICreatePaymentDto) {
+  async createPayment(userId: string, dto: ICreatePaymentDto, coin: ICoinDoc) {
     const user = await userService.getUser(userId);
-    const coin = await coinService.getCoinById(dto.coinId);
 
     const network = coin.isNative ? coin.nativeChain : Chain.Tron;
     if (!network) {

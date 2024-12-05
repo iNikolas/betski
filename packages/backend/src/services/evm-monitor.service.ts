@@ -7,6 +7,8 @@ export class EVMMonitor {
   private fromDate: Date;
   private payment: IPaymentDoc;
   private monitoringIntervalId: NodeJS.Timeout | null = null;
+  private intervalMS = 30 * 1000;
+  private timeoutId: NodeJS.Timeout | null = null;
 
   constructor(payment: IPaymentDoc) {
     this.payment = payment;
@@ -49,7 +51,7 @@ export class EVMMonitor {
     return new Promise<{
       success: boolean;
       txHash: string;
-    }>((resolve) => {
+    }>((resolve, reject) => {
       this.monitoringIntervalId = setInterval(async () => {
         const timeIsUp =
           !this.payment.expireAt || this.payment.expireAt < new Date();
@@ -61,17 +63,27 @@ export class EVMMonitor {
         if (success) {
           resolve(success);
         }
-      }, 30 * 1000);
+      }, this.intervalMS);
+
+      if (this.payment.expireAt) {
+        this.timeoutId = setTimeout(() => {
+          reject({ success: false, txHash: "" });
+        }, this.payment.expireAt.getTime() - Date.now());
+      }
     }).finally(() => {
       this.stopMonitoring();
     });
   }
 
   private stopMonitoring(): void {
-    if (this.monitoringIntervalId !== null) {
+    if (this.monitoringIntervalId) {
       clearInterval(this.monitoringIntervalId);
       this.monitoringIntervalId = null;
       console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
+    }
+
+    if (this.timeoutId) {
+      clearTimeout(this.timeoutId);
     }
   }
 }

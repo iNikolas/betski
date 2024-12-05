@@ -133,12 +133,13 @@ export class SolanaWebSocketMonitor {
   }
 
   private stopMonitoring(): void {
-    if (this.subscriptionId !== null) {
+    if (this.subscriptionId) {
       solConnection.removeAccountChangeListener(this.subscriptionId);
       this.subscriptionId = null;
-      if (this.timeoutId) {
-        clearTimeout(this.timeoutId);
-      }
+    }
+
+    if (this.timeoutId) {
+      clearTimeout(this.timeoutId);
     }
 
     console.log(

@@ -57,7 +57,8 @@ class CoinService {
       const formattedCoins = defaultCoins.map((c) => {
         const formattedAddresses = Object.keys(c.addresses).reduce(
           (acc: { [key: string]: string }, key) => {
-            acc[key] = c.addresses[key].toLowerCase();
+            acc[key] =
+              key === "TRX" ? c.addresses[key] : c.addresses[key].toLowerCase();
             return acc;
           },
           {}

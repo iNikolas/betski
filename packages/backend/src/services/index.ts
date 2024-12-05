@@ -6,3 +6,4 @@ export * from "./payment.service";
 export * from "./coinGecko.service";
 export * from "./evm-monitor.service";
 export * from "./solana-monitor.serivce";
+export * from "./tron-monitor.service";

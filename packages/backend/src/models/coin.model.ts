@@ -9,7 +9,7 @@ export interface ICoin {
   image: string;
   isNative: boolean;
   nativeChain?: Chain;
-  addresses?: { [key in Chain]?: string };
+  addresses?: Map<Chain, string>;
   coinGeckoId: string;
 }
 
