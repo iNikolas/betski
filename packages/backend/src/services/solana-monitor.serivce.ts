@@ -9,10 +9,12 @@ export class SolanaWebSocketMonitor {
   private subscriptionId: number | null = null;
   private timeoutId: NodeJS.Timeout | null = null;
   private fromDate: Date;
+  private walletPublicKey: PublicKey;
 
   constructor(payment: IPaymentDoc) {
     this.payment = payment;
     this.fromDate = new Date();
+    this.walletPublicKey = new PublicKey(this.payment.walletAddress);
   }
 
   public async startMonitoring(): Promise<{
@@ -28,10 +30,8 @@ export class SolanaWebSocketMonitor {
       txHash: string;
     }>((resolve, reject) => {
       try {
-        const walletPublicKey = new PublicKey(this.payment.walletAddress);
-
         this.subscriptionId = solConnection.onAccountChange(
-          walletPublicKey,
+          this.walletPublicKey,
           async (accountInfo) => {
             console.log(
               `[${this.payment.walletAddress}] Account change detected.`
@@ -40,7 +40,7 @@ export class SolanaWebSocketMonitor {
             const balance = accountInfo.lamports / LAMPORTS_PER_SOL;
             if (balance >= this.payment.amount) {
               const signatures = await solConnection.getSignaturesForAddress(
-                walletPublicKey,
+                this.walletPublicKey,
                 { limit: 10 }
               );
               await Promise.all(
@@ -51,49 +51,19 @@ export class SolanaWebSocketMonitor {
                   );
                   if (
                     txDetails &&
-                    txDetails.meta?.err === null &&
-                    sigInfo.blockTime &&
-                    new Date(sigInfo.blockTime * 1000) >= this.fromDate
+                    this.isValidTransaction(txDetails, sigInfo)
                   ) {
-                    const instructions =
-                      txDetails.transaction.message.instructions;
-                    instructions.forEach((instr) => {
-                      const programId =
-                        txDetails.transaction.message.accountKeys[
-                          instr.programIdIndex
-                        ];
-
-                      if (
-                        programId.toBase58() ===
-                        SystemProgram.programId.toBase58()
-                      ) {
-                        const data = Buffer.from(bs58.decode(instr.data));
-                        if (data[0] === 2) {
-                          const lamports = data.readUInt32LE(4);
-                          const solAmount = lamports / LAMPORTS_PER_SOL;
-                          const destinationIndex = instr.accounts[1];
-                          const destination =
-                            txDetails.transaction.message.accountKeys[
-                              destinationIndex
-                            ].toBase58();
-
-                          if (
-                            destination.toLowerCase() ===
-                              this.payment.walletAddress.toLowerCase() &&
-                            solAmount === this.payment.amount
-                          ) {
-                            console.log(
-                              `Transaction confirmed with hash: ${sigInfo.signature}`
-                            );
-                            resolve({
-                              success: true,
-                              txHash: sigInfo.signature,
-                            });
-                            this.stopMonitoring();
-                          }
-                        }
-                      }
-                    });
+                    const hash = await this.checkTransactionInstructions(
+                      txDetails,
+                      sigInfo
+                    );
+                    if (hash) {
+                      resolve({
+                        success: true,
+                        txHash: hash,
+                      });
+                      this.stopMonitoring();
+                    }
                   }
                 })
               );
@@ -116,6 +86,50 @@ export class SolanaWebSocketMonitor {
         this.stopMonitoring();
       }
     });
+  }
+
+  private isValidTransaction(txDetails: any, sigInfo: any): boolean {
+    return (
+      txDetails.meta?.err === null &&
+      sigInfo.blockTime &&
+      new Date(sigInfo.blockTime * 1000) >= this.fromDate
+    );
+  }
+
+  private async checkTransactionInstructions(
+    txDetails: any,
+    sigInfo: any
+  ): Promise<string | null> {
+    const instructions = txDetails.transaction.message.instructions;
+    for (const instr of instructions) {
+      const programId =
+        txDetails.transaction.message.accountKeys[instr.programIdIndex];
+      if (programId.toBase58() === SystemProgram.programId.toBase58()) {
+        const data = Buffer.from(bs58.decode(instr.data));
+        if (data[0] === 2) {
+          const lamports = data.readUInt32LE(4);
+          const solAmount = lamports / LAMPORTS_PER_SOL;
+          const destinationIndex = instr.accounts[1];
+          const destination =
+            txDetails.transaction.message.accountKeys[
+              destinationIndex
+            ].toBase58();
+
+          if (
+            destination.toLowerCase() ===
+              this.payment.walletAddress.toLowerCase() &&
+            solAmount >= this.payment.amount
+          ) {
+            console.log(
+              `Transaction confirmed with hash: ${sigInfo.signature}`
+            );
+            this.stopMonitoring();
+            return sigInfo.signature;
+          }
+        }
+      }
+    }
+    return null;
   }
 
   private stopMonitoring(): void {
