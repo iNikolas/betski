@@ -10,9 +10,9 @@ export const palette = {
   "neutral-content": "#FFF",
   "base-100": "#10121B", //*
   "base-200": "#121522", // *
-  "base-300": "#1B1B1B",
+  "base-300": "#151720", // *
   info: "#3689F5",
-  success: "#238823",
+  success: "#8DE1A5", // *
   warning: "#FFBF00",
   error: "#D2222D",
 } as const;
@@ -30,4 +30,5 @@ export const colors = {
   "base-475": "#D9D9D9",
   "base-500": "#DFE5EE",
   "base-525": "#E3E3E3",
+  "accent-alt": "#325CE8",
 };
