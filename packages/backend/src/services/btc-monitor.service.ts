@@ -1,0 +1,118 @@
+import { ICoinDoc, IPaymentDoc } from "../models";
+import axios from "axios";
+
+interface IFormattedTransaction {
+  time: Date;
+  txHash: string;
+  amount: number;
+}
+
+export class BtcMonitor {
+  private payment: IPaymentDoc;
+  private coin: ICoinDoc;
+  private monitoringIntervalId: NodeJS.Timeout | null = null;
+  private intervalMS = 60 * 1000;
+  fromDate: Date;
+  private timeoutId: NodeJS.Timeout | null = null;
+  private blockchairApi = "https://api.blockchair.com/bitcoin";
+
+  constructor(payment: IPaymentDoc, coin: ICoinDoc) {
+    this.payment = payment;
+    this.coin = coin;
+    this.fromDate = new Date();
+  }
+
+  private async checkTransactions() {
+    const transactions = await this.getTransactions();
+    const result = await new Promise<{
+      success: boolean;
+      txHash: string;
+    }>((resolve) => {
+      transactions.map((tx) => {
+        const formattedTx = this.formatTransaction(tx);
+        if (this.isValidTransaction(formattedTx)) {
+          console.log("Transaction found:", formattedTx.txHash);
+          resolve({
+            success: true,
+            txHash: formattedTx.txHash,
+          });
+        }
+      });
+    });
+
+    return result;
+  }
+
+  private async getTransactions(): Promise<any[]> {
+    try {
+      const res = await axios.get(
+        `${this.blockchairApi}/dashboards/address/${this.payment.walletAddress}?limit=10&state=latest&transaction_details=true`
+      );
+
+      return res.data.data[this.payment.walletAddress].transactions;
+    } catch (error) {
+      console.error("Error getting transactions:", error);
+      return [];
+    }
+  }
+
+  private isValidTransaction(formattedTx: IFormattedTransaction): boolean {
+    return formattedTx.amount >= this.payment.amount;
+  }
+
+  private formatTransaction(tx: any): IFormattedTransaction {
+    const time = new Date(tx.time * 1000);
+    const txHash = tx.hash;
+    const amount = tx.balance_change / this.coin.decimals;
+
+    return {
+      time,
+      amount,
+      txHash,
+    };
+  }
+
+  public async startMonitoring(): Promise<{
+    success: boolean;
+    txHash: string;
+  }> {
+    console.log(`[${this.payment.walletAddress}] start monitoring...`);
+
+    return new Promise<{
+      success: boolean;
+      txHash: string;
+    }>((resolve, reject) => {
+      this.monitoringIntervalId = setInterval(async () => {
+        try {
+          const result = await this.checkTransactions();
+          if (result) {
+            resolve(result);
+          }
+        } catch (error) {
+          reject(error);
+        }
+      }, this.intervalMS);
+
+      if (this.payment.expireAt) {
+        this.timeoutId = setTimeout(() => {
+          reject(new Error("Time is up"));
+        }, this.payment.expireAt.getTime() - Date.now());
+      }
+    }).finally(() => {
+      this.stopMonitoring();
+    });
+  }
+
+  private stopMonitoring(): void {
+    if (this.monitoringIntervalId) {
+      clearInterval(this.monitoringIntervalId);
+      this.monitoringIntervalId = null;
+    }
+
+    if (this.timeoutId) {
+      clearTimeout(this.timeoutId);
+    }
+
+    console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
+  }
+}

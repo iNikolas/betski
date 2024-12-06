@@ -5,6 +5,7 @@ import {
   SolanaWebSocketMonitor,
   TronMonitor,
   coinService,
+  BtcMonitor,
 } from "../services";
 import { ICreatePaymentDto, IJwtPayload } from "../@types";
 import { StatusCodes } from "http-status-codes";
@@ -26,7 +27,7 @@ class PaymentController {
     res.status(StatusCodes.CREATED).json({ payment, qr });
 
     const paymentId = payment._id.toString();
-    let monitor: EVMMonitor | SolanaWebSocketMonitor | TronMonitor;
+    let monitor: EVMMonitor | SolanaWebSocketMonitor | TronMonitor | BtcMonitor;
 
     if (
       payment.network === Chain.BinanceSmartChain ||
@@ -37,6 +38,8 @@ class PaymentController {
       monitor = new SolanaWebSocketMonitor(payment);
     } else if (payment.network === Chain.Tron) {
       monitor = new TronMonitor(payment, coin);
+    } else if (payment.network === Chain.Bitcoin) {
+      monitor = new BtcMonitor(payment, coin);
     } else {
       console.error("Monitor not found");
       return;
