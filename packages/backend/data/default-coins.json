@@ -1,0 +1,63 @@
+[
+  {
+    "name": "Ethereum",
+    "symbol": "ETH",
+    "decimals": 18,
+    "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/1027.png",
+    "isNative": true,
+    "nativeChain": "ETH",
+    "addresses": {},
+    "coinGeckoId": "ethereum"
+  },
+  {
+    "name": "Tether USD",
+    "symbol": "USDT",
+    "decimals": 6,
+    "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/825.png",
+    "isNative": false,
+    "addresses": {
+      "TRX": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+    },
+    "coinGeckoId": "tether"
+  },
+  {
+    "name": "BNB",
+    "symbol": "BNB",
+    "decimals": 18,
+    "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/1839.png",
+    "isNative": true,
+    "nativeChain": "BSC",
+    "addresses": {},
+    "coinGeckoId": "binancecoin"
+  },
+  {
+    "name": "BITCOIN",
+    "symbol": "BTC",
+    "decimals": 8,
+    "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/1.png",
+    "isNative": true,
+    "nativeChain": "BTC",
+    "addresses": {},
+    "coinGeckoId": "bitcoin"
+  },
+  {
+    "name": "Cardano",
+    "symbol": "ADA",
+    "decimals": 6,
+    "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/2010.png",
+    "isNative": true,
+    "nativeChain": "ADA",
+    "addresses": {},
+    "coinGeckoId": "cardano"
+  },
+  {
+    "name": "Solana",
+    "symbol": "SOL",
+    "decimals": 9,
+    "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/5426.png",
+    "isNative": true,
+    "nativeChain": "SOL",
+    "addresses": {},
+    "coinGeckoId": "solana"
+  }
+]

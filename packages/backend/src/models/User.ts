@@ -1,10 +1,30 @@
 import { Document, Schema, model } from "mongoose";
+import { Chain } from "../constants";
+
+export interface IUserWallets {
+  EVM: {
+    address: string;
+    privateKey: string;
+    mnemonic: string | null;
+  };
+  [Chain.Bitcoin]: {
+    address: string;
+    privateKey: string;
+    mnemonic: string;
+  };
+  [Chain.Tron]: {
+    privateKey: string;
+    publicKey: string;
+    address: string;
+  };
+}
 
 export interface IUserDoc extends Document {
   address: string;
   email: string;
   name: string;
   refreshToken: string;
+  wallets: IUserWallets;
 }
 
 export const userSchema = new Schema<IUserDoc>(
@@ -19,6 +39,23 @@ export const userSchema = new Schema<IUserDoc>(
     },
     name: { type: String, required: false },
     refreshToken: { type: String, default: "" },
+    wallets: {
+      EVM: {
+        address: { type: String, required: true },
+        privateKey: { type: String, required: true },
+        mnemonic: { type: String, default: null },
+      },
+      [Chain.Bitcoin]: {
+        address: { type: String, required: true },
+        privateKey: { type: String, required: true },
+        mnemonic: { type: String, required: true },
+      },
+      [Chain.Tron]: {
+        privateKey: { type: String, required: true },
+        publicKey: { type: String, required: true },
+        address: { type: String, required: true },
+      },
+    },
   },
   { timestamps: false }
 );
