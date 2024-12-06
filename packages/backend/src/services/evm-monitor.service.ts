@@ -53,21 +53,19 @@ export class EVMMonitor {
       txHash: string;
     }>((resolve, reject) => {
       this.monitoringIntervalId = setInterval(async () => {
-        const timeIsUp =
-          !this.payment.expireAt || this.payment.expireAt < new Date();
-        if (timeIsUp) {
-          resolve({ success: false, txHash: "" });
-        }
-
-        const success = await this.checkTransactions();
-        if (success) {
-          resolve(success);
+        try {
+          const success = await this.checkTransactions();
+          if (success) {
+            resolve(success);
+          }
+        } catch(error) {
+          reject(error);
         }
       }, this.intervalMS);
 
       if (this.payment.expireAt) {
         this.timeoutId = setTimeout(() => {
-          reject({ success: false, txHash: "" });
+          reject(new Error("Time is up"));
         }, this.payment.expireAt.getTime() - Date.now());
       }
     }).finally(() => {
@@ -79,11 +77,12 @@ export class EVMMonitor {
     if (this.monitoringIntervalId) {
       clearInterval(this.monitoringIntervalId);
       this.monitoringIntervalId = null;
-      console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
     }
 
     if (this.timeoutId) {
       clearTimeout(this.timeoutId);
     }
+
+    console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
   }
 }

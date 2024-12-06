@@ -27,17 +27,21 @@ export class TronMonitor {
     const result = await new Promise<{
       success: boolean;
       txHash: string;
-    }>((resolve) => {
-      transactions.map((tx) => {
-        const formattedTx = this.formatTransaction(tx);
-        if (this.isValidTransaction(formattedTx)) {
-          console.log("Transaction found:", formattedTx);
-          resolve({
-            success: true,
-            txHash: formattedTx.txID,
-          });
-        }
-      });
+    }>((resolve, reject) => {
+      try {
+        transactions.map((tx) => {
+          const formattedTx = this.formatTransaction(tx);
+          if (this.isValidTransaction(formattedTx)) {
+            console.log("Transaction found:", formattedTx);
+            resolve({
+              success: true,
+              txHash: formattedTx.txID,
+            });
+          }
+        });
+      } catch (error) {
+        reject(error);
+      }
     });
 
     return result;
@@ -78,21 +82,19 @@ export class TronMonitor {
       txHash: string;
     }>((resolve, reject) => {
       this.monitoringIntervalId = setInterval(async () => {
-        const timeIsUp =
-          !this.payment.expireAt || this.payment.expireAt < new Date();
-        if (timeIsUp) {
-          resolve({ success: false, txHash: "" });
-        }
-
-        const result = await this.checkTransactions();
-        if (result) {
-          resolve(result);
+        try {
+          const result = await this.checkTransactions();
+          if (result) {
+            resolve(result);
+          }
+        } catch (error) {
+          reject(error);
         }
       }, this.intervalMS);
 
       if (this.payment.expireAt) {
         this.timeoutId = setTimeout(() => {
-          reject({ success: false, txHash: "" });
+          reject(new Error("Time is up"));
         }, this.payment.expireAt.getTime() - Date.now());
       }
     }).finally(() => {
@@ -104,11 +106,12 @@ export class TronMonitor {
     if (this.monitoringIntervalId) {
       clearInterval(this.monitoringIntervalId);
       this.monitoringIntervalId = null;
-      console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
     }
 
     if (this.timeoutId) {
       clearTimeout(this.timeoutId);
     }
+
+    console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
   }
 }

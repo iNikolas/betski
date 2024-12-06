@@ -76,13 +76,13 @@ export class SolanaWebSocketMonitor {
 
         if (this.payment.expireAt) {
           this.timeoutId = setTimeout(() => {
-            reject({ success: false, txHash: "" });
+            reject(new Error("Time is up"));
             this.stopMonitoring();
           }, this.payment.expireAt.getTime() - Date.now());
         }
       } catch (error) {
         console.error("Error during monitoring:", error);
-        reject({ success: false, txHash: "" });
+        reject(error);
         this.stopMonitoring();
       }
     });
