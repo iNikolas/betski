@@ -57,9 +57,7 @@ export class TronMonitor {
   }
 
   private isValidTransaction(formattedTx: Transaction): boolean {
-    const amountInTrx = formattedTx.amount / 10 ** this.coin.decimals;
-
-    return amountInTrx >= this.payment.amount;
+    return formattedTx.amount >= this.payment.amount;
   }
 
   private formatTransaction(tx: any): Transaction {
