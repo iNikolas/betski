@@ -25,6 +25,7 @@ export interface IUserDoc extends Document {
   name: string;
   refreshToken: string;
   wallets: IUserWallets;
+  balance: number;
 }
 
 export const userSchema = new Schema<IUserDoc>(
@@ -56,6 +57,7 @@ export const userSchema = new Schema<IUserDoc>(
         address: { type: String, required: true },
       },
     },
+    balance: { type: Number, default: 0 },
   },
   { timestamps: false }
 );

@@ -24,6 +24,7 @@ export interface IPayment {
   orderId: number;
   amount: number;
   usdAmount: number;
+  betskiAmount: number;
   walletAddress: string;
   network: Chain;
   coinId: Types.ObjectId | string;
@@ -40,6 +41,7 @@ const paymentSchema = new Schema<IPaymentDoc>(
     orderId: { type: Number },
     amount: { type: Number, required: true },
     usdAmount: { type: Number, required: true },
+    betskiAmount: { type: Number, required: true },
     walletAddress: { type: String, required: true },
     network: { type: String, require: true, enum: Object.values(Chain) },
     coinId: { type: Schema.Types.ObjectId, required: true, ref: "Coin" },

@@ -35,3 +35,5 @@ export const tronWeb = new TronWeb({
   // headers: { "TRON-PRO-API-KEY": "your api key" },
   // privateKey: "your private key",
 });
+
+export const betskiTokenPrice = 0.035;

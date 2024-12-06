@@ -3,14 +3,13 @@ import QRCode from "qrcode";
 import {
   ICoinDoc,
   IPaymentDoc,
+  IUserDoc,
   IUserWallets,
   PaymentModel,
   PaymentStatus,
 } from "../models";
 import { ICreatePaymentDto } from "../@types";
-import userService from "./user.service";
-import { coinService } from "./coin.service";
-import { Chain, envs } from "../constants";
+import { betskiTokenPrice, Chain, envs } from "../constants";
 import { coinGeckoService } from "./coinGecko.service";
 import { HttpError } from "../utils";
 import { StatusCodes } from "http-status-codes";
@@ -22,9 +21,7 @@ class PaymentService {
     this.model = model;
   }
 
-  async createPayment(userId: string, dto: ICreatePaymentDto, coin: ICoinDoc) {
-    const user = await userService.getUser(userId);
-
+  async createPayment(dto: ICreatePaymentDto, coin: ICoinDoc, user: IUserDoc) {
     const network = coin.isNative ? coin.nativeChain : Chain.Tron;
     if (!network) {
       throw new HttpError("Chain not found", StatusCodes.NOT_FOUND);
@@ -44,10 +41,12 @@ class PaymentService {
       "usd"
     );
     const amount = Number((dto.usdAmount / price).toFixed(coin.decimals));
+    const betskiAmount = dto.usdAmount / betskiTokenPrice;
 
     const payment = await PaymentModel.create({
       ...dto,
       amount,
+      betskiAmount,
       walletAddress,
       durationMinutes,
       status: PaymentStatus.Pending,
