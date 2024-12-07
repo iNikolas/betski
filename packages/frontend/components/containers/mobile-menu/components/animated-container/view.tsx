@@ -19,7 +19,7 @@ export function AnimatedContainer({
       {open && (
         <motion.section
           className={cn(
-            "absolute z-50 bottom-0 left-1/2 bg-base-100 w-full border border-secondary-content/10 rounded-b-[11px] px-4 xs:px-[33px] lg:hidden shadow-lg",
+            "absolute z-50 bottom-0 left-1/2 bg-base-100 w-full border border-secondary-content/10 rounded-b-[11px] px-4 xs:px-[33px] lg:hidden shadow-lg max-h-[calc(100vh-106px)] sm:max-h-[calc(100vh-81px)] overflow-y-auto",
             className
           )}
           initial="initial"
