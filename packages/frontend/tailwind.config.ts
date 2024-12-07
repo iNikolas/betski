@@ -26,6 +26,9 @@ export default {
           {}
         ),
       },
+      maxWidth: {
+        content: "1176px",
+      },
     },
   },
   daisyui: {

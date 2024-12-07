@@ -16,7 +16,7 @@ export default function RootLayout({
       <Header />
       <div className="relative flex flex-col justify-between h-full overflow-y-auto">
         <MobileMenuOverlay />
-        <main>{children}</main>
+        <main className="px-3 xs:px-4">{children}</main>
         <Footer />
       </div>
     </div>
