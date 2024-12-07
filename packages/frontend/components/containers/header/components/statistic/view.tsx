@@ -28,7 +28,7 @@ export function Statistic({
             !data && "skeleton h-4 w-[71px]"
           )}
         >
-          {data?.soldTokens.toLocaleString()}
+          {data ? Math.floor(data.soldTokens).toLocaleString() : ""}
         </span>
       </p>
       <Divider />

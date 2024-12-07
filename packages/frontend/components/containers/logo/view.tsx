@@ -12,7 +12,7 @@ export function Logo({
   return (
     <Link
       href={routes.dashboard}
-      className={cn("block mt-2 mb-[9px] mx-2.5", className)}
+      className={cn("block max-w-max", className)}
       {...props}
     >
       <LogoIcon />
