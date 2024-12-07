@@ -12,9 +12,15 @@ dotenv.config();
 const PORT = process.env.PORT || 5000;
 const app = express();
 
-const allowedOrigins = process.env.CLIENT_URL || "http://localhost:3000";
+const allowedOrigins = ["http://localhost:3000", process.env.CLIENT_URL];
 const options: cors.CorsOptions = {
-  origin: allowedOrigins,
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("Not allowed by CORS"));
+    }
+  },
   credentials: true,
 };
 
