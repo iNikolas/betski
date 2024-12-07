@@ -1,5 +1,9 @@
-import { Header } from "@/components/containers/header";
 import React from "react";
+
+import { Header } from "@/components/containers/header";
+import { Footer } from "@/components/containers/footer";
+import { ProgressBar } from "@/components/containers/header/components/progress-bar";
+import { MobileMenuOverlay } from "@/components/containers/mobile-menu/components/overlay";
 
 export default function RootLayout({
   children,
@@ -7,9 +11,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="relative h-screen flex flex-col">
+    <div className="h-screen flex flex-col">
+      <ProgressBar />
       <Header />
-      <main className="h-full overflow-y-auto">{children}</main>
+      <div className="relative flex flex-col justify-between h-full overflow-y-auto">
+        <MobileMenuOverlay />
+        <main>{children}</main>
+        <Footer />
+      </div>
     </div>
   );
 }
