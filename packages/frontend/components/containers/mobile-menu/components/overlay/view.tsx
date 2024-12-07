@@ -7,7 +7,7 @@ import { cn } from "@/utils/helpers";
 import { useNavbarOpenStore } from "@/components/containers/header/store";
 
 import { animations } from "./config/constants";
-import { useHandleCloseOnEscKeyDown } from "../../utils/hooks";
+import { useHandleClose } from "../../utils/hooks";
 
 export function MobileMenuOverlay({
   className,
@@ -15,7 +15,7 @@ export function MobileMenuOverlay({
 }: HTMLMotionProps<"div">) {
   const { open, stateToggled } = useNavbarOpenStore();
 
-  useHandleCloseOnEscKeyDown();
+  useHandleClose();
 
   return (
     <AnimatePresence>
