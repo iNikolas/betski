@@ -6,6 +6,8 @@ import * as ecc from "tiny-secp256k1";
 import { Seed, WalletServer } from "cardano-wallet-js";
 import { TronWeb } from "tronweb";
 import { Chain, EVMProviders } from "../constants";
+import axios from "axios";
+import ECPairFactory from "ecpair";
 
 export async function generateEVMWallet() {
   const wallet = ethers.Wallet.createRandom();
@@ -128,4 +130,75 @@ export async function sendAllNativeTokensEVM(
   console.log(`Transaction confirmed: ${tx.hash}`);
 
   return tx.hash;
+}
+
+async function getUTXOs(address: string) {
+  const { data } = await axios.get(
+    `https://blockstream.info/api/address/${address}/utxo`
+  );
+  return data;
+}
+
+function calculateFee(
+  numInputs: number,
+  numOutputs: number,
+  feeRatePerByte = 10
+) {
+  const txSize = numInputs * 148 + numOutputs * 34 + 10;
+  return txSize * feeRatePerByte;
+}
+
+export async function sendAllFundsBitcoin(
+  net: "testnet" | "bitcoin",
+  address: string,
+  privateKeyWIF: string,
+  recipientAddress: string
+) {
+  const network = bitcoin.networks[net];
+
+  const utxos = await getUTXOs(address);
+  if (utxos.length === 0) {
+    console.log("Insufficient funds");
+    return;
+  }
+
+  const ECPair = ECPairFactory(ecc);
+  const keyPair = ECPair.fromWIF(privateKeyWIF, bitcoin.networks.bitcoin);
+  const psbt = new bitcoin.Psbt({ network });
+
+  let totalAmount = 0;
+  utxos.forEach((utxo: any) => {
+    psbt.addInput({
+      hash: utxo.txid,
+      index: utxo.vout,
+      witnessUtxo: {
+        script: Buffer.from(utxo.script, "hex"),
+        value: utxo.value,
+      },
+    });
+    totalAmount += utxo.value;
+  });
+
+  const fee = calculateFee(utxos.length, 1);
+  const amountToSend = totalAmount - fee;
+  if (amountToSend <= 0) {
+    console.log("Insufficient balance to cover fees.");
+    return;
+  }
+
+  psbt.addOutput({
+    address: recipientAddress,
+    value: BigInt(amountToSend),
+  });
+
+  utxos.forEach((_: any, idx: any) => {
+    psbt.signInput(idx, keyPair);
+  });
+
+  psbt.finalizeAllInputs();
+
+  const rawTransaction = psbt.extractTransaction().toHex();
+  console.log("rawTransaction:", rawTransaction);
+
+  // await axios.post('https://blockstream.info/api/tx', rawTransaction);
 }
