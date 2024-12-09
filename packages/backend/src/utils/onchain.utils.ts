@@ -4,8 +4,8 @@ import * as bip39 from "bip39";
 import { BIP32Factory } from "bip32";
 import * as ecc from "tiny-secp256k1";
 import { Seed, WalletServer } from "cardano-wallet-js";
-import axios from "axios";
 import { TronWeb } from "tronweb";
+import { Chain, EVMProviders } from "../constants";
 
 export async function generateEVMWallet() {
   const wallet = ethers.Wallet.createRandom();
@@ -89,4 +89,43 @@ export async function generateTronWallet() {
   const account = tronWeb.utils.accounts.generateAccount();
 
   return account;
+}
+
+export async function sendAllNativeTokensEVM(
+  senderPrivateKey: string,
+  recipientAddress: string,
+  chain: Chain.BinanceSmartChain | Chain.Ethereum
+): Promise<string> {
+  const provider = EVMProviders[chain];
+  const senderWallet = new ethers.Wallet(senderPrivateKey, provider);
+
+  const balance = await provider.getBalance(senderWallet.address);
+  if (balance === 0n) {
+    throw new Error("Insufficient balance to send any tokens.");
+  }
+
+  const { gasPrice } = await provider.getFeeData();
+  if (!gasPrice) {
+    throw new Error("Cannot get gasPrice");
+  }
+  const gasLimit = BigInt(21000);
+
+  const fee = gasPrice * gasLimit;
+  if (balance < fee) {
+    throw new Error("Insufficient balance to cover gas fees.");
+  }
+
+  const amountToSend = balance - fee;
+
+  const tx = await senderWallet.sendTransaction({
+    to: recipientAddress,
+    value: amountToSend,
+    gasPrice: gasPrice,
+    gasLimit: gasLimit,
+  });
+
+  await tx.wait();
+  console.log(`Transaction confirmed: ${tx.hash}`);
+
+  return tx.hash;
 }

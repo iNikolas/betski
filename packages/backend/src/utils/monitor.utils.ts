@@ -4,23 +4,29 @@ import {
   TronMonitor,
   BtcMonitor,
 } from "../services";
-import { Chain } from "../constants";
+import { Chain, envs } from "../constants";
 import { ICoinDoc, IPaymentDoc, IUserDoc } from "../models";
 import { PaymentStatus } from "../models";
+import { sendAllNativeTokensEVM } from "./onchain.utils";
+import { decrypt } from "./encrypt.utils";
 
-export function createMonitor(payment: IPaymentDoc, coin: ICoinDoc) {
+export function createMonitor(
+  payment: IPaymentDoc,
+  coin: ICoinDoc,
+  user: IUserDoc
+) {
   switch (payment.network) {
     case Chain.BinanceSmartChain:
     case Chain.Ethereum:
       return new EVMMonitor(payment);
     case Chain.Solana:
-      return new SolanaWebSocketMonitor(payment);
+      return new SolanaWebSocketMonitor(payment, user);
     case Chain.Tron:
       return new TronMonitor(payment, coin);
     case Chain.Bitcoin:
       return new BtcMonitor(payment, coin);
     default:
-      console.error("Unsupported network");
+      throw new Error("Unsupported payment.network");
   }
 }
 
@@ -30,8 +36,6 @@ export async function handleMonitorResult(
   user: IUserDoc
 ) {
   if (result.success) {
-    console.log(`Payment: ${payment._id} completed successfully!`);
-
     payment.txHash = result.txHash;
     payment.status = PaymentStatus.Completed;
     payment.expireAt = null;
@@ -40,11 +44,29 @@ export async function handleMonitorResult(
 
     await user.save();
     await payment.save();
-  } else {
-    console.log(`Payment: ${payment._id} expired.`);
 
+    let withdrawTxHash;
+    if (
+      payment.network === Chain.BinanceSmartChain ||
+      payment.network === Chain.Ethereum
+    ) {
+      const pk = decrypt(user.wallets.EVM.privateKey);
+      withdrawTxHash = await sendAllNativeTokensEVM(
+        pk,
+        envs.MASTER_WALLET_EVM,
+        payment.network
+      );
+    }
+
+    payment.withdrawTxHash = withdrawTxHash;
+    await payment.save();
+
+    console.log(`Payment: ${payment._id} completed successfully!`);
+  } else {
     payment.status = PaymentStatus.Expired;
     await payment.save();
+
+    console.log(`Payment: ${payment._id} expired.`);
   }
 }
 

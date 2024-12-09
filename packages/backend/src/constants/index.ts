@@ -1,14 +1,18 @@
 import { TronWeb } from "tronweb";
 import { getEnvVariable } from "./helper";
 import { Connection } from "@solana/web3.js";
+import { ethers } from "ethers";
 
 export const solanaAddressRegex = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
 
 export const envs = {
   ENCRYPT_SECRET_KEY: getEnvVariable("ENCRYPT_SECRET_KEY"),
   MASTER_WALLET_SOL: getEnvVariable("MASTER_WALLET_SOL"),
+  MASTER_WALLET_EVM: getEnvVariable("MASTER_WALLET_EVM"),
   MORALIS_API_KEY: getEnvVariable("MORALIS_API_KEY"),
   SOL_RPC_URL: getEnvVariable("SOL_RPC_URL"),
+  BSC_RPC_URL: getEnvVariable("BSC_RPC_URL"),
+  ETH_RPC_URL: getEnvVariable("ETH_RPC_URL"),
   // COIN_GECKO_API_KEY: getEnvVariable("COIN_GECKO_API_KEY"),
 };
 
@@ -29,6 +33,11 @@ export const moralisIds = {
 export const solConnection = new Connection(envs.SOL_RPC_URL, {
   commitment: "confirmed",
 });
+
+export const EVMProviders = {
+  [Chain.BinanceSmartChain]: new ethers.JsonRpcProvider(envs.BSC_RPC_URL),
+  [Chain.Ethereum]: new ethers.JsonRpcProvider(envs.ETH_RPC_URL),
+};
 
 export const tronWeb = new TronWeb({
   fullHost: "https://api.trongrid.io",

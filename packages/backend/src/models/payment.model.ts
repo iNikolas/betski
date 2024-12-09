@@ -34,6 +34,7 @@ export interface IPayment {
   status: PaymentStatus;
   expireAt: Date | null;
   txHash?: string;
+  withdrawTxHash?: string;
 }
 
 export interface IPaymentDoc extends IPayment, IBaseDoc {}
@@ -60,6 +61,7 @@ const paymentSchema = new Schema<IPaymentDoc>(
       index: { expireAfterSeconds: 0 },
     },
     txHash: { type: String },
+    withdrawTxHash: { type: String },
   },
   {
     timestamps: true,

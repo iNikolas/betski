@@ -20,16 +20,20 @@ class PaymentController {
 
     res.status(StatusCodes.CREATED).json({ payment, qr });
 
-    const monitor = createMonitor(payment, coin, user);
-    if (monitor) {
-      monitor.startMonitoring().then(
-        async (result) => {
-          await handleMonitorResult(result, payment, user);
-        },
-        async (error) => {
-          await handleMonitorError(error, payment);
-        }
-      );
+    try {
+      const monitor = createMonitor(payment, coin, user);
+      if (monitor) {
+        monitor.startMonitoring().then(
+          async (result) => {
+            await handleMonitorResult(result, payment, user);
+          },
+          async (error) => {
+            await handleMonitorError(error, payment);
+          }
+        );
+      }
+    } catch (error) {
+      console.error(error);
     }
   }
 
