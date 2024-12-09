@@ -2,19 +2,13 @@ import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
 
 import { getTokens } from "@/api/auth";
-import { pollingIntervalMs } from "@/config/constants";
 
 export function useBearerTokenQueryData() {
   const { user, getAccessToken } = usePrivy();
 
   const address = user?.wallet?.address;
 
-  if (!address) {
-    throw new Error(
-      "Obtaining token is possible for authenticated users with wallet only"
-    );
-  }
-
+  // TODO: Add polling mechanic to refresh accessToken befoere it expires
   const query = useQuery({
     queryKey: ["bearer-token", address],
     queryFn: async () => {
@@ -28,17 +22,20 @@ export function useBearerTokenQueryData() {
         throw new Error("Failed to sign the message");
       }
 
-      console.log(signature);
+      // TODO: Apply commented code to return real data from Backend
+      // const data = await getTokens({
+      //   address,
+      //   signature,
+      // });
 
-      const data = await getTokens({
-        address,
-        signature,
-      });
-
-      return data;
+      // TODO: Return real Tokens from Backend
+      return {
+        accessToken: signature,
+        refreshToken: signature,
+      };
     },
+    enabled: !!address,
     staleTime: Infinity,
-    refetchInterval: pollingIntervalMs,
   });
 
   return query;

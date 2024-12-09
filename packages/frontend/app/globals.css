@@ -24,8 +24,24 @@
     text-align: center;
   }
 
+  p em {
+    font-style: normal;
+    color: oklch(var(--sc));
+    font-size: 1.0625rem;
+    line-height: 1.176;
+  }
+
   h2 {
     font-size: 1.625rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+  }
+
+  h5 {
+    font-size: 0.875rem;
+    font-weight: 400;
   }
 }
 
@@ -38,13 +54,38 @@
     border-color: transparent;
   }
 
-  .btn-primary {
+  .btn-primary,
+  .btn-accent {
     border-width: 2px;
     border-color: oklch(var(--s) / 0.2);
     background-clip: padding-box;
   }
 
+  .btn-accent {
+    color: oklch(var(--sc));
+  }
+
   .btn-secondary {
     background-color: oklch(var(--s) / 0.2);
+  }
+
+  .input,
+  .select {
+    background-color: var(--base-150);
+    color: oklch(var(--sc));
+    font-size: 0.875rem;
+    height: 2.9375rem;
+    min-height: 2.9375rem;
+    padding-inline: 0.875rem;
+  }
+
+  .input-bordered {
+    border-color: oklch(var(--sc) / 0.2);
+  }
+
+  .input::placeholder,
+  .select::placeholder {
+    color: oklch(var(--nc));
+    font-weight: 500;
   }
 }

@@ -14,6 +14,8 @@ export const routes = {
   betskiWebsite: "https://betski.com/",
 } as const;
 
+export const guestRoutesList = [routes.login] as const;
+
 export const navigation = [
   { name: "Home", route: routes.dashboard },
   { name: "Leaderboard", route: routes.leaderboard },

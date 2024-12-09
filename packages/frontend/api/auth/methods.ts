@@ -1,9 +1,9 @@
 import axios from "axios";
 
 import { apiUrl } from "../config/constants";
-import { UserAuthApiResponse, UserCredentials } from "./types";
+import { UserAuthApiResponse, UserApiCredentials } from "./types";
 
-export async function getTokens(credentials: UserCredentials) {
+export async function getTokens(credentials: UserApiCredentials) {
   const response = await axios.post<UserAuthApiResponse>(
     `${apiUrl}/auth`,
     credentials

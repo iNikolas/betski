@@ -8,18 +8,11 @@ import { Bar } from "./components/bar";
 import FlagIcon from "./assets/flag.svg";
 import { getBarSize } from "./utils/helpers";
 import { useBarsFillingPercentages, useWidth } from "./utils/hooks";
-import { useBearerTokenQueryData } from "@/utils/hooks/queries";
 
 export function ProgressBar({
   className,
   ...props
 }: React.HTMLAttributes<HTMLElement>) {
-  const { data } = useBearerTokenQueryData();
-
-  React.useEffect(() => {
-    console.log(data);
-  }, [data]);
-
   const target = React.useRef<HTMLDivElement | null>(null);
 
   const width = useWidth(target);

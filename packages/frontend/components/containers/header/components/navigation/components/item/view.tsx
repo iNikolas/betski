@@ -21,7 +21,7 @@ export function Item({
       href={href}
       className={cn(
         "transition-all",
-        pathname.includes(href) && "text-white",
+        pathname.includes(href) && "text-secondary-content",
         className
       )}
       {...(!href.startsWith("/") && { target: "_blank" })}

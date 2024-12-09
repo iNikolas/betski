@@ -9,7 +9,7 @@ export function Copyright({
   return (
     <p
       className={cn(
-        "text-white/20 leading-[1.125] lg:leading-[1.429] font-medium text-start",
+        "text-secondary-content/20 leading-[1.125] lg:leading-[1.429] font-medium text-start",
         className
       )}
       {...props}

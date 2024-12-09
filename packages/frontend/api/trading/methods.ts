@@ -1,4 +1,9 @@
 import { SeedRound } from "@/entities/stats";
+import { UserCredentials } from "@/entities/auth";
+import { BuyTokensOrder } from "@/entities/trading";
+import { BalanceDetails } from "@/entities/profile";
+
+import { getBalanceDetails } from "../profile";
 
 export async function getCurrentSeedRound(): Promise<SeedRound> {
   await new Promise((resolve) => {
@@ -20,4 +25,12 @@ export async function getCurrentSeedRound(): Promise<SeedRound> {
     roundStartedTimestamp,
     roundFinishesTimestamp,
   };
+}
+
+export async function buyTokens(
+  data: BuyTokensOrder & UserCredentials
+): Promise<BalanceDetails> {
+  const newBalance = await getBalanceDetails();
+
+  return newBalance;
 }

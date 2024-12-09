@@ -11,7 +11,7 @@ export function Navigation({
   return (
     <nav
       className={cn(
-        "font-medium leading-[0.95] text-[2rem] xs:text-[3rem] lg:text-[14px] text-primary flex flex-col lg:flex-row gap-y-7 xs:gap-y-8 items-center lg:text-white/30 gap-x-4",
+        "font-medium leading-[0.95] text-[2rem] xs:text-[3rem] lg:text-[14px] text-primary flex flex-col lg:flex-row gap-y-7 xs:gap-y-8 items-center lg:text-secondary-content/30 gap-x-4",
         className
       )}
       {...props}
