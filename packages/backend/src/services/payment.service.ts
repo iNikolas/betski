@@ -3,6 +3,7 @@ import QRCode from "qrcode";
 import {
   ICoinDoc,
   IPaymentDoc,
+  IUser,
   IUserDoc,
   IUserWallets,
   PaymentModel,
@@ -45,6 +46,7 @@ class PaymentService {
 
     const payment = await PaymentModel.create({
       ...dto,
+      userId: user._id,
       amount,
       betskiAmount,
       walletAddress,
@@ -65,6 +67,26 @@ class PaymentService {
 
   async getAllPayments(): Promise<IPaymentDoc[]> {
     return await this.model.find().exec();
+  }
+
+  async getLastActivities() {
+    const payments = await this.model
+      .find({
+        status: PaymentStatus.Completed,
+      })
+      .sort({
+        orderId: "desc",
+      })
+      .limit(30)
+      .populate<IUser>("userId")
+      .lean();
+
+    return payments.map((p) => ({
+      account: (p.userId as IUser).address,
+      amountReised: p.usdAmount,
+      leaderboard: 1, // TODO
+      recentPurchases: p.betskiAmount,
+    }));
   }
 
   async updatePayment(

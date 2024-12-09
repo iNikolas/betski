@@ -32,6 +32,12 @@ class PaymentController {
       );
     }
   }
+
+  async getLastActivities(req: Request, res: Response) {
+    const result = await paymentService.getLastActivities();
+
+    res.json(result);
+  }
 }
 
 export const paymentController = new PaymentController();

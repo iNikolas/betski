@@ -6,6 +6,16 @@ import { createPaymentValidator } from "../validators";
 
 const router = express.Router();
 
-router.post("/", AtGuard, createPaymentValidator, catchAsyncErrors(paymentController.createPayment));
+router.post(
+  "/",
+  AtGuard,
+  createPaymentValidator,
+  catchAsyncErrors(paymentController.createPayment)
+);
+router.get(
+  "/last-activities",
+  AtGuard,
+  catchAsyncErrors(paymentController.getLastActivities)
+);
 
 export default router;

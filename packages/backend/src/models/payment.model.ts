@@ -2,6 +2,7 @@ import { Schema, model, Types } from "mongoose";
 
 import { IBaseDoc } from "../@types";
 import { Chain } from "../constants";
+import { IUser } from "./User";
 
 const counterSchema = new Schema({
   _id: { type: String, required: true },
@@ -28,6 +29,7 @@ export interface IPayment {
   walletAddress: string;
   network: Chain;
   coinId: Types.ObjectId | string;
+  userId: Types.ObjectId | string | IUser;
   durationMinutes: number;
   status: PaymentStatus;
   expireAt: Date | null;
@@ -45,6 +47,7 @@ const paymentSchema = new Schema<IPaymentDoc>(
     walletAddress: { type: String, required: true },
     network: { type: String, require: true, enum: Object.values(Chain) },
     coinId: { type: Schema.Types.ObjectId, required: true, ref: "Coin" },
+    userId: { type: Schema.Types.ObjectId, require: true, ref: "User" },
     durationMinutes: { type: Number, required: true, default: 20 },
     status: {
       type: String,

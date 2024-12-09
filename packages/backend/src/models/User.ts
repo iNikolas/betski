@@ -19,7 +19,7 @@ export interface IUserWallets {
   };
 }
 
-export interface IUserDoc extends Document {
+export interface IUser {
   address: string;
   email: string;
   name: string;
@@ -27,6 +27,8 @@ export interface IUserDoc extends Document {
   wallets: IUserWallets;
   balance: number;
 }
+
+export interface IUserDoc extends IUser, Document {}
 
 export const userSchema = new Schema<IUserDoc>(
   {
