@@ -6,3 +6,5 @@ export const currencyTypes = {
   bnb: "bnb",
   other: "other",
 } as const;
+
+export const prefetchToketTimeMs = 10 * 1000;

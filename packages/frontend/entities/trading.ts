@@ -5,3 +5,8 @@ export interface BuyTokensOrder {
   amount: number;
   currency: ValueOf<typeof currencyTypes>;
 }
+
+export interface Currency {
+  id: string;
+  name: string;
+}

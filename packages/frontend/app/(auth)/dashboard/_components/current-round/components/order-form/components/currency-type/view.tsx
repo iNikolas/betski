@@ -9,9 +9,13 @@ import { RadioInput } from "@/components/ui/radio-input";
 import etherumLogoImage from "@/assets/logos/ethereum.svg?url";
 import { useCurrencyTypeStore } from "@/app/(auth)/dashboard/store";
 import binanceCoinLogoImage from "@/assets/logos/binance-coin.svg?url";
+import { useCurrenciesListDataQuery } from "@/utils/hooks/queries";
 
 export function CurrencyType() {
+  const { data } = useCurrenciesListDataQuery();
   const { type, typeChanged } = useCurrencyTypeStore();
+
+  console.log(data);
 
   return (
     <>

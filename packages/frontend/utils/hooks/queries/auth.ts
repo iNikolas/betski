@@ -1,14 +1,17 @@
+import React from "react";
+import { jwtDecode } from "jwt-decode";
 import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
 
 import { getTokens } from "@/api/auth";
+import { prefetchToketTimeMs } from "@/config/constants";
 
 export function useBearerTokenQueryData() {
+  const [refetchInterval, setRefetchInterval] = React.useState(0);
   const { user, getAccessToken } = usePrivy();
 
   const address = user?.wallet?.address;
 
-  // TODO: Add polling mechanic to refresh accessToken befoere it expires
   const query = useQuery({
     queryKey: ["bearer-token", address],
     queryFn: async () => {
@@ -22,18 +25,22 @@ export function useBearerTokenQueryData() {
         throw new Error("Failed to sign the message");
       }
 
-      // TODO: Apply commented code to return real data from Backend
-      // const data = await getTokens({
-      //   address,
-      //   signature,
-      // });
+      const data = await getTokens({
+        address,
+        signature,
+      });
 
-      // TODO: Return real Tokens from Backend
-      return {
-        accessToken: signature,
-        refreshToken: signature,
-      };
+      const expiresTimestampMs = (jwtDecode(data.accessToken).exp ?? 0) * 1000;
+
+      if (expiresTimestampMs) {
+        setRefetchInterval(
+          expiresTimestampMs - Date.now() - prefetchToketTimeMs
+        );
+      }
+
+      return data;
     },
+    ...(!!refetchInterval && { refetchInterval }),
     enabled: !!address,
     staleTime: Infinity,
   });

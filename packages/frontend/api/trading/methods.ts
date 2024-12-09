@@ -1,9 +1,26 @@
+import axios from "axios";
+
 import { SeedRound } from "@/entities/stats";
 import { UserCredentials } from "@/entities/auth";
-import { BuyTokensOrder } from "@/entities/trading";
 import { BalanceDetails } from "@/entities/profile";
+import { BuyTokensOrder, Currency } from "@/entities/trading";
 
+import { apiUrl } from "../config/constants";
+import { CurrencyApiResponse } from "./types";
 import { getBalanceDetails } from "../profile";
+
+export async function getCurrenciesList({
+  accessToken,
+}: UserCredentials): Promise<Currency[]> {
+  const { data } = await axios.get<CurrencyApiResponse[]>(`${apiUrl}/coins`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  return data.map((currency) => ({
+    id: currency._id,
+    name: currency.symbol,
+  }));
+}
 
 export async function getCurrentSeedRound(): Promise<SeedRound> {
   await new Promise((resolve) => {
@@ -30,6 +47,7 @@ export async function getCurrentSeedRound(): Promise<SeedRound> {
 export async function buyTokens(
   data: BuyTokensOrder & UserCredentials
 ): Promise<BalanceDetails> {
+  console.log(data);
   const newBalance = await getBalanceDetails();
 
   return newBalance;
