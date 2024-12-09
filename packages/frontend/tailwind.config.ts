@@ -14,6 +14,8 @@ export default {
       backgroundImage: {
         "secondary-semitransparent-gradient":
           "linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 44.5%, rgba(255, 255, 255, 0.05) 100%)",
+        "base-gradient-fade":
+          "linear-gradient(91.16deg, rgba(255, 255, 255, 0.05) 0.07%, rgba(255, 255, 255, 0) 44.51%, rgba(255, 255, 255, 0.05) 99.93%)",
       },
       colors: {
         background: "var(--background)",
@@ -26,6 +28,9 @@ export default {
           {}
         ),
       },
+      maxWidth: {
+        content: "1176px",
+      },
     },
   },
   daisyui: {
@@ -36,6 +41,7 @@ export default {
           ...palette,
 
           "--rounded-btn": "0.375rem",
+          "--base-150": colors["base-150"],
         },
       },
     ],

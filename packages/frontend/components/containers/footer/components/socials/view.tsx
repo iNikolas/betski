@@ -27,7 +27,7 @@ export function Socials({
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
-        className="flex max-md:w-full justify-between items-center cursor-pointer md:cursor-default text-white font-medium text-[14px] leading-[1.429]"
+        className="flex max-md:w-full justify-between items-center cursor-pointer md:cursor-default text-secondary-content font-medium text-[14px] leading-[1.429]"
       >
         Socials
         <motion.div animate={{ rotate: open ? 90 : 0 }} className="md:hidden">
@@ -48,7 +48,7 @@ export function Socials({
           >
             {socials.map((social) => (
               <Link
-                className="text-[14px] text-white/60 md:text-base-525/40 leading-[1.428]"
+                className="text-[14px] text-secondary-content/60 md:text-base-525/40 leading-[1.428]"
                 key={social.name}
                 href={social.link}
               >

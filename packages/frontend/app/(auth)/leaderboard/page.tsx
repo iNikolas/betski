@@ -1,5 +1,5 @@
 import React from "react";
 
 export default function Page() {
-  return <div className="">Profile page</div>;
+  return <div className="">Leaderboard page</div>;
 }

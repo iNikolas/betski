@@ -12,7 +12,7 @@ export function MobileMenu({ ...props }: HTMLMotionProps<"section">) {
   return (
     <AnimatedContainer {...props}>
       <Navigation className="mt-[66px] xs:mt-[78px] mb-[97px] xs:mb-[117px]" />
-      <div className="border-t border-white/20" />
+      <div className="border-t border-secondary-content/20" />
       <section className="mt-[22px] xs:mt-[26px] mb-[30px] xs:mb-8 flex justify-between items-center flex-wrap gap-4">
         <Copyright />
         <div className="flex gap-3 items-center">

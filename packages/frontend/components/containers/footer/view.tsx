@@ -13,7 +13,7 @@ export function Footer({
   return (
     <footer
       className={cn(
-        "bg-base-150 border-t-2 border-white/10 px-5 pt-5 pb-[26px] md:pt-8 md:pb-10",
+        "bg-base-150 border-t-2 border-secondary-content/10 px-5 pt-5 pb-[26px] md:pt-8 md:pb-10",
         className
       )}
       {...props}
@@ -22,7 +22,7 @@ export function Footer({
         <Socials className="order-2 max-lg:mb-5" />
         <div>
           <Logo className="mb-2.5" />
-          <Copyright className="text-white/60" />
+          <Copyright className="text-secondary-content/60" />
         </div>
       </div>
     </footer>

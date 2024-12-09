@@ -1,0 +1,35 @@
+"use client";
+
+import React from "react";
+
+import { cn } from "@/utils/helpers";
+import { useBuyTokensMutation } from "@/utils/hooks/mutations";
+
+import { AmountInput } from "./components/amount-input";
+import { CurrencyType } from "./components/currency-type";
+import { SubmitButton } from "./components/submit-button";
+
+export function OrderForm({
+  className,
+  ...props
+}: React.FormHTMLAttributes<HTMLFormElement>) {
+  const { mutate, isPending } = useBuyTokensMutation();
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        mutate();
+      }}
+      className={cn("", className)}
+      {...props}
+    >
+      <CurrencyType />
+      <AmountInput className="mb-8" />
+      <p className="leading-[1.25] text-[14px] text-primary/80 mb-3">
+        Total worth <em>12.24m BETSKI</em>
+      </p>
+      <SubmitButton isLoading={isPending} />
+    </form>
+  );
+}
