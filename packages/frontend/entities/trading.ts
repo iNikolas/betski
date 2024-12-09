@@ -9,4 +9,5 @@ export interface BuyTokensOrder {
 export interface Currency {
   id: string;
   name: string;
+  img: string;
 }

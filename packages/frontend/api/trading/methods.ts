@@ -19,6 +19,7 @@ export async function getCurrenciesList({
   return data.map((currency) => ({
     id: currency._id,
     name: currency.symbol,
+    img: currency.image,
   }));
 }
 
