@@ -1,7 +1,7 @@
 import { PublicKey, LAMPORTS_PER_SOL, SystemProgram } from "@solana/web3.js";
 import bs58 from "bs58";
 
-import { IPaymentDoc } from "../models";
+import { IPaymentDoc, IUserDoc } from "../models";
 import { solConnection } from "../constants";
 
 export class SolanaWebSocketMonitor {
@@ -10,9 +10,11 @@ export class SolanaWebSocketMonitor {
   private timeoutId: NodeJS.Timeout | null = null;
   private fromDate: Date;
   private walletPublicKey: PublicKey;
+  private user: IUserDoc;
 
-  constructor(payment: IPaymentDoc) {
+  constructor(payment: IPaymentDoc, user: IUserDoc) {
     this.payment = payment;
+    this.user = user;
     this.fromDate = new Date();
     this.walletPublicKey = new PublicKey(this.payment.walletAddress);
   }
@@ -109,17 +111,18 @@ export class SolanaWebSocketMonitor {
         if (data[0] === 2) {
           const lamports = data.readUInt32LE(4);
           const solAmount = lamports / LAMPORTS_PER_SOL;
+
+          const senderIndex = instr.accounts[0];
           const destinationIndex = instr.accounts[1];
+
+          const sender =
+            txDetails.transaction.message.accountKeys[senderIndex].toBase58();
           const destination =
             txDetails.transaction.message.accountKeys[
               destinationIndex
             ].toBase58();
 
-          if (
-            destination.toLowerCase() ===
-              this.payment.walletAddress.toLowerCase() &&
-            solAmount >= this.payment.amount
-          ) {
+          if (this.isValidInstructions(sender, destination, solAmount)) {
             console.log(
               `Transaction confirmed with hash: ${sigInfo.signature}`
             );
@@ -130,6 +133,18 @@ export class SolanaWebSocketMonitor {
       }
     }
     return null;
+  }
+
+  private isValidInstructions(
+    sender: any,
+    destination: any,
+    solAmount: number
+  ): boolean {
+    return (
+      sender.toLowerCase() === this.user.address.toLowerCase() &&
+      destination.toLowerCase() === this.payment.walletAddress.toLowerCase() &&
+      solAmount >= this.payment.amount
+    );
   }
 
   private stopMonitoring(): void {
