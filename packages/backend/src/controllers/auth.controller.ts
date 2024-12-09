@@ -4,30 +4,20 @@ import AuthService from "../services/auth.service";
 
 class AuthController {
   async auth(req: Request, res: Response, next: NextFunction) {
-    const errors = validationResult(req);
-    if (!errors.isEmpty()) {
-      return res.status(400).json({
-        success: false,
-        message: "Validation errors",
-        errors: errors.array(),
-      });
-    }
+    const { address, signature, email } = req.body as {
+      address: string;
+      signature: string;
+      email?: string;
+    };
+    const getUser = await AuthService.authUser(res, address, signature, email);
 
-    try {
-      const { address, signature } = req.body;
-      const getUser = await AuthService.authUser(res, address, signature);
-      return res.status(200).json({
-        success: true,
-        data: {
-          accessToken: getUser.tokens.accessToken,
-          refreshToken: getUser.tokens.refreshToken,
-        },
-      });
-    } catch (error: any) {
-      next(error);
-      next(error);
-      return res.status(500).json({ success: false, message: error?.message });
-    }
+    return res.json({
+      success: true,
+      data: {
+        accessToken: getUser.tokens.accessToken,
+        refreshToken: getUser.tokens.refreshToken,
+      },
+    });
   }
 
   async refresh(req: any, res: Response, next: NextFunction) {
