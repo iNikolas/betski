@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { cn } from "@/utils/helpers";
+import { cn, formatNumber } from "@/utils/helpers";
 import {
   useProfileQueryData,
   useCurrentSeedRoundQueryData,
@@ -25,9 +25,7 @@ export function TotalSalesValue({
     >
       {data &&
         balanceData &&
-        `$${Number(
-          (data.soldTokens * balanceData.tokenPriceDollars).toFixed(2)
-        ).toLocaleString()}`}
+        `$${formatNumber(data.soldTokens * balanceData.tokenPriceDollars)}`}
     </span>
   );
 }

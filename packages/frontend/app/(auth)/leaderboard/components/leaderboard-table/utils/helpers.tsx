@@ -2,7 +2,11 @@ import { TableProps } from "@/components/ui/table/types";
 import { leaderboardPageSize } from "@/config/constants";
 import { LeaderboardPosition } from "@/entities/leaderboard";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
-import { getRankColor, shortenWalletAddress } from "@/utils/helpers";
+import {
+  formatNumber,
+  getRankColor,
+  shortenWalletAddress,
+} from "@/utils/helpers";
 
 import { headerKeysMap } from "../config/constants";
 
@@ -28,9 +32,7 @@ export function mapTableData(data: LeaderboardPosition[]): TableProps["rows"] {
         <p className="text-primary/80 text-end text-nowrap">
           Total Transactions{" "}
           <span className="text-primary/40 font-normal">
-            {`$${Number.parseFloat(
-              item.transactionValueUSD.toFixed(2)
-            ).toLocaleString()}`}
+            {`$${formatNumber(item.transactionValueUSD)}`}
           </span>
         </p>
       ),
@@ -52,7 +54,7 @@ export function createSkeletonData(): TableProps["rows"] {
       [headerKeysMap.stats]: (
         <div className="text-primary/80 text-end flex gap-1 text-nowrap">
           Total Transactions
-          <TableSkeleton className="w-[87px]" />
+          <TableSkeleton className="w-[55px]" />
         </div>
       ),
     };

@@ -1,8 +1,12 @@
 import { Transaction } from "@/entities/trading";
-import { getRankColor, shortenWalletAddress } from "@/utils/helpers";
 import { TableProps } from "@/components/ui/table/types";
 import { recentTransactionsAmount } from "@/config/constants";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
+import {
+  formatNumber,
+  getRankColor,
+  shortenWalletAddress,
+} from "@/utils/helpers";
 
 import { headerKeysMap } from "../config/constants";
 
@@ -20,9 +24,7 @@ export function mapTableData(data: Transaction[]): TableProps["rows"] {
         </div>
       ),
       [headerKeysMap.amount]: (
-        <span className="text-success">{`$${Number.parseFloat(
-          item.amount.toFixed(2)
-        ).toLocaleString()}`}</span>
+        <span className="text-success">{`$${formatNumber(item.amount)}`}</span>
       ),
       [headerKeysMap.leaderboard]: (
         <span className="text-base-475">{item.leaderboardPos}</span>

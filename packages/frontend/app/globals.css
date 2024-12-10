@@ -46,6 +46,10 @@
 }
 
 @layer components {
+  em {
+    font-style: normal;
+  }
+
   .btn {
     height: auto;
     min-height: 2.375rem;

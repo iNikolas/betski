@@ -1,3 +1,4 @@
+import { formatNumber } from "@/utils/helpers";
 import {
   annualGrowthRatePercentage,
   depositYears,
@@ -15,5 +16,5 @@ export function calculateTokenLaunchPrice(
   tokensAmount: number,
   tokenPrice: number
 ) {
-  return Number.parseFloat((tokensAmount * tokenPrice).toFixed(2));
+  return formatNumber(tokensAmount * tokenPrice);
 }
