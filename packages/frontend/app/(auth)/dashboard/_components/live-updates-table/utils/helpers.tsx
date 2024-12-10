@@ -1,19 +1,10 @@
 import { Transaction } from "@/entities/trading";
-import { shortenWalletAddress } from "@/utils/helpers";
+import { getRankColor, shortenWalletAddress } from "@/utils/helpers";
 import { TableProps } from "@/components/ui/table/types";
 import { recentTransactionsAmount } from "@/config/constants";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 import { headerKeysMap } from "../config/constants";
-
-function generateColorFromWallet(wallet: string): string {
-  let hash = 0;
-  for (let i = 0; i < wallet.length; i++) {
-    hash = wallet.charCodeAt(i) + ((hash << 5) - hash);
-  }
-  const hue = Math.abs(hash) % 360;
-  return `hsl(${hue}, 70%, 60%)`;
-}
 
 export function mapTableData(data: Transaction[]): TableProps["rows"] {
   return data.map((item) => {
@@ -22,14 +13,16 @@ export function mapTableData(data: Transaction[]): TableProps["rows"] {
       [headerKeysMap.account]: (
         <div className="flex gap-1.5 items-center">
           <div
-            className="w-1.5 h-1.5 rounded-full"
-            style={{ backgroundColor: generateColorFromWallet(item.wallet) }}
+            className="w-1.5 h-1.5 rounded-full bg-base-250/20"
+            style={{ backgroundColor: getRankColor(item.leaderboardPos) }}
           />
           {shortenWalletAddress(item.wallet)}
         </div>
       ),
       [headerKeysMap.amount]: (
-        <span className="text-success">{`$${Number.parseFloat(item.amount.toFixed(2)).toLocaleString()}`}</span>
+        <span className="text-success">{`$${Number.parseFloat(
+          item.amount.toFixed(2)
+        ).toLocaleString()}`}</span>
       ),
       [headerKeysMap.leaderboard]: (
         <span className="text-base-475">{item.leaderboardPos}</span>

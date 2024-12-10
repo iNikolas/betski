@@ -1,5 +1,6 @@
 import React from "react";
 import { useInView } from "react-intersection-observer";
+
 import { TableProps } from "../types";
 
 export function useScrollEnd({
@@ -16,7 +17,7 @@ export function useScrollEnd({
     }
   }, [inView, rows]);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (onScrollEnd) {
       onScrollEndRef.current = onScrollEnd;
     }

@@ -31,4 +31,5 @@ export const colors = {
   "base-500": "#DFE5EE",
   "base-525": "#EBEBEB", // *
   "accent-alt": "#315CE8", // *
+  "accent-gold": "#FFD700", // *
 };

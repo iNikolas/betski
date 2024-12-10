@@ -3,6 +3,7 @@ import { toast } from "react-toastify";
 import clsx, { ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 
+import { colors, palette } from "@/theme";
 import { ApiErrorResponse } from "@/api/types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -19,4 +20,17 @@ export function sanitizeNumericInput(value: string) {
 
 export function showErrorMessage(e: AxiosError<ApiErrorResponse>) {
   toast.error(e.response?.data.error ?? e.message);
+}
+
+export function getRankColor(rank: number) {
+  switch (rank) {
+    case 1:
+      return colors["accent-gold"];
+    case 2:
+      return colors["base-450"];
+    case 3:
+      return palette.warning;
+    default:
+      return "";
+  }
 }

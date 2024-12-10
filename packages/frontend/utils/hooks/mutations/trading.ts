@@ -1,15 +1,14 @@
 import { buyTokens } from "@/api/trading";
+import { showErrorMessage } from "@/utils/helpers";
 import { useMutation } from "@tanstack/react-query";
 import {
   useAmountValueStore,
   useCurrencyTypeStore,
 } from "@/app/(auth)/dashboard/store";
 
-import { useProfileQueryData, useBearerTokenQueryData } from "../queries";
-import { showErrorMessage } from "@/utils/helpers";
+import { useBearerTokenQueryData } from "../queries";
 
 export function useBuyTokensMutation() {
-  const { refetch } = useProfileQueryData();
   const { value: amount, valueChanged: amountChanged } = useAmountValueStore();
   const { id: currency } = useCurrencyTypeStore();
   const { data } = useBearerTokenQueryData();
@@ -34,7 +33,6 @@ export function useBuyTokensMutation() {
 
     onSuccess: () => {
       amountChanged("");
-      refetch();
     },
     onError: showErrorMessage,
   });
