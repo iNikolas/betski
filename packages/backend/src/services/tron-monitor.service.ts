@@ -5,6 +5,7 @@ import axios from "axios";
 interface Transaction {
   txID: string;
   amount: number;
+  status?: string;
 }
 
 export class TronMonitor {
@@ -22,7 +23,7 @@ export class TronMonitor {
     this.fromDate = new Date();
   }
 
-  private async checkTransactions() {
+  private async checkTRC20Transactions() {
     const transactions = await this.getTransactions();
     const result = await new Promise<{
       success: boolean;
@@ -30,8 +31,33 @@ export class TronMonitor {
     }>((resolve, reject) => {
       try {
         transactions.map((tx) => {
-          const formattedTx = this.formatTransaction(tx);
-          if (this.isValidTransaction(formattedTx)) {
+          const formattedTx = this.formatTRC20Transaction(tx);
+          if (this.isValidTRC20Transaction(formattedTx)) {
+            console.log("Transaction found:", formattedTx);
+            resolve({
+              success: true,
+              txHash: formattedTx.txID,
+            });
+          }
+        });
+      } catch (error) {
+        reject(error);
+      }
+    });
+
+    return result;
+  }
+
+  private async checkTrxTransactions() {
+    const transactions = await this.getTrxTransactions();
+    const result = await new Promise<{
+      success: boolean;
+      txHash: string;
+    }>((resolve, reject) => {
+      try {
+        transactions.map((tx: any) => {
+          const formattedTx = this.formatTRXTransaction(tx);
+          if (this.isValidTrxTransaction(formattedTx)) {
             console.log("Transaction found:", formattedTx);
             resolve({
               success: true,
@@ -60,14 +86,39 @@ export class TronMonitor {
     }
   }
 
-  private isValidTransaction(formattedTx: Transaction): boolean {
+  private async getTrxTransactions() {
+    const res = await axios.get(
+      `${this.tronGridApi}/accounts/${this.payment.walletAddress}/transactions?only_confirmed=true&only_to=true&limit=10&min_timestamp=${this.fromDate.getTime()}`
+    );
+
+    return res.data.data;
+  }
+
+  private isValidTRC20Transaction(formattedTx: Transaction): boolean {
     return formattedTx.amount >= this.payment.amount;
   }
 
-  private formatTransaction(tx: any): Transaction {
+  private isValidTrxTransaction(formattedTx: Transaction): boolean {
+    return (
+      formattedTx.amount >= this.payment.amount &&
+      formattedTx.status === "SUCCESS"
+    );
+  }
+
+  private formatTRC20Transaction(tx: any): Transaction {
     return {
       txID: tx.transaction_id,
       amount: Number(tx.value) / 10 ** this.coin.decimals,
+    };
+  }
+
+  private formatTRXTransaction(tx: any): Transaction {
+    return {
+      status: tx.ret[0].contractRet,
+      txID: tx.transaction_id,
+      amount:
+        tx.raw_data.contract[0].parameter.value.amount /
+        10 ** this.coin.decimals,
     };
   }
 
@@ -83,7 +134,7 @@ export class TronMonitor {
     }>((resolve, reject) => {
       this.monitoringIntervalId = setInterval(async () => {
         try {
-          const result = await this.checkTransactions();
+          const result = await this.checkTrxTransactions();
           if (result) {
             resolve(result);
           }

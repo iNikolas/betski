@@ -16,9 +16,19 @@
     "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/825.png",
     "isNative": false,
     "addresses": {
-      "TRX": "TR7NHqjeKQxGTCi8q8ZY4pL8otSzgjLj6t"
+      "ETH": "0x55d398326f99059fF775485246999027B3197955"
     },
     "coinGeckoId": "tether"
+  },
+  {
+    "name": "TRON",
+    "symbol": "TRX",
+    "decimals": 6,
+    "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/1958.png",
+    "isNative": true,
+    "nativeChain": "TRX",
+    "addresses": {},
+    "coinGeckoId": "tron"
   },
   {
     "name": "BNB",
