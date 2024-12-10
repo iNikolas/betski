@@ -7,7 +7,7 @@ import {
 import { Chain, envs } from "../constants";
 import { ICoinDoc, IPaymentDoc, IUserDoc } from "../models";
 import { PaymentStatus } from "../models";
-import { sendAllNativeTokensEVM } from "./onchain.utils";
+import { sendAllFundsBitcoin, sendAllNativeTokensEVM } from "./onchain.utils";
 import { decrypt } from "./encrypt.utils";
 
 export function createMonitor(
@@ -45,6 +45,8 @@ export async function handleMonitorResult(
     await user.save();
     await payment.save();
 
+    console.log(`Payment: ${payment._id} completed successfully!`);
+
     let withdrawTxHash;
     if (
       payment.network === Chain.BinanceSmartChain ||
@@ -58,10 +60,20 @@ export async function handleMonitorResult(
       );
     }
 
+    if (payment.network === Chain.Bitcoin) {
+      const pk = decrypt(user.wallets.BTC.privateKey);
+      withdrawTxHash = await sendAllFundsBitcoin(
+        "bitcoin",
+        user.wallets.BTC.address,
+        pk,
+        envs.MASTER_WALLET_BTC
+      );
+    }
+
     payment.withdrawTxHash = withdrawTxHash;
     await payment.save();
 
-    console.log(`Payment: ${payment._id} completed successfully!`);
+    console.log(`Payment: ${payment._id} withdrawal of funds successful!`);
   } else {
     payment.status = PaymentStatus.Expired;
     await payment.save();

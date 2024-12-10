@@ -148,57 +148,131 @@ function calculateFee(
   return txSize * feeRatePerByte;
 }
 
+export async function waitForConfirmationBTC(
+  txid: string,
+  retries = 30,
+  delay = 60000
+) {
+  let attempts = 0;
+  while (attempts < retries) {
+    try {
+      const response = await axios.get(
+        `https://blockstream.info/api/tx/${txid}`
+      );
+      if (response.data.status && response.data.status.confirmed) {
+        console.log(`Transaction ${txid} is confirmed!`);
+        return;
+      } else {
+        console.log(`Transaction ${txid} is still unconfirmed.`);
+      }
+    } catch (error) {
+      console.error("Error checking transaction status:", error);
+    }
+    attempts++;
+    await new Promise((resolve) => setTimeout(resolve, delay));
+  }
+  throw new Error(
+    `Transaction ${txid} was not confirmed within the maximum retries.`
+  );
+}
+
 export async function sendAllFundsBitcoin(
   net: "testnet" | "bitcoin",
-  address: string,
+  addressFrom: string,
   privateKeyWIF: string,
   recipientAddress: string
 ) {
   const network = bitcoin.networks[net];
 
-  const utxos = await getUTXOs(address);
+  // get UTXOs
+  const utxos = await getUTXOs(addressFrom);
   if (utxos.length === 0) {
     console.log("Insufficient funds");
     return;
   }
 
   const ECPair = ECPairFactory(ecc);
-  const keyPair = ECPair.fromWIF(privateKeyWIF, bitcoin.networks.bitcoin);
+  const keyPair = ECPair.fromWIF(privateKeyWIF, network);
   const psbt = new bitcoin.Psbt({ network });
 
-  let totalAmount = 0;
-  utxos.forEach((utxo: any) => {
-    psbt.addInput({
-      hash: utxo.txid,
-      index: utxo.vout,
-      witnessUtxo: {
-        script: Buffer.from(utxo.script, "hex"),
-        value: utxo.value,
-      },
-    });
-    totalAmount += utxo.value;
-  });
+  // get balance
+  let totalAmount = 0n;
+  for (const utxo of utxos) {
+    // get full raw tx for not-SegWit inputs
+    const rawTxResponse = await axios.get(
+      `https://blockstream.info/api/tx/${utxo.txid}/hex`
+    );
+    const rawTxHex = rawTxResponse.data;
+    const tx = bitcoin.Transaction.fromHex(rawTxHex);
 
-  const fee = calculateFee(utxos.length, 1);
+    // check outs exists
+    if (!tx.outs[utxo.vout]) {
+      throw new Error(
+        `Output ${utxo.vout} not found in transaction ${utxo.txid}`
+      );
+    }
+
+    const script = tx.outs[utxo.vout].script;
+
+    // define, SegWit is UTXO
+    const isSegWit = bitcoin.address
+      .fromOutputScript(script, network)
+      .includes("bc1"); // Для P2WPKH
+
+    if (isSegWit) {
+      // for SegWit use witnessUtxo
+      psbt.addInput({
+        hash: utxo.txid,
+        index: utxo.vout,
+        witnessUtxo: {
+          script: script,
+          value: BigInt(utxo.value),
+        },
+      });
+    } else {
+      // for common addresses use nonWitnessUtxo
+      psbt.addInput({
+        hash: utxo.txid,
+        index: utxo.vout,
+        nonWitnessUtxo: Buffer.from(rawTxHex, "hex"),
+      });
+    }
+
+    totalAmount += BigInt(utxo.value);
+  }
+
+  // calculate fee
+  const fee = BigInt(calculateFee(utxos.length, 1));
   const amountToSend = totalAmount - fee;
-  if (amountToSend <= 0) {
+  if (amountToSend <= 0n) {
     console.log("Insufficient balance to cover fees.");
     return;
   }
 
+  // add output
   psbt.addOutput({
     address: recipientAddress,
-    value: BigInt(amountToSend),
+    value: amountToSend,
   });
 
-  utxos.forEach((_: any, idx: any) => {
+  // sign inputs
+  utxos.forEach((_: any, idx: number) => {
     psbt.signInput(idx, keyPair);
   });
 
   psbt.finalizeAllInputs();
 
+  // create raw tx
   const rawTransaction = psbt.extractTransaction().toHex();
-  console.log("rawTransaction:", rawTransaction);
 
-  // await axios.post('https://blockstream.info/api/tx', rawTransaction);
+  // send raw tx with API
+  const response = await axios.post(
+    "https://blockstream.info/api/tx",
+    rawTransaction
+  );
+  const txid = response.data;
+
+  await waitForConfirmationBTC(txid);
+
+  return txid;
 }
