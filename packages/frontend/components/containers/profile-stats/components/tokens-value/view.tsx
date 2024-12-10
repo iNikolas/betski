@@ -3,10 +3,10 @@
 import React from "react";
 
 import { cn } from "@/utils/helpers";
-import { useBalanceDetailsQueryData } from "@/utils/hooks/queries";
+import { useProfileQueryData } from "@/utils/hooks/queries";
 
 export function TokensValue() {
-  const { data } = useBalanceDetailsQueryData();
+  const { data } = useProfileQueryData();
 
   return (
     <span className={cn(!data && "skeleton h-8 w-[251px]")}>

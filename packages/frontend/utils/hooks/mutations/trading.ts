@@ -1,17 +1,17 @@
 import { buyTokens } from "@/api/trading";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   useAmountValueStore,
   useCurrencyTypeStore,
 } from "@/app/(auth)/dashboard/store";
 
-import { useBearerTokenQueryData } from "../queries";
-import { BalanceDetails } from "@/entities/profile";
+import { useProfileQueryData, useBearerTokenQueryData } from "../queries";
+import { showErrorMessage } from "@/utils/helpers";
 
 export function useBuyTokensMutation() {
-  const queryClient = useQueryClient();
+  const { refetch } = useProfileQueryData();
   const { value: amount, valueChanged: amountChanged } = useAmountValueStore();
-  const { type: currency } = useCurrencyTypeStore();
+  const { id: currency } = useCurrencyTypeStore();
   const { data } = useBearerTokenQueryData();
 
   const mutation = useMutation({
@@ -32,19 +32,11 @@ export function useBuyTokensMutation() {
       return response;
     },
 
-    onSuccess: (result) => {
+    onSuccess: () => {
       amountChanged("");
-
-      queryClient.setQueryData(
-        ["balance-details"],
-        (oldData?: BalanceDetails) => {
-          return {
-            ...oldData,
-            ...result,
-          };
-        }
-      );
+      refetch();
     },
+    onError: showErrorMessage,
   });
 
   return mutation;

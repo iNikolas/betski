@@ -1,13 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 
-import { getBalanceDetails } from "@/api/profile";
+import { getProfileDetails } from "@/api/profile";
 import { pollingIntervalMs } from "@/config/constants";
 
-export function useBalanceDetailsQueryData() {
+import { useBearerTokenQueryData } from "./auth";
+
+export function useProfileQueryData() {
+  const { data: tokens } = useBearerTokenQueryData();
+
   const query = useQuery({
+    // eslint-disable-next-line @tanstack/query/exhaustive-deps
     queryKey: ["balance-details"],
     queryFn: async () => {
-      const data = await getBalanceDetails();
+      const accessToken = tokens?.accessToken;
+
+      if (!accessToken) {
+        throw new Error("Access token is required");
+      }
+
+      const data = await getProfileDetails({ accessToken });
       return data;
     },
     staleTime: Infinity,

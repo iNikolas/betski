@@ -1,18 +1,16 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { ValueOf } from "next/dist/shared/lib/constants";
 
-import { currencyTypes } from "@/config/constants";
 import { sanitizeNumericInput } from "@/utils/helpers";
 
 export const useCurrencyTypeStore = create(
   persist<{
-    type: ValueOf<typeof currencyTypes>;
-    typeChanged: (type: ValueOf<typeof currencyTypes>) => void;
+    id: string;
+    typeChanged: (id: string) => void;
   }>(
     (set) => ({
-      type: currencyTypes.eth,
-      typeChanged: (type) => set({ type }),
+      id: "",
+      typeChanged: (id) => set({ id }),
     }),
     { name: "currency-type-storage" }
   )

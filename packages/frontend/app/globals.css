@@ -88,4 +88,32 @@
     color: oklch(var(--nc));
     font-weight: 500;
   }
+
+  .table-lg :where(th, td) {
+    padding-inline: 1.125rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    color: oklch(var(--p) / 0.6);
+  }
+
+  .table-lg :where(th) {
+    font-weight: 400;
+    padding-top: 1.125rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .table-lg :where(td) {
+    padding-block: 0.917rem;
+    font-weight: 500;
+    height: 51px;
+  }
+
+  .table tbody :where(tr:nth-child(odd)) {
+    background-color: oklch(var(--b3));
+  }
+
+  .table :where(th:last-child) {
+    color: oklch(var(--p));
+    text-align: right;
+  }
 }
