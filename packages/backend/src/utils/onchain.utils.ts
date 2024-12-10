@@ -276,3 +276,55 @@ export async function sendAllFundsBitcoin(
 
   return txid;
 }
+
+export async function sendAllTrx(
+  privateKey: string,
+  senderAddress: string,
+  recipientAddress: string
+) {
+  const tronWeb = new TronWeb({
+    fullHost: "https://api.trongrid.io",
+    privateKey,
+  });
+
+  const balance = await tronWeb.trx.getBalance(senderAddress);
+
+  const feeLimit = 1e6;
+  if (balance <= feeLimit) {
+    throw new Error("Insufficient funds to cover fees");
+  }
+
+  const amountToSend = balance - feeLimit;
+
+  const transaction = await tronWeb.transactionBuilder.sendTrx(
+    recipientAddress,
+    amountToSend,
+    senderAddress
+  );
+
+  const signedTransaction = await tronWeb.trx.sign(transaction);
+
+  const result = await tronWeb.trx.sendRawTransaction(signedTransaction);
+  console.log("Tansaction sent:", result.transaction.txID);
+
+  await checkTransactionStatusWithRetry(tronWeb, result.transaction.txID);
+}
+
+export async function checkTransactionStatusWithRetry(
+  tronWeb: TronWeb,
+  txId: string,
+  maxRetries = 30,
+  interval = 5000
+) {
+  for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    const txInfo = await tronWeb.trx.getTransactionInfo(txId);
+    if (txInfo.receipt?.result === "SUCCESS") {
+      console.log(`Transaction confirmed: ${txId}`);
+      return;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, interval));
+  }
+
+  throw new Error(`Transaction: ${txId} failed`);
+}
