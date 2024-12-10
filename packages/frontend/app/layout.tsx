@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import { Lexend } from "next/font/google";
+import { ToastContainer } from "react-toastify";
 
-import { ReactQueryProvider } from "@/utils/providers/react-query-provider";
 import { cn } from "@/utils/helpers";
-import { AuthWalletProvider } from "@/utils/providers/auth-wallet-provider";
 import { AuthGuard } from "@/components/containers/auth-guard";
+import { ReactQueryProvider } from "@/utils/providers/react-query-provider";
+import { AuthWalletProvider } from "@/utils/providers/auth-wallet-provider";
 
 import "./globals.css";
+import "react-toastify/dist/ReactToastify.css";
 
 const lexend = Lexend({ subsets: ["latin"] });
 
@@ -28,6 +30,7 @@ export default function RootLayout({
             <AuthGuard>{children}</AuthGuard>
           </AuthWalletProvider>
         </ReactQueryProvider>
+        <ToastContainer />
       </body>
     </html>
   );

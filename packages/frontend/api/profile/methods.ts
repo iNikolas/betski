@@ -1,15 +1,19 @@
+import axios from "axios";
+import { UserCredentials } from "@/entities/auth";
 import { BalanceDetails } from "@/entities/profile";
 
-export async function getBalanceDetails(): Promise<BalanceDetails> {
-  await new Promise((resolve) => setTimeout(resolve, 1500));
+import { apiUrl } from "../config/constants";
+import { ProfileApiResponse } from "./types";
 
-  const tokens = Math.random() * 10000;
+export async function getProfileDetails({
+  accessToken,
+}: UserCredentials): Promise<BalanceDetails> {
+  const { data } = await axios.get<ProfileApiResponse>(`${apiUrl}/user`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
 
-  const mockData: BalanceDetails = {
-    tokens,
+  return {
+    tokens: data.balance,
     tokenPriceDollars: 0.035,
-    tokensBoughtAllTime: tokens + Math.random() * 20000,
   };
-
-  return mockData;
 }

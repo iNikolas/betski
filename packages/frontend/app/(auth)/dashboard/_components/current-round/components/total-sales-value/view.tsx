@@ -4,7 +4,7 @@ import React from "react";
 
 import { cn } from "@/utils/helpers";
 import {
-  useBalanceDetailsQueryData,
+  useProfileQueryData,
   useCurrentSeedRoundQueryData,
 } from "@/utils/hooks/queries";
 
@@ -13,7 +13,7 @@ export function TotalSalesValue({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) {
   const { data } = useCurrentSeedRoundQueryData();
-  const { data: balanceData } = useBalanceDetailsQueryData();
+  const { data: balanceData } = useProfileQueryData();
 
   return (
     <span

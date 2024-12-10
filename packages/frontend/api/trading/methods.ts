@@ -1,9 +1,30 @@
+import axios from "axios";
+
 import { SeedRound } from "@/entities/stats";
 import { UserCredentials } from "@/entities/auth";
-import { BuyTokensOrder } from "@/entities/trading";
-import { BalanceDetails } from "@/entities/profile";
+import { BuyTokensOrder, Currency, Transaction } from "@/entities/trading";
 
-import { getBalanceDetails } from "../profile";
+import { apiUrl } from "../config/constants";
+import {
+  BuyTokenApiResponse,
+  CurrencyApiResponse,
+  TransactionApiResponse,
+} from "./types";
+import { recentTransactionsAmount } from "@/config/constants";
+
+export async function getCurrenciesList({
+  accessToken,
+}: UserCredentials): Promise<Currency[]> {
+  const { data } = await axios.get<CurrencyApiResponse[]>(`${apiUrl}/coins`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  return data.map((currency) => ({
+    id: currency._id,
+    name: currency.symbol,
+    img: currency.image,
+  }));
+}
 
 export async function getCurrentSeedRound(): Promise<SeedRound> {
   await new Promise((resolve) => {
@@ -27,10 +48,39 @@ export async function getCurrentSeedRound(): Promise<SeedRound> {
   };
 }
 
-export async function buyTokens(
-  data: BuyTokensOrder & UserCredentials
-): Promise<BalanceDetails> {
-  const newBalance = await getBalanceDetails();
+export async function buyTokens({
+  accessToken,
+  amount,
+  currency,
+}: BuyTokensOrder & UserCredentials) {
+  const { data } = await axios.post<BuyTokenApiResponse>(
+    `${apiUrl}/payments`,
+    { usdAmount: amount, coinId: currency },
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
 
-  return newBalance;
+  return data;
+}
+
+export async function getRecentTransactions({
+  accessToken,
+}: UserCredentials): Promise<Transaction[]> {
+  const { data } = await axios.get<TransactionApiResponse[]>(
+    `${apiUrl}/payments/last-activities`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+
+  return data
+    .map((transaction) => ({
+      id: `${transaction.account}-${transaction.amountReised}-${transaction.leaderboard}-${transaction.recentPurchases}`,
+      wallet: transaction.account,
+      amount: transaction.amountReised,
+      leaderboardPos: transaction.leaderboard,
+      recentTokenPurchasesAmount: transaction.recentPurchases,
+    }))
+    .slice(0, recentTransactionsAmount);
 }

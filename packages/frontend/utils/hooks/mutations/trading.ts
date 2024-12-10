@@ -1,35 +1,29 @@
 import { buyTokens } from "@/api/trading";
-import { usePrivy } from "@privy-io/react-auth";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   useAmountValueStore,
   useCurrencyTypeStore,
 } from "@/app/(auth)/dashboard/store";
 
-import { useBearerTokenQueryData } from "../queries";
-import { BalanceDetails } from "@/entities/profile";
+import { useProfileQueryData, useBearerTokenQueryData } from "../queries";
+import { showErrorMessage } from "@/utils/helpers";
 
 export function useBuyTokensMutation() {
-  const queryClient = useQueryClient();
-  const { user } = usePrivy();
+  const { refetch } = useProfileQueryData();
   const { value: amount, valueChanged: amountChanged } = useAmountValueStore();
-  const { type: currency } = useCurrencyTypeStore();
+  const { id: currency } = useCurrencyTypeStore();
   const { data } = useBearerTokenQueryData();
 
   const mutation = useMutation({
     mutationKey: ["buy-tokens"],
     mutationFn: async () => {
-      const wallet = user?.wallet?.address;
       const accessToken = data?.accessToken;
 
-      if (!wallet || !accessToken) {
-        throw new Error(
-          "Can't update balance without actual wallet and access token"
-        );
+      if (!accessToken) {
+        throw new Error("Can't update balance without actual access token");
       }
 
       const response = await buyTokens({
-        wallet,
         accessToken,
         amount: Number.parseFloat(amount),
         currency,
@@ -38,19 +32,11 @@ export function useBuyTokensMutation() {
       return response;
     },
 
-    onSuccess: (result) => {
+    onSuccess: () => {
       amountChanged("");
-
-      queryClient.setQueryData(
-        ["balance-details"],
-        (oldData?: BalanceDetails) => {
-          return {
-            ...oldData,
-            ...result,
-          };
-        }
-      );
+      refetch();
     },
+    onError: showErrorMessage,
   });
 
   return mutation;
