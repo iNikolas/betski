@@ -1,3 +1,4 @@
+import { UserCredentials } from "@/entities/auth";
 import { PaginatedResult } from "@/entities/generic";
 import { leaderboardPageSize } from "@/config/constants";
 import { LeaderboardPosition } from "@/entities/leaderboard";
@@ -49,4 +50,16 @@ export async function getLeaderboard({
     hasNextPage: page < totalPages,
     hasPreviousPage: page > 1,
   };
+}
+
+export async function getUserLeaderboardRank({
+  accessToken,
+}: UserCredentials): Promise<LeaderboardPosition> {
+  // TODO: Remove Simulate API delay, add real API call
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+
+  console.log(accessToken);
+
+  // TODO: Write real implementation
+  return generateMockLeaderboard(1)[0];
 }

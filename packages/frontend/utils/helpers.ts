@@ -22,6 +22,10 @@ export function showErrorMessage(e: AxiosError<ApiErrorResponse>) {
   toast.error(e.response?.data.error ?? e.message);
 }
 
+export function formatNumber(num: number, decimals = 2) {
+  return Number.parseFloat(num.toFixed(decimals)).toLocaleString();
+}
+
 export function getRankColor(rank: number) {
   switch (rank) {
     case 1:

@@ -8,6 +8,7 @@ import { LeaderboardPosition } from "@/entities/leaderboard";
 import { useLeaderboardInfiniteQueryData } from "@/utils/hooks/queries";
 
 import { header } from "./config/constants";
+import { LeaderRecord } from "./conponents/leader-record";
 import { createSkeletonData, mapTableData } from "./utils/helpers";
 
 export function LeaderboardTable({
@@ -42,20 +43,14 @@ export function LeaderboardTable({
         }
       }}
       className={cn(
-        "max-h-[560px] [&_tbody_td]:py-[18px] [&_tbody_tr_td:nth-child(2)]:px-0 [&_tbody_tr_td:nth-child(2)]:w-full [&_tbody_tr:first-child]:hidden [&_tbody_td]:min-w-0",
+        "max-h-[560px] [&_tbody_tr]:max-xs:relative [&_tbody_tr_td:last-child]:max-xs:absolute [&_tbody_tr_td:last-child]:max-xs:top-[36px] [&_tbody_tr_td:last-child]:max-xs:left-0 [&_tbody_tr]:max-xs:h-[90px] [&_tbody_tr_td]:max-xs:align-top [&_tbody_td]:py-[18px] [&_tbody_tr_td:nth-child(2)]:px-0 [&_tbody_tr_td:nth-child(2)]:w-full [&_tbody_tr:first-child]:hidden [&_tbody_td]:min-w-0",
         className
       )}
       headers={header}
       rows={rows}
       {...props}
     >
-      <div>
-        <div className="px-[18px] py-3">
-          <h2 className="text-start text-[18px] leading-[1.25] text-accent-gold font-semibold">
-            TOP 1
-          </h2>
-        </div>
-      </div>
+      <LeaderRecord data={data?.pages[0].data[0]} />
     </Table>
   );
 }
