@@ -13,12 +13,14 @@ export function Table({
   showHeader = true,
   onScrollEnd,
   rows,
+  children,
   ...props
 }: TableProps) {
   const ref = useScrollEnd({ rows, onScrollEnd });
 
   return (
     <div className={cn("overflow-auto", className)} {...props}>
+      {children}
       <table className="table table-lg table-pin-rows">
         {showHeader && (
           <thead>
