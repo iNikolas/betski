@@ -1,22 +1,10 @@
-import { colors, palette } from "@/theme";
-import { shortenWalletAddress } from "@/utils/helpers";
 import { TableProps } from "@/components/ui/table/types";
 import { leaderboardPageSize } from "@/config/constants";
 import { LeaderboardPosition } from "@/entities/leaderboard";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
+import { getRankColor, shortenWalletAddress } from "@/utils/helpers";
 
 import { headerKeysMap } from "../config/constants";
-
-function getRankColor(rank: number) {
-  switch (rank) {
-    case 2:
-      return colors["base-450"];
-    case 3:
-      return palette.warning;
-    default:
-      return "";
-  }
-}
 
 export function mapTableData(data: LeaderboardPosition[]): TableProps["rows"] {
   return data.map((item) => {
@@ -30,7 +18,7 @@ export function mapTableData(data: LeaderboardPosition[]): TableProps["rows"] {
       [headerKeysMap.account]: (
         <div className="flex gap-1.5 items-center">
           <div
-            className="w-1.5 h-1.5 rounded-full bg-base-250"
+            className="w-1.5 h-1.5 rounded-full bg-base-250/20"
             style={{ backgroundColor: getRankColor(item.rank) }}
           />
           {shortenWalletAddress(item.walletAddress)}

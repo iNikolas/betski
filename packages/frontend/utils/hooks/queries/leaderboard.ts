@@ -18,6 +18,7 @@ export function useLeaderboardInfiniteQueryData() {
     },
     initialPageParam: 1,
     refetchInterval: pollingIntervalMs,
+    staleTime: Infinity,
   });
 
   return query;
