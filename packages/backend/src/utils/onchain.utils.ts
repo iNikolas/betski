@@ -1,13 +1,14 @@
-import { BigNumberish, ethers } from "ethers";
+import { ethers } from "ethers";
 import * as bitcoin from "bitcoinjs-lib";
 import * as bip39 from "bip39";
 import { BIP32Factory } from "bip32";
 import * as ecc from "tiny-secp256k1";
 import { Seed, WalletServer } from "cardano-wallet-js";
 import { TronWeb } from "tronweb";
-import { Chain, envs, EVMProviders } from "../constants";
+import { Chain, envs, EVMProviders, solConnection } from "../constants";
 import axios from "axios";
 import ECPairFactory from "ecpair";
+import { PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
 
 export async function generateEVMWallet() {
   const wallet = ethers.Wallet.createRandom();
@@ -386,4 +387,66 @@ export async function checkTrxTransactionStatusWithRetry(
   }
 
   throw new Error(`Transaction: ${txId} failed`);
+}
+
+export async function generateTransferSolTx(
+  fromAddress: string,
+  toAddress: string,
+  solAmount: number
+) {
+  const fromPubkey = new PublicKey(fromAddress);
+  const toPubkey = new PublicKey(toAddress);
+
+  const transaction = new Transaction().add(
+    SystemProgram.transfer({
+      fromPubkey,
+      toPubkey,
+      lamports: Math.floor(solAmount * 1e9),
+    })
+  );
+
+  const { blockhash, lastValidBlockHeight } =
+    await solConnection.getLatestBlockhash();
+  transaction.recentBlockhash = blockhash;
+  transaction.lastValidBlockHeight = lastValidBlockHeight;
+
+  transaction.feePayer = fromPubkey;
+
+  const serializedTransaction = transaction.serialize({
+    verifySignatures: false,
+  });
+
+  return serializedTransaction.toString("base64");
+}
+
+export async function sendSignedSolTx(signedTransaction: string) {
+  const transaction = Transaction.from(
+    Buffer.from(signedTransaction, "base64")
+  );
+
+  const txSignature = await solConnection.sendRawTransaction(
+    transaction.serialize(),
+    {
+      skipPreflight: false,
+      preflightCommitment: "confirmed",
+    }
+  );
+
+  const { lastValidBlockHeight } = await solConnection.getLatestBlockhash();
+  const confirmation = await solConnection.confirmTransaction(
+    {
+      signature: txSignature,
+      blockhash: transaction.recentBlockhash as string,
+      lastValidBlockHeight,
+    },
+    "confirmed"
+  );
+
+  if (confirmation.value.err) {
+    throw new Error(
+      `Transaction failed: ${JSON.stringify(confirmation.value.err)}`
+    );
+  }
+
+  return txSignature;
 }

@@ -10,3 +10,8 @@ export const createPaymentValidator = [
   //   .custom((value) => Object.values(Chain).includes(value))
   //   .withMessage("network must be a valid chain"),
 ];
+
+export const submitSolTxValidator = [
+  body("signedTx").isString().withMessage("signedTx is required"),
+  body("paymentId").isMongoId().withMessage("paymentId must be a mongoId"),
+];

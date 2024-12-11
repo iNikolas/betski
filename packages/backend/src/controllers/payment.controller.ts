@@ -1,11 +1,12 @@
 import { Request, Response } from "express";
 import { paymentService, coinService } from "../services";
-import { ICreatePaymentDto, IJwtPayload } from "../@types";
+import { IAuthenticatedRequest, ICreatePaymentDto } from "../@types";
 import { StatusCodes } from "http-status-codes";
 import userService from "../services/user.service";
 import {
   createMonitor,
-  handleMonitorResult,
+  handlePaymentResult,
+  sendSignedSolTx,
   withdrawFundsToMasterWallet,
 } from "../utils";
 import { PaymentStatus } from "../models";
@@ -13,14 +14,18 @@ import { PaymentStatus } from "../models";
 class PaymentController {
   async createPayment(req: Request, res: Response): Promise<void> {
     const dto = req.body as ICreatePaymentDto;
-    const userId = (req as Request & { user: IJwtPayload }).user.id;
+    const userId = (req as IAuthenticatedRequest).user.id;
 
     const user = await userService.getUserById(userId);
     const coin = await coinService.getCoinById(dto.coinId);
 
-    const { payment, qr } = await paymentService.createPayment(dto, coin, user);
+    const { payment, qr, tx } = await paymentService.createPayment(
+      dto,
+      coin,
+      user
+    );
 
-    res.status(StatusCodes.CREATED).json({ payment, qr });
+    res.status(StatusCodes.CREATED).json({ payment, qr, tx });
 
     console.log(`Payment: ${payment._id.toString()} initiated.`);
 
@@ -28,7 +33,7 @@ class PaymentController {
     if (monitor) {
       try {
         const result = await monitor.startMonitoring();
-        await handleMonitorResult(result, payment, user);
+        await handlePaymentResult(result, payment, user);
       } catch (error) {
         console.error(error);
 
@@ -44,6 +49,30 @@ class PaymentController {
         }
       }
     }
+  }
+
+  async submitSignedSolTx(req: Request, res: Response) {
+    const { signedTx, paymentId } = req.body as {
+      paymentId: string;
+      signedTx: string;
+    };
+    const userId = (req as IAuthenticatedRequest).user.id;
+
+    const payment = await paymentService.getPaymentById(paymentId);
+    const user = await userService.getUserById(userId);
+
+    const txHash = await sendSignedSolTx(signedTx);
+
+    await handlePaymentResult(
+      {
+        success: true,
+        txHash,
+      },
+      payment,
+      user
+    );
+
+    res.json({ success: true, signature: txHash });
   }
 
   async getLastActivities(req: Request, res: Response) {

@@ -2,7 +2,7 @@ import express from "express";
 import AtGuard from "../middleware/AtGuard";
 import { paymentController } from "../controllers";
 import { catchAsyncErrors } from "../middleware";
-import { createPaymentValidator } from "../validators";
+import { createPaymentValidator, submitSolTxValidator } from "../validators";
 
 const router = express.Router();
 
@@ -16,6 +16,12 @@ router.get(
   "/last-activities",
   AtGuard,
   catchAsyncErrors(paymentController.getLastActivities)
+);
+router.post(
+  "/submit-sol-tx",
+  AtGuard,
+  submitSolTxValidator,
+  catchAsyncErrors(paymentController.submitSignedSolTx)
 );
 
 export default router;

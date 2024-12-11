@@ -1,3 +1,4 @@
+import { Request } from "express";
 import { Types, Document } from "mongoose";
 // import { Chain } from "../constants";
 
@@ -27,4 +28,8 @@ export interface ICreatePaymentDto {
 export interface IJwtPayload {
   id: string;
   address: string;
+}
+
+export interface IAuthenticatedRequest extends Request {
+  user: IJwtPayload;
 }

@@ -12,7 +12,7 @@ import {
 import { ICreatePaymentDto } from "../@types";
 import { betskiTokenPrice, Chain, envs } from "../constants";
 import { coinGeckoService } from "./coinGecko.service";
-import { HttpError } from "../utils";
+import { generateTransferSolTx, HttpError } from "../utils";
 import { StatusCodes } from "http-status-codes";
 
 class PaymentService {
@@ -58,11 +58,30 @@ class PaymentService {
 
     const qr = await QRCode.toDataURL(walletAddress);
 
-    return { payment, qr };
+    const res: {
+      payment: IPaymentDoc;
+      qr: string;
+      tx?: string;
+    } = { payment, qr };
+
+    if (network === Chain.Solana) {
+      res.tx = await generateTransferSolTx(
+        user.address,
+        envs.MASTER_WALLET_SOL,
+        amount
+      );
+    }
+
+    return res;
   }
 
-  async getPaymentById(id: string): Promise<IPaymentDoc | null> {
-    return await this.model.findById(id).exec();
+  async getPaymentById(id: string): Promise<IPaymentDoc> {
+    const payment = await this.model.findById(id).exec();
+    if (!payment) {
+      throw new HttpError("Payment not found", StatusCodes.NOT_FOUND);
+    }
+
+    return payment;
   }
 
   async getAllPayments(): Promise<IPaymentDoc[]> {

@@ -24,8 +24,8 @@ export function createMonitor(
     case Chain.BinanceSmartChain:
     case Chain.Ethereum:
       return new EVMMonitor(payment, coin);
-    case Chain.Solana:
-      return new SolanaWebSocketMonitor(payment, user);
+    // case Chain.Solana:
+    //   return new SolanaWebSocketMonitor(payment, user);
     case Chain.Tron:
       return new TronMonitor(payment, coin);
     case Chain.Bitcoin:
@@ -35,7 +35,7 @@ export function createMonitor(
   }
 }
 
-export async function handleMonitorResult(
+export async function handlePaymentResult(
   result: { success: boolean; txHash: string },
   payment: IPaymentDoc,
   user: IUserDoc
