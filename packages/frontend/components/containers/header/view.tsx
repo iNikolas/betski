@@ -1,12 +1,14 @@
 import React from "react";
+import Link from "next/link";
 
 import { cn } from "@/utils/helpers";
+import { buyTokenElementId, routes } from "@/config/navigation";
 
-import { HamburgerButton } from "./components/hamburger-button";
-import { MobileMenu } from "../mobile-menu";
-import { Navigation } from "./components/navigation";
-import { Statistic } from "./components/statistic";
 import { Logo } from "../logo";
+import { MobileMenu } from "../mobile-menu";
+import { Statistic } from "./components/statistic";
+import { Navigation } from "./components/navigation";
+import { HamburgerButton } from "./components/hamburger-button";
 
 export function Header({
   className,
@@ -27,9 +29,11 @@ export function Header({
         <div className="max-xs:w-full flex items-center justify-between max-xs:px-4">
           <Logo className="xs:hidden mt-2 mb-[9px] mx-2.5" />
           <div className="flex gap-4">
-            <button type="button" className="btn btn-primary min-w-36">
-              Buy now
-            </button>
+            <Link href={`${routes.dashboard}#${buyTokenElementId}`}>
+              <button type="button" className="btn btn-primary min-w-36">
+                Buy now
+              </button>
+            </Link>
             <HamburgerButton className="lg:hidden" />
           </div>
         </div>

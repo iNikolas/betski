@@ -1,6 +1,6 @@
 import { UserCredentials } from "@/entities/auth";
 import { PaginatedResult } from "@/entities/generic";
-import { leaderboardPageSize } from "@/config/constants";
+import { tablePageSize } from "@/config/constants";
 import { LeaderboardPosition } from "@/entities/leaderboard";
 
 // TODO: Remove mock function
@@ -36,9 +36,9 @@ export async function getLeaderboard({
   // TODO: Remove Simulate API delay, add real API call
   await new Promise((resolve) => setTimeout(resolve, 2000));
 
-  const totalPages = Math.ceil(totalRecords / leaderboardPageSize);
-  const startIndex = (page - 1) * leaderboardPageSize;
-  const endIndex = page * leaderboardPageSize;
+  const totalPages = Math.ceil(totalRecords / tablePageSize);
+  const startIndex = (page - 1) * tablePageSize;
+  const endIndex = page * tablePageSize;
 
   const paginatedData = mockLeaderboard.slice(startIndex, endIndex);
 
