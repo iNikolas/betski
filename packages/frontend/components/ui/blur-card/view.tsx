@@ -22,7 +22,7 @@ export function BlurCard({
       <Image
         src={blurImage}
         alt="blur"
-        className="absolute inset-0 w-full h-full xs:h-auto max-xs:object-fit"
+        className="absolute inset-0 w-full xs:h-auto max-xs:object-fit"
       />
       <Image
         src={patternImage}

@@ -16,3 +16,10 @@ export interface Transaction {
   leaderboardPos: number;
   recentTokenPurchasesAmount: number;
 }
+
+export interface PurchaseRecord {
+  id: string;
+  amountUSD: number;
+  amountTokens: number;
+  createdAt: string;
+}

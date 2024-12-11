@@ -1,5 +1,5 @@
 import { TableProps } from "@/components/ui/table/types";
-import { leaderboardPageSize } from "@/config/constants";
+import { tablePageSize } from "@/config/constants";
 import { LeaderboardPosition } from "@/entities/leaderboard";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import {
@@ -41,7 +41,7 @@ export function mapTableData(data: LeaderboardPosition[]): TableProps["rows"] {
 }
 
 export function createSkeletonData(): TableProps["rows"] {
-  return Array.from({ length: leaderboardPageSize }, (_, index) => {
+  return Array.from({ length: tablePageSize }, (_, index) => {
     return {
       key: `skeleton-${index}`,
       [headerKeysMap.position]: <p className="skeleton size-6" />,

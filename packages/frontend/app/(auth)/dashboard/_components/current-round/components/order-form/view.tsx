@@ -3,6 +3,7 @@
 import React from "react";
 
 import { cn } from "@/utils/helpers";
+import { buyTokenElementId } from "@/config/navigation";
 import { useBuyTokensMutation } from "@/utils/hooks/mutations";
 
 import { AmountInput } from "./components/amount-input";
@@ -17,6 +18,7 @@ export function OrderForm({
 
   return (
     <form
+      id={buyTokenElementId}
       onSubmit={(e) => {
         e.preventDefault();
         mutate();

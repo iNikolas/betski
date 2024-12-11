@@ -4,6 +4,8 @@ import TwitterIcon from "@/assets/logos/twitter.svg";
 import LinkedInIcon from "@/assets/logos/linkedin.svg";
 import DiscordIcon from "@/assets/logos/discord.svg";
 
+export const buyTokenElementId = "buy-token";
+
 export const routes = {
   login: "/login",
   dashboard: "/dashboard",

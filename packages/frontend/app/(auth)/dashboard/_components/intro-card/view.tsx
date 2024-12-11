@@ -1,7 +1,9 @@
 import React from "react";
+import Link from "next/link";
 
 import { cn } from "@/utils/helpers";
 import { Card } from "@/components/ui/card";
+import { buyTokenElementId } from "@/config/navigation";
 
 export function IntroCard({
   className,
@@ -14,9 +16,11 @@ export function IntroCard({
         Secure your spot in the seed round, step into the role of a casino
         owner, and earn a share of the profits from every bet placed
       </p>
-      <button className="btn btn-primary min-w-[118px]" type="button">
-        Buy token
-      </button>
+      <Link href={`#${buyTokenElementId}`}>
+        <button className="btn btn-primary min-w-[118px]" type="button">
+          Buy token
+        </button>
+      </Link>
     </Card>
   );
 }

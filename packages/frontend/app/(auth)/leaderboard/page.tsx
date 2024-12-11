@@ -2,8 +2,8 @@ import React from "react";
 
 import { BlurCard } from "@/components/ui/blur-card";
 
-import { UserRank } from "./components/user-rank";
-import { LeaderboardTable } from "./components/leaderboard-table";
+import { UserRank } from "./_components/user-rank";
+import { LeaderboardTable } from "./_components/leaderboard-table";
 
 export default function Page() {
   return (
