@@ -38,7 +38,7 @@ class PaymentController {
 
       if (payment.status === PaymentStatus.Completed) {
         try {
-          await withdrawFundsToMasterWallet(payment, user);
+          await withdrawFundsToMasterWallet(payment, user, coin);
         } catch (error) {
           console.error(error);
         }

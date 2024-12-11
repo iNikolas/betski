@@ -1,6 +1,6 @@
 import Moralis from "moralis";
 import { MoralisSingleton } from "./moralis-singleton";
-import { IPaymentDoc, PaymentStatus } from "../models";
+import { ICoinDoc, IPaymentDoc, PaymentStatus } from "../models";
 import { Chain, moralisIds } from "../constants";
 
 export class EVMMonitor {
@@ -9,10 +9,12 @@ export class EVMMonitor {
   private monitoringIntervalId: NodeJS.Timeout | null = null;
   private intervalMS = 30 * 1000;
   private timeoutId: NodeJS.Timeout | null = null;
+  private category: string;
 
-  constructor(payment: IPaymentDoc) {
+  constructor(payment: IPaymentDoc, coin: ICoinDoc) {
     this.payment = payment;
     this.fromDate = new Date();
+    this.category = coin.isNative ? "receive" : "token receive";
 
     MoralisSingleton.getInstance();
   }
@@ -30,11 +32,15 @@ export class EVMMonitor {
 
     if (transactions.result.length) {
       for (const tx of transactions.result) {
-        console.log("tx received:", tx.hash);
-        if (tx.receiptStatus === "1" && tx.category === "receive") {
-          const amount = Number(tx.nativeTransfers[0].valueFormatted);
+        console.log(`[${this.payment.walletAddress}] tx received: ${tx.hash}`);
+        if (tx.receiptStatus === "1" && tx.category === this.category) {
+          const amount = Number(
+            this.category === "receive"
+              ? tx.nativeTransfers[0].valueFormatted
+              : tx.erc20Transfers[0].valueFormatted
+          );
 
-          if (this.payment.amount === amount) {
+          if (amount >= this.payment.amount) {
             return { success: true, txHash: tx.hash };
           }
         }
@@ -58,7 +64,7 @@ export class EVMMonitor {
           if (success) {
             resolve(success);
           }
-        } catch(error) {
+        } catch (error) {
           reject(error);
         }
       }, this.intervalMS);

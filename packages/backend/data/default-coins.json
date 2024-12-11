@@ -16,7 +16,7 @@
     "image": "https://s2.coinmarketcap.com/static/img/coins/64x64/825.png",
     "isNative": false,
     "addresses": {
-      "ETH": "0x55d398326f99059fF775485246999027B3197955"
+      "BSC": "0x55d398326f99059fF775485246999027B3197955"
     },
     "coinGeckoId": "tether"
   },

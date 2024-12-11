@@ -11,6 +11,7 @@ export const envs = {
   MASTER_WALLET_EVM: getEnvVariable("MASTER_WALLET_EVM"),
   MASTER_WALLET_BTC: getEnvVariable("MASTER_WALLET_BTC"),
   MASTER_WALLET_TRX: getEnvVariable("MASTER_WALLET_TRX"),
+  EMV_FEE_PAYER_PK: getEnvVariable("EMV_FEE_PAYER_PK"),
   MORALIS_API_KEY: getEnvVariable("MORALIS_API_KEY"),
   SOL_RPC_URL: getEnvVariable("SOL_RPC_URL"),
   BSC_RPC_URL: getEnvVariable("BSC_RPC_URL"),

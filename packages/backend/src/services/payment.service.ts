@@ -23,7 +23,7 @@ class PaymentService {
   }
 
   async createPayment(dto: ICreatePaymentDto, coin: ICoinDoc, user: IUserDoc) {
-    const network = coin.isNative ? coin.nativeChain : Chain.Tron;
+    const network = coin.isNative ? coin.nativeChain : Chain.BinanceSmartChain;
     if (!network) {
       throw new HttpError("Chain not found", StatusCodes.NOT_FOUND);
     }

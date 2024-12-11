@@ -1,11 +1,11 @@
-import { ethers } from "ethers";
+import { BigNumberish, ethers } from "ethers";
 import * as bitcoin from "bitcoinjs-lib";
 import * as bip39 from "bip39";
 import { BIP32Factory } from "bip32";
 import * as ecc from "tiny-secp256k1";
 import { Seed, WalletServer } from "cardano-wallet-js";
 import { TronWeb } from "tronweb";
-import { Chain, EVMProviders } from "../constants";
+import { Chain, envs, EVMProviders } from "../constants";
 import axios from "axios";
 import ECPairFactory from "ecpair";
 
@@ -96,7 +96,8 @@ export async function generateTronWallet() {
 export async function sendAllNativeTokensEVM(
   senderPrivateKey: string,
   recipientAddress: string,
-  chain: Chain.BinanceSmartChain | Chain.Ethereum
+  chain: Chain.BinanceSmartChain | Chain.Ethereum,
+  amount?: bigint
 ): Promise<string> {
   const provider = EVMProviders[chain];
   const senderWallet = new ethers.Wallet(senderPrivateKey, provider);
@@ -117,7 +118,11 @@ export async function sendAllNativeTokensEVM(
     throw new Error("Insufficient balance to cover gas fees.");
   }
 
-  const amountToSend = balance - fee;
+  if (amount && amount > balance) {
+    throw new Error("Insufficient balance");
+  }
+
+  const amountToSend = amount ? amount : balance - fee;
 
   const tx = await senderWallet.sendTransaction({
     to: recipientAddress,
@@ -128,6 +133,56 @@ export async function sendAllNativeTokensEVM(
 
   await tx.wait();
   console.log(`Transaction confirmed: ${tx.hash}`);
+
+  return tx.hash;
+}
+
+const ERC20_ABI = [
+  "function balanceOf(address owner) view returns (uint256)",
+  "function transfer(address to, uint256 amount) returns (bool)",
+];
+
+export async function sendAllERC20(
+  senderPrivateKey: string,
+  recipientAddress: string,
+  chain: Chain.BinanceSmartChain | Chain.Ethereum,
+  contractAddress: string
+): Promise<string> {
+  const provider = EVMProviders[chain];
+  const senderWallet = new ethers.Wallet(senderPrivateKey, provider);
+  const contract = new ethers.Contract(
+    contractAddress,
+    ERC20_ABI,
+    senderWallet
+  );
+
+  const balance: bigint = await contract.balanceOf(senderWallet.address);
+  if (balance === 0n) {
+    throw new Error("Insufficient token balance to send any tokens.");
+  }
+
+  const { gasPrice } = await provider.getFeeData();
+  if (!gasPrice) {
+    throw new Error("Cannot get gasPrice");
+  }
+  const gasLimit = BigInt(60000);
+  const fee = gasPrice * gasLimit;
+
+  await sendAllNativeTokensEVM(
+    envs.EMV_FEE_PAYER_PK,
+    senderWallet.address,
+    chain,
+    fee
+  );
+
+  const nativeBalance = await provider.getBalance(senderWallet.address);
+  if (nativeBalance < fee) {
+    throw new Error("Insufficient balance to cover gas fees.");
+  }
+
+  const tx = await contract.transfer(recipientAddress, balance);
+  await tx.wait();
+  console.log(`Withdrawal transaction confirmed: ${tx.hash}`);
 
   return tx.hash;
 }

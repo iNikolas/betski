@@ -11,6 +11,7 @@ import {
   sendAllFundsBitcoin,
   sendAllNativeTokensEVM,
   sendAllFundsTrx,
+  sendAllERC20,
 } from "./onchain.utils";
 import { decrypt } from "./encrypt.utils";
 
@@ -22,7 +23,7 @@ export function createMonitor(
   switch (payment.network) {
     case Chain.BinanceSmartChain:
     case Chain.Ethereum:
-      return new EVMMonitor(payment);
+      return new EVMMonitor(payment, coin);
     case Chain.Solana:
       return new SolanaWebSocketMonitor(payment, user);
     case Chain.Tron:
@@ -57,7 +58,8 @@ export async function handleMonitorResult(
 
 export async function withdrawFundsToMasterWallet(
   payment: IPaymentDoc,
-  user: IUserDoc
+  user: IUserDoc,
+  coin: ICoinDoc
 ) {
   let withdrawTxHash = "";
   if (
@@ -65,11 +67,27 @@ export async function withdrawFundsToMasterWallet(
     payment.network === Chain.Ethereum
   ) {
     const pk = decrypt(user.wallets.EVM.privateKey);
-    withdrawTxHash = await sendAllNativeTokensEVM(
-      pk,
-      envs.MASTER_WALLET_EVM,
-      payment.network
-    );
+    if (coin.isNative) {
+      withdrawTxHash = await sendAllNativeTokensEVM(
+        pk,
+        envs.MASTER_WALLET_EVM,
+        payment.network
+      );
+    } else {
+      const contractAddress = coin.addresses
+        ? coin.addresses.get(payment.network)
+        : undefined;
+      if (!contractAddress) {
+        throw new Error("Contract address missing");
+      }
+
+      withdrawTxHash = await sendAllERC20(
+        pk,
+        envs.MASTER_WALLET_EVM,
+        payment.network,
+        contractAddress
+      );
+    }
   }
 
   if (payment.network === Chain.Bitcoin) {
