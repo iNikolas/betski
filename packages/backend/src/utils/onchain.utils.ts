@@ -277,7 +277,7 @@ export async function sendAllFundsBitcoin(
   return txid;
 }
 
-export async function sendAllTrx(
+export async function sendAllFundsTrx(
   privateKey: string,
   senderAddress: string,
   recipientAddress: string
@@ -305,23 +305,27 @@ export async function sendAllTrx(
   const signedTransaction = await tronWeb.trx.sign(transaction);
 
   const result = await tronWeb.trx.sendRawTransaction(signedTransaction);
-  console.log("Tansaction sent:", result.transaction.txID);
+  console.log("Withdrawal transaction sent:", result.transaction.txID);
 
-  await checkTransactionStatusWithRetry(tronWeb, result.transaction.txID);
+  await checkTrxTransactionStatusWithRetry(tronWeb, result.transaction.txID);
+
+  return result.transaction.txID;
 }
 
-export async function checkTransactionStatusWithRetry(
+export async function checkTrxTransactionStatusWithRetry(
   tronWeb: TronWeb,
   txId: string,
   maxRetries = 30,
-  interval = 5000
+  interval = 10000
 ) {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    const txInfo = await tronWeb.trx.getTransactionInfo(txId);
-    if (txInfo.receipt?.result === "SUCCESS") {
-      console.log(`Transaction confirmed: ${txId}`);
-      return;
-    }
+    try {
+      const tx = (await tronWeb.trx.getConfirmedTransaction(txId)) as any;
+      if (tx && tx.ret && tx.ret[0].contractRet === "SUCCESS") {
+        console.log(`Withdrawal transaction confirmed: ${txId}`);
+        return;
+      }
+    } catch (error) {}
 
     await new Promise((resolve) => setTimeout(resolve, interval));
   }

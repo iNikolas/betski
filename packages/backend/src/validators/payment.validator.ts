@@ -3,7 +3,7 @@ import { body } from "express-validator";
 
 export const createPaymentValidator = [
   body("usdAmount")
-    .isFloat({ min: 30 })
+    .isFloat({ min: 50 })
     .withMessage("usdAmount must be a number greater than 30"),
   body("coinId").isMongoId().withMessage("coinId must be a mongoId"),
   // body("network")

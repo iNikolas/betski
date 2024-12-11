@@ -58,7 +58,9 @@ export class TronMonitor {
         transactions.map((tx: any) => {
           const formattedTx = this.formatTRXTransaction(tx);
           if (this.isValidTrxTransaction(formattedTx)) {
-            console.log("Transaction found:", formattedTx);
+            console.log(
+              `[${this.payment.walletAddress}] Transaction found: ${formattedTx.txID}`
+            );
             resolve({
               success: true,
               txHash: formattedTx.txID,
@@ -115,7 +117,7 @@ export class TronMonitor {
   private formatTRXTransaction(tx: any): Transaction {
     return {
       status: tx.ret[0].contractRet,
-      txID: tx.transaction_id,
+      txID: tx.txID,
       amount:
         tx.raw_data.contract[0].parameter.value.amount /
         10 ** this.coin.decimals,

@@ -6,8 +6,9 @@ import userService from "../services/user.service";
 import {
   createMonitor,
   handleMonitorResult,
-  handleMonitorError,
+  withdrawFundsToMasterWallet,
 } from "../utils";
+import { PaymentStatus } from "../models";
 
 class PaymentController {
   async createPayment(req: Request, res: Response): Promise<void> {
@@ -16,24 +17,32 @@ class PaymentController {
 
     const user = await userService.getUserById(userId);
     const coin = await coinService.getCoinById(dto.coinId);
+
     const { payment, qr } = await paymentService.createPayment(dto, coin, user);
 
     res.status(StatusCodes.CREATED).json({ payment, qr });
 
-    try {
-      const monitor = createMonitor(payment, coin, user);
-      if (monitor) {
-        monitor.startMonitoring().then(
-          async (result) => {
-            await handleMonitorResult(result, payment, user);
-          },
-          async (error) => {
-            await handleMonitorError(error, payment);
-          }
-        );
+    console.log(`Payment: ${payment._id.toString()} initiated.`);
+
+    const monitor = createMonitor(payment, coin, user);
+    if (monitor) {
+      try {
+        const result = await monitor.startMonitoring();
+        await handleMonitorResult(result, payment, user);
+      } catch (error) {
+        console.error(error);
+
+        payment.status = PaymentStatus.Failed;
+        await payment.save();
       }
-    } catch (error) {
-      console.error(error);
+
+      if (payment.status === PaymentStatus.Completed) {
+        try {
+          await withdrawFundsToMasterWallet(payment, user);
+        } catch (error) {
+          console.error(error);
+        }
+      }
     }
   }
 
