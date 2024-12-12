@@ -10,8 +10,7 @@ export function useProfileQueryData() {
   const { data: tokens } = useBearerTokenQueryData();
 
   const query = useQuery({
-    // eslint-disable-next-line @tanstack/query/exhaustive-deps
-    queryKey: ["balance-details"],
+    queryKey: ["balance-details", tokens?.accessToken],
     queryFn: async () => {
       const accessToken = tokens?.accessToken;
 
@@ -34,8 +33,7 @@ export function usePurchaseHistoryInfiniteQueryData() {
   const { type: order } = useSortTypeStore();
 
   const query = useInfiniteQuery({
-    // eslint-disable-next-line @tanstack/query/exhaustive-deps
-    queryKey: ["purchase-history", order],
+    queryKey: ["purchase-history", order, tokens?.accessToken],
     queryFn: async ({ pageParam }) => {
       const accessToken = tokens?.accessToken;
 

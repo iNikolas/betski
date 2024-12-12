@@ -8,8 +8,7 @@ export function useLeaderboardInfiniteQueryData() {
   const { data: tokens } = useBearerTokenQueryData();
 
   const query = useInfiniteQuery({
-    // eslint-disable-next-line @tanstack/query/exhaustive-deps
-    queryKey: ["leaderboard"],
+    queryKey: ["leaderboard", tokens?.accessToken],
     queryFn: async ({ pageParam }) => {
       const accessToken = tokens?.accessToken;
 

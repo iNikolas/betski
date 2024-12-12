@@ -33,6 +33,7 @@ export function Modal({
       <div className="modal-box p-0 rounded-none bg-transparent max-w-[434px] px-3 w-full">
         <form method="dialog">
           <button
+            tabIndex={-1}
             onClick={onCloseHandler}
             className="btn btn-sm btn-circle btn-ghost absolute right-3 top-0"
           >

@@ -29,8 +29,7 @@ export function useCurrenciesListDataQuery() {
   const accessToken = data?.accessToken;
 
   const query = useQuery({
-    // eslint-disable-next-line @tanstack/query/exhaustive-deps
-    queryKey: ["currencies-list"],
+    queryKey: ["currencies-list", accessToken],
     queryFn: async () => {
       if (!accessToken) {
         throw new Error("Access token is required");
@@ -52,8 +51,7 @@ export function useRecentTransactionsQueryData() {
   const accessToken = data?.accessToken;
 
   const query = useQuery({
-    // eslint-disable-next-line @tanstack/query/exhaustive-deps
-    queryKey: ["recent-transactions"],
+    queryKey: ["recent-transactions", accessToken],
     queryFn: async () => {
       if (!accessToken) {
         throw new Error("Access token is required");
