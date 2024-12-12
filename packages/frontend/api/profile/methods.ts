@@ -1,6 +1,6 @@
 import axios from "axios";
 import { UserCredentials } from "@/entities/auth";
-import { BalanceDetails } from "@/entities/profile";
+import { BalanceDetails, UserDetails } from "@/entities/profile";
 import { PurchaseRecord } from "@/entities/trading";
 
 import { apiUrl } from "../config/constants";
@@ -11,7 +11,7 @@ import { sortOptions, tablePageSize } from "@/config/constants";
 
 export async function getProfileDetails({
   accessToken,
-}: UserCredentials): Promise<BalanceDetails> {
+}: UserCredentials): Promise<BalanceDetails & UserDetails> {
   const { data } = await axios.get<ProfileApiResponse>(`${apiUrl}/user`, {
     headers: { Authorization: `Bearer ${accessToken}` },
   });
@@ -20,6 +20,34 @@ export async function getProfileDetails({
     tokens: data.balance,
     tokenPriceDollars: 0.035,
     tokensBoughtAllTime: Math.ceil(Math.random() * 15000),
+    name: data.name,
+    email: data.email ?? "",
+    address: data.address,
+  };
+}
+
+export async function updateProfile({
+  accessToken,
+  name,
+  email,
+}: UserCredentials & Partial<{ name: string; email: string }>): Promise<
+  BalanceDetails & UserDetails
+> {
+  const { data } = await axios.patch<ProfileApiResponse>(
+    `${apiUrl}/user`,
+    { name, email },
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+
+  return {
+    tokens: data.balance,
+    tokenPriceDollars: 0.035,
+    tokensBoughtAllTime: Math.ceil(Math.random() * 15000),
+    name: data.name,
+    email: data.email ?? "",
+    address: data.address,
   };
 }
 

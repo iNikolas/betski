@@ -93,7 +93,7 @@
 
   .input::placeholder,
   .select::placeholder {
-    color: oklch(var(--nc));
+    color: oklch(var(--nc) / 0.3);
     font-weight: 500;
   }
 
