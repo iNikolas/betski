@@ -2,6 +2,7 @@ export * from "./onchain.utils";
 export * from "./encrypt.utils";
 export * from "./common.utils";
 export * from "./monitor.utils";
+export * from "./data.utils";
 
 export const generateRandomString = (length: number): string => {
   const characters =

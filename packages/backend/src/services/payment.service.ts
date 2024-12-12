@@ -28,6 +28,9 @@ class PaymentService {
     if (!network) {
       throw new HttpError("Chain not found", StatusCodes.NOT_FOUND);
     }
+    if (!user.wallets) {
+      throw new Error("user wallets are not set");
+    }
     const walletAddress =
       network === Chain.Solana
         ? envs.MASTER_WALLET_SOL
@@ -74,6 +77,39 @@ class PaymentService {
     }
 
     return res;
+  }
+
+  async createIntialPayment(
+    coin: ICoinDoc,
+    user: IUserDoc,
+    usdAmount: number,
+    betskiAmount: number,
+    walletAddress: string,
+    txHash: string
+  ) {
+    const network = coin.isNative ? coin.nativeChain : Chain.BinanceSmartChain;
+    if (!network) {
+      throw new HttpError("Chain not found", StatusCodes.NOT_FOUND);
+    }
+    const durationMinutes = coin.symbol === "BTC" ? 60 : 20;
+    const expireAt = null;
+    const amount = 0;
+
+    const payment = await PaymentModel.create({
+      coinId: coin._id,
+      userId: user._id,
+      usdAmount,
+      amount,
+      betskiAmount,
+      walletAddress,
+      durationMinutes,
+      status: PaymentStatus.Completed,
+      expireAt,
+      network,
+      txHash,
+    });
+
+    return payment;
   }
 
   async getPaymentById(id: string): Promise<IPaymentDoc> {

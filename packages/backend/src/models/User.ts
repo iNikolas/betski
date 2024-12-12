@@ -24,7 +24,7 @@ export interface IUser {
   email: string;
   name: string;
   refreshToken: string;
-  wallets: IUserWallets;
+  wallets?: IUserWallets;
   balance: number;
 }
 
@@ -42,19 +42,19 @@ export const userSchema = new Schema<IUserDoc>(
     refreshToken: { type: String, default: "" },
     wallets: {
       EVM: {
-        address: { type: String, required: true },
-        privateKey: { type: String, required: true },
+        address: { type: String },
+        privateKey: { type: String },
         mnemonic: { type: String, default: null },
       },
       [Chain.Bitcoin]: {
-        address: { type: String, required: true },
-        privateKey: { type: String, required: true },
-        mnemonic: { type: String, required: true },
+        address: { type: String },
+        privateKey: { type: String },
+        mnemonic: { type: String },
       },
       [Chain.Tron]: {
-        privateKey: { type: String, required: true },
-        publicKey: { type: String, required: true },
-        address: { type: String, required: true },
+        privateKey: { type: String },
+        publicKey: { type: String },
+        address: { type: String },
       },
     },
     balance: { type: Number, default: 0 },

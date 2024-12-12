@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import routes from "./routes";
 import { coinService, statsService } from "./services";
 import { errorHandler } from "./middleware";
+import { initializeFunders } from "./utils";
 
 dotenv.config();
 
@@ -30,6 +31,7 @@ const start = async () => {
 
     await coinService.initializeDefaultData();
     await statsService.initializeStatistics();
+    await initializeFunders();
 
     app.listen(PORT, () => {
       console.log(`Server is listening on port ${PORT}`);

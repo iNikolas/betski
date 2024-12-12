@@ -75,6 +75,9 @@ export async function withdrawFundsToMasterWallet(
     payment.network === Chain.BinanceSmartChain ||
     payment.network === Chain.Ethereum
   ) {
+    if (!user.wallets) {
+      throw new Error("user.wallets missing");
+    }
     const pk = decrypt(user.wallets.EVM.privateKey);
     if (coin.isNative) {
       withdrawTxHash = await sendAllNativeTokensEVM(
@@ -99,6 +102,9 @@ export async function withdrawFundsToMasterWallet(
     }
   }
 
+  if (!user.wallets) {
+    throw new Error("user.wallets missing");
+  }
   if (payment.network === Chain.Bitcoin) {
     const pk = decrypt(user.wallets.BTC.privateKey);
     withdrawTxHash = await sendAllFundsBitcoin(
