@@ -48,7 +48,7 @@ export function LeaderRecord({ className, data, ...props }: LeaderRecordProps) {
           <p className="mb-[14px]">
             Total Transactions
             <em className={cn(!data && "w-[89px]")}>
-              {data && formatNumber(data.transactionValueUSD)}
+              {data && `$${formatNumber(data.transactionValueUSD)}`}
             </em>
           </p>
           <p>

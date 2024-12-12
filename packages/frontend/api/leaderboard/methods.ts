@@ -1,65 +1,46 @@
+import axios from "axios";
+
 import { UserCredentials } from "@/entities/auth";
-import { PaginatedResult } from "@/entities/generic";
 import { tablePageSize } from "@/config/constants";
+import { PaginatedResult } from "@/entities/generic";
 import { LeaderboardPosition } from "@/entities/leaderboard";
 
-// TODO: Remove mock function
-const generateSolanaWallet = (): string => {
-  const characters =
-    "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
-  return Array.from(
-    { length: 44 },
-    () => characters[Math.floor(Math.random() * characters.length)]
-  ).join("");
-};
-
-// TODO: Remove mock function
-const generateMockLeaderboard = (
-  totalRecords: number
-): LeaderboardPosition[] => {
-  return Array.from({ length: totalRecords }, (_, index) => ({
-    rank: index + 1,
-    walletAddress: generateSolanaWallet(),
-    transactionValueUSD: parseFloat((Math.random() * 100000).toFixed(2)),
-    tokenHoldingsUSD:
-      index === 0 ? parseFloat((Math.random() * 500000).toFixed(2)) : undefined,
-  }));
-};
-
-//TODO : Remove mock constants
-const totalRecords = 100;
-const mockLeaderboard = generateMockLeaderboard(totalRecords);
+import { apiUrl } from "../config/constants";
+import { LeaderboardApiResponse } from "./types";
 
 export async function getLeaderboard({
   page = 1,
-}): Promise<PaginatedResult<LeaderboardPosition>> {
-  // TODO: Remove Simulate API delay, add real API call
-  await new Promise((resolve) => setTimeout(resolve, 2000));
-
-  const totalPages = Math.ceil(totalRecords / tablePageSize);
-  const startIndex = (page - 1) * tablePageSize;
-  const endIndex = page * tablePageSize;
-
-  const paginatedData = mockLeaderboard.slice(startIndex, endIndex);
+  accessToken,
+}: UserCredentials & { page?: number }): Promise<{
+  top: PaginatedResult<LeaderboardPosition>;
+  user: LeaderboardPosition;
+}> {
+  const { data } = await axios.get<LeaderboardApiResponse>(
+    `${apiUrl}/leaderboard?currentPage=${page}&limit=${tablePageSize}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
 
   return {
-    data: paginatedData,
-    currentPage: page,
-    totalPages,
-    totalRecords: totalRecords,
-    hasNextPage: page < totalPages,
-    hasPreviousPage: page > 1,
+    top: {
+      data: data.topUsers.data.map((record, index) => ({
+        rank: index + 1 + (page - 1) * tablePageSize,
+        walletAddress: record.walletAddress,
+        transactionValueUSD: record.totalSales,
+        tokenHoldingsUSD: record.totalTokens,
+      })),
+      currentPage: data.topUsers.currentPage,
+      totalPages: data.topUsers.totalPages,
+      totalRecords: data.topUsers.totalRecords,
+      hasNextPage: data.topUsers.hasNextPage,
+      hasPreviousPage: data.topUsers.hasPreviousPage,
+    },
+    user: {
+      rank: data.thisUserPosition.position,
+      walletAddress: data.thisUserPosition.walletAddress,
+      transactionValueUSD: data.thisUserPosition.totalSales,
+      tokenHoldingsUSD: data.thisUserPosition.totalTokens,
+    },
   };
-}
-
-export async function getUserLeaderboardRank({
-  accessToken,
-}: UserCredentials): Promise<LeaderboardPosition> {
-  // TODO: Remove Simulate API delay, add real API call
-  await new Promise((resolve) => setTimeout(resolve, 2000));
-
-  console.log(accessToken);
-
-  // TODO: Write real implementation
-  return generateMockLeaderboard(1)[0];
 }
