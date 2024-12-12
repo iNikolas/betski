@@ -80,6 +80,14 @@ class PaymentController {
 
     res.json(result);
   }
+
+  async getPaymentById(req: Request, res: Response) {
+    const id = req.params.id;
+
+    const payment = await paymentService.getPaymentById(id);
+
+    res.json(payment);
+  }
 }
 
 export const paymentController = new PaymentController();

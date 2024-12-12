@@ -23,5 +23,6 @@ router.post(
   submitSolTxValidator,
   catchAsyncErrors(paymentController.submitSignedSolTx)
 );
+router.get("/:id", AtGuard, catchAsyncErrors(paymentController.getPaymentById));
 
 export default router;
