@@ -5,10 +5,12 @@ import {
   useAmountValueStore,
   useCurrencyTypeStore,
 } from "@/app/(auth)/dashboard/store";
+import { useActiveOrderStore } from "@/components/containers/order-modal/store";
 
 import { useBearerTokenQueryData } from "../queries";
 
 export function useBuyTokensMutation() {
+  const { orderCreated } = useActiveOrderStore();
   const { value: amount, valueChanged: amountChanged } = useAmountValueStore();
   const { id: currency } = useCurrencyTypeStore();
   const { data } = useBearerTokenQueryData();
@@ -31,8 +33,9 @@ export function useBuyTokensMutation() {
       return response;
     },
 
-    onSuccess: () => {
+    onSuccess: (order) => {
       amountChanged("");
+      orderCreated(order);
     },
     onError: showErrorMessage,
   });

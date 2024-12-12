@@ -23,3 +23,12 @@ export interface PurchaseRecord {
   amountTokens: number;
   createdAt: string;
 }
+
+export interface Order {
+  id: string;
+  address: string;
+  amount: number;
+  status: string;
+  validUntill: string;
+  qrCode: string;
+}

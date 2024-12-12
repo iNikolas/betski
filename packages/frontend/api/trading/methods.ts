@@ -2,7 +2,12 @@ import axios from "axios";
 
 import { SeedRound } from "@/entities/stats";
 import { UserCredentials } from "@/entities/auth";
-import { BuyTokensOrder, Currency, Transaction } from "@/entities/trading";
+import {
+  BuyTokensOrder,
+  Currency,
+  Order,
+  Transaction,
+} from "@/entities/trading";
 
 import { apiUrl } from "../config/constants";
 import {
@@ -52,7 +57,7 @@ export async function buyTokens({
   accessToken,
   amount,
   currency,
-}: BuyTokensOrder & UserCredentials) {
+}: BuyTokensOrder & UserCredentials): Promise<Order> {
   const { data } = await axios.post<BuyTokenApiResponse>(
     `${apiUrl}/payments`,
     { usdAmount: amount, coinId: currency },
@@ -61,7 +66,14 @@ export async function buyTokens({
     }
   );
 
-  return data;
+  return {
+    id: data.payment.orderId.toString(),
+    address: data.payment.walletAddress,
+    amount: data.payment.amount,
+    status: data.payment.status,
+    validUntill: data.payment.expireAt,
+    qrCode: data.qr,
+  };
 }
 
 export async function getRecentTransactions({

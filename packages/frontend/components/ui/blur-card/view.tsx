@@ -27,7 +27,7 @@ export function BlurCard({
       <Image
         src={patternImage}
         alt="pattern"
-        className="absolute inset-0 w-full h-full xs:h-auto max-xs:object-fit"
+        className="absolute inset-0 w-full h-full xs:h-auto max-xs:object-fit blur-card__pattern"
       />
       {children}
     </div>
