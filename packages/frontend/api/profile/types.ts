@@ -8,6 +8,7 @@ export interface ProfileApiResponse {
   address: string;
   balance: number;
   name: string;
+  email?: string;
   wallets: {
     EVM: WalletApiResponse;
     BTC: WalletApiResponse;
