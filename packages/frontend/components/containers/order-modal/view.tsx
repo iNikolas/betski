@@ -1,0 +1,111 @@
+"use client";
+
+import React from "react";
+import Image from "next/image";
+
+import { Modal } from "@/components/ui/modal";
+import { BlurCard } from "@/components/ui/blur-card";
+import { CopyInput } from "@/components/ui/copy-input";
+import { cn, formatNumber, shortenWalletAddress } from "@/utils/helpers";
+
+import InfoIcon from "@/assets/icons/info.svg";
+
+import { useActiveOrderStore } from "./store";
+import { orderStatuses } from "@/config/constants";
+import { Countdown } from "./components/countdown";
+
+export function OrderModal({
+  className,
+  ...props
+}: React.DialogHTMLAttributes<HTMLDialogElement>) {
+  const { order, orderDismissed } = useActiveOrderStore();
+
+  return (
+    <Modal
+      show={!!order}
+      titleComponent={
+        <div className="py-4">
+          <h5 className="text-secondary-content text-[15px] mb-4">
+            Your order has been placed successfuly
+          </h5>
+          <BlurCard className="min-h-[37px] w-full flex items-center justify-center mb-[14px] border-none bg-accent">
+            <p className="text-[14px] leading-[1.25] text-base-525">
+              Order No: <em className="font-bold text-[16px]">{order?.id}</em>
+            </p>
+          </BlurCard>
+          <div className="flex gap-1.5">
+            <InfoIcon className="min-w-max" />
+            <p className="w-[80%] text-[12px] leading-[1.36] text-secondary-content/60 text-start">
+              Save this Order No, in case of a problem you can contact us with
+              this
+            </p>
+          </div>
+        </div>
+      }
+      onCloseHandler={orderDismissed}
+      className={cn("", className)}
+      {...props}
+    >
+      <div className="bg-base-150 rounded-lg px-2.5 py-3 flex gap-3 mb-[18px]">
+        {!!order && (
+          <Image
+            className="min-w-[115px]"
+            src={order.qrCode}
+            alt="qr code"
+            width={115}
+            height={115}
+          />
+        )}
+        <div>
+          <h4 className="text-start mb-2 text-base-525">Scan the Address</h4>
+          <p className="leading-[1.36] text-[12px] text-secondary-content/60 text-start">
+            This waller address is valid for a single transaction. Please do not
+            reuse. Token balance will appear in you account only after your
+            transaction gets approved
+          </p>
+        </div>
+      </div>
+      <CopyInput
+        readOnly
+        className="mb-3"
+        value={order ? shortenWalletAddress(order.address) : ""}
+        clipboardContent={order?.address ?? ""}
+      >
+        Address
+      </CopyInput>
+      <CopyInput
+        readOnly
+        className="mb-6"
+        value={order ? formatNumber(order?.amount) : ""}
+        clipboardContent={order?.amount.toString() ?? ""}
+      >
+        Payment Amount
+      </CopyInput>
+      <div className="flex gap-3 h-[59px]">
+        <div
+          className={cn(
+            "w-full rounded-md bg-secondary-content flex flex-col gap-1 justify-center text-base-100 leading-[1.25] font-medium px-[19px]",
+            order?.status === orderStatuses.completed &&
+              "bg-accent text-secondary-content"
+          )}
+        >
+          <p className="text-start opacity-40 text-[12px]">Payment Status</p>
+          <p className="text-start text-[16px]">
+            {order?.status}
+            {order?.status === orderStatuses.completed ? "!" : ".."}
+          </p>
+        </div>
+        <div className="min-w-[119px] p-2.5 leading-[1.25] font-medium text-secondary-content flex flex-col justify-center gap-1">
+          <p className="text-start opacity-40 text-[12px]">Expire time</p>
+          {order?.status === orderStatuses.completed ? (
+            <p className="text-[16px] text-start [&_span]:text-secondary-content/30">
+              <span>--</span>m <span>--</span>sec
+            </p>
+          ) : (
+            <Countdown />
+          )}
+        </div>
+      </div>
+    </Modal>
+  );
+}

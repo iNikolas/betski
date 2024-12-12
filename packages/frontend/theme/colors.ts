@@ -13,7 +13,7 @@ export const palette = {
   info: "#3689F5",
   success: "#8DE1A5", // *
   warning: "#CD7F32", // *
-  error: "#D2222D",
+  error: "#EA5858", // *
 } as const;
 
 export const colors = {

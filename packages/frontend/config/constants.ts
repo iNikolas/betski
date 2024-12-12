@@ -12,3 +12,10 @@ export const sortOptions = {
   asc: "Ascending",
   desc: "Descending",
 } as const;
+
+export const orderStatuses = {
+  waiting: "Waiting",
+  completed: "Completed",
+} as const;
+
+export const orderWarningThresholdSec = 300;
