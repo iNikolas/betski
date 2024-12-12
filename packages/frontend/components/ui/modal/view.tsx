@@ -30,11 +30,11 @@ export function Modal({
       className={cn("modal", className)}
       {...props}
     >
-      <div className="modal-box p-0 rounded-none bg-transparent max-w-[410px] w-full">
+      <div className="modal-box p-0 rounded-none bg-transparent max-w-[434px] px-3 w-full">
         <form method="dialog">
           <button
             onClick={onCloseHandler}
-            className="btn btn-sm btn-circle btn-ghost absolute right-0 top-0"
+            className="btn btn-sm btn-circle btn-ghost absolute right-3 top-0"
           >
             ✕
           </button>

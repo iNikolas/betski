@@ -2,6 +2,7 @@ import axios from "axios";
 
 import { SeedRound } from "@/entities/stats";
 import { UserCredentials } from "@/entities/auth";
+import { orderStatuses, recentTransactionsAmount } from "@/config/constants";
 import {
   BuyTokensOrder,
   Currency,
@@ -15,7 +16,6 @@ import {
   CurrencyApiResponse,
   TransactionApiResponse,
 } from "./types";
-import { recentTransactionsAmount } from "@/config/constants";
 
 export async function getCurrenciesList({
   accessToken,
@@ -70,7 +70,10 @@ export async function buyTokens({
     id: data.payment.orderId.toString(),
     address: data.payment.walletAddress,
     amount: data.payment.amount,
-    status: data.payment.status,
+    status:
+      data.payment.status.toLowerCase() === "pending"
+        ? orderStatuses.waiting
+        : orderStatuses.completed,
     validUntill: data.payment.expireAt,
     qrCode: data.qr,
   };
