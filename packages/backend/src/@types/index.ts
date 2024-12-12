@@ -33,3 +33,12 @@ export interface IJwtPayload {
 export interface IAuthenticatedRequest extends Request {
   user: IJwtPayload;
 }
+
+export interface IPaginatedResult<T> {
+  data: T[];
+  currentPage: number;
+  totalPages: number;
+  totalRecords: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+}

@@ -1,6 +1,8 @@
-import { Response } from "express";
+import { Request, Response } from "express";
 import { validationResult } from "express-validator";
 import UserService from "../services/user.service";
+import { IAuthenticatedRequest } from "../@types";
+import { paymentService } from "../services";
 
 class UserController {
   async getUser(req: any, res: Response) {
@@ -36,6 +38,17 @@ class UserController {
         .status(500)
         .json({ message: `Error updating user: ${error.message}` });
     }
+  }
+
+  async getUserPayments(req: Request, res: Response) {
+    const userId = (req as IAuthenticatedRequest).user.id;
+
+    const result = await paymentService.getUserPayments(
+      userId,
+      req.query as any
+    );
+
+    res.json(result);
   }
 }
 

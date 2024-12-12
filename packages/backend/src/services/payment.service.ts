@@ -1,7 +1,8 @@
-import { Model } from "mongoose";
+import { Model, SortOrder } from "mongoose";
 import QRCode from "qrcode";
 import {
   ICoinDoc,
+  IPayment,
   IPaymentDoc,
   IUser,
   IUserDoc,
@@ -9,7 +10,7 @@ import {
   PaymentModel,
   PaymentStatus,
 } from "../models";
-import { ICreatePaymentDto } from "../@types";
+import { ICreatePaymentDto, IPaginatedResult } from "../@types";
 import { betskiTokenPrice, Chain, envs } from "../constants";
 import { coinGeckoService } from "./coinGecko.service";
 import { generateTransferSolTx, HttpError } from "../utils";
@@ -130,6 +131,52 @@ class PaymentService {
 
   async getPaymentByOrderId(orderId: number): Promise<IPaymentDoc | null> {
     return await this.model.findOne({ orderId }).exec();
+  }
+
+  async getUserPayments(
+    userId: string,
+    params: any
+  ): Promise<IPaginatedResult<IPayment>> {
+    let currPage = params.currentPage ? Number(params.currentPage) : 1;
+    const currLimit = params.limit ? Number(params.limit) : 10;
+    const currSortBy = params.sortBy ? params.sortBy : "orderId";
+    const currSortOrder = params.sortOrder ? params.sortOrder : "desc";
+
+    const totalRecords = await PaymentModel.countDocuments({ userId });
+    if (totalRecords === 0) {
+      return {
+        data: [],
+        currentPage: currPage,
+        totalPages: 0,
+        totalRecords: 0,
+        hasNextPage: false,
+        hasPreviousPage: false,
+      };
+    }
+
+    const totalPages = Math.ceil(totalRecords / currLimit);
+    if (currPage > totalPages) currPage = totalPages;
+    const hasPreviousPage = currPage > 1;
+    const hasNextPage = currPage < totalPages;
+    const skip = (currPage - 1) * currLimit;
+
+    const data = await PaymentModel.find({ userId })
+      .sort({
+        [currSortBy]: currSortOrder,
+      })
+      .skip(skip)
+      .limit(currLimit);
+
+    const result: IPaginatedResult<IPayment> = {
+      data,
+      currentPage: currPage,
+      totalPages,
+      totalRecords,
+      hasNextPage,
+      hasPreviousPage,
+    };
+
+    return result;
   }
 }
 
