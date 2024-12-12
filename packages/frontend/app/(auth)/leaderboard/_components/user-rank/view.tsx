@@ -2,16 +2,18 @@
 
 import React from "react";
 
-import { useUserLeaderboardRankQueryData } from "@/utils/hooks/queries";
 import {
   cn,
   formatNumber,
   getRankColor,
   shortenWalletAddress,
 } from "@/utils/helpers";
+import { useLeaderboardInfiniteQueryData } from "@/utils/hooks/queries";
 
 export function UserRank() {
-  const { data } = useUserLeaderboardRankQueryData();
+  const { data } = useLeaderboardInfiniteQueryData();
+  const user = data?.pages[0].user;
+
   return (
     <>
       <div>
@@ -20,23 +22,23 @@ export function UserRank() {
           <p
             className={cn(
               "min-w-[35px] px-1.5 h-6 font-medium text-14px flex items-center justify-center bg-base-350 text-base-525 rounded-sm",
-              !data && "skeleton"
+              !user && "skeleton"
             )}
           >
-            {data?.rank}
+            {user?.rank || "N/A"}
           </p>
           <p className="flex gap-1.5 items-center text-start text-[14px] text-base-525">
             <span
               className={cn(
                 "bg-base-250 size-1.5 rounded-full",
-                !data && "skeleton"
+                !user && "skeleton"
               )}
-              {...(data && {
-                style: { backgroundColor: getRankColor(data.rank) },
+              {...(user && {
+                style: { backgroundColor: getRankColor(user.rank) },
               })}
             />
-            <span className={cn(!data && "skeleton w-[74px] h-[14px]")}>
-              {data && shortenWalletAddress(data?.walletAddress)}
+            <span className={cn(!user && "skeleton w-[74px] h-[14px]")}>
+              {user && shortenWalletAddress(user.walletAddress)}
             </span>
           </p>
         </div>
@@ -46,10 +48,10 @@ export function UserRank() {
         <span
           className={cn(
             "text-base-525/40",
-            !data && "h-[14px] skeleton w-[87px]"
+            !user && "h-[14px] skeleton w-[87px]"
           )}
         >
-          {data && `$${formatNumber(data.transactionValueUSD)}`}
+          {user && `$${formatNumber(user.transactionValueUSD)}`}
         </span>
       </p>
     </>
