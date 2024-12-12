@@ -1,7 +1,7 @@
 import express from "express";
 import UserController from "../controllers/user.controller";
 import AtGuard from "../middleware/AtGuard";
-import { updateUserValidator } from "../validators/user.validator";
+import { updateUserValidator, validateGetUserPayments } from "../validators/user.validator";
 import { catchAsyncErrors } from "../middleware";
 
 const router = express.Router();
@@ -11,6 +11,7 @@ router.patch("/", AtGuard, updateUserValidator, UserController.updateUser);
 router.get(
   "/:userId/payments",
   AtGuard,
+  validateGetUserPayments,
   catchAsyncErrors(UserController.getUserPayments)
 );
 

@@ -4,6 +4,7 @@ import {
   TronMonitor,
   BtcMonitor,
   statsService,
+  leaderboardService,
 } from "../services";
 import { Chain, envs } from "../constants";
 import { ICoinDoc, IPaymentDoc, IUserDoc } from "../models";
@@ -52,6 +53,11 @@ export async function handlePaymentResult(
   user.balance += payment.betskiAmount;
 
   await statsService.updateStatistics(payment.betskiAmount, payment.usdAmount);
+  await leaderboardService.updateLeaderboard(
+    user.address,
+    payment.betskiAmount,
+    payment.usdAmount
+  );
 
   await user.save();
   await payment.save();

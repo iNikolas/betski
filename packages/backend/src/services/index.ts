@@ -9,3 +9,4 @@ export * from "./solana-monitor.serivce";
 export * from "./tron-monitor.service";
 export * from "./btc-monitor.service";
 export * from "./stats.service";
+export * from "./leaderboard.service";
