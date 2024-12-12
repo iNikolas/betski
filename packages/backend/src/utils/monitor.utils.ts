@@ -3,6 +3,7 @@ import {
   SolanaWebSocketMonitor,
   TronMonitor,
   BtcMonitor,
+  statsService,
 } from "../services";
 import { Chain, envs } from "../constants";
 import { ICoinDoc, IPaymentDoc, IUserDoc } from "../models";
@@ -49,6 +50,8 @@ export async function handlePaymentResult(
   payment.expireAt = null;
 
   user.balance += payment.betskiAmount;
+
+  await statsService.updateStatistics(payment.betskiAmount, payment.usdAmount);
 
   await user.save();
   await payment.save();

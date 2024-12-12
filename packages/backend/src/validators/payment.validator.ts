@@ -1,10 +1,13 @@
 import { body } from "express-validator";
+import { minPurchaseAmountInUsd } from "../constants";
 // import { Chain } from "../constants";
 
 export const createPaymentValidator = [
   body("usdAmount")
-    .isFloat({ min: 50 })
-    .withMessage("usdAmount must be a number greater than 50"),
+    .isFloat({ min: minPurchaseAmountInUsd })
+    .withMessage(
+      `usdAmount must be a number gte ${minPurchaseAmountInUsd}`
+    ),
   body("coinId").isMongoId().withMessage("coinId must be a mongoId"),
   // body("network")
   //   .custom((value) => Object.values(Chain).includes(value))

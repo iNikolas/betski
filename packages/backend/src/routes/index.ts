@@ -3,6 +3,8 @@ import authRoutes from "./auth";
 import userRoutes from "./user";
 import coinRoutes from "./coin.routes";
 import paymentRoutes from "./payment.routes";
+import configRoutes from "./config.routes";
+import statsRoutes from "./stats.routes";
 
 const routes = express.Router();
 
@@ -10,5 +12,7 @@ routes.use("/auth", authRoutes);
 routes.use("/user", userRoutes);
 routes.use("/coins", coinRoutes);
 routes.use("/payments", paymentRoutes);
+routes.use("/config", configRoutes);
+routes.use("/stats", statsRoutes);
 
 export default routes;

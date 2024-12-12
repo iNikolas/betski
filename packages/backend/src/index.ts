@@ -4,7 +4,7 @@ import express, { Request, Response } from "express";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import routes from "./routes";
-import { coinService } from "./services";
+import { coinService, statsService } from "./services";
 import { errorHandler } from "./middleware";
 
 dotenv.config();
@@ -29,6 +29,7 @@ const start = async () => {
     await mongoose.connect(process.env.MONGO_URL as string);
 
     await coinService.initializeDefaultData();
+    await statsService.initializeStatistics();
 
     app.listen(PORT, () => {
       console.log(`Server is listening on port ${PORT}`);
