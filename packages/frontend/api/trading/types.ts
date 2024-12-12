@@ -39,3 +39,13 @@ export interface TransactionApiResponse {
   leaderboard: number;
   recentPurchases: number;
 }
+
+export interface StatsApiResponse {
+  totalTokensSold: number;
+  totalTokenSales: number;
+}
+
+export interface BuyTokenDataApiResponse {
+  betskiTokenPrice: number;
+  minPurchaseAmountInUsd: number;
+}

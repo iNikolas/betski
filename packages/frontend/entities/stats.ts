@@ -4,6 +4,4 @@ export interface SeedRound {
   phaseNumber: number;
   totalTokens: number;
   soldTokens: number;
-  roundStartedTimestamp: number;
-  roundFinishesTimestamp: number;
 }

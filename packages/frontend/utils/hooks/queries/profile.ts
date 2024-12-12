@@ -29,7 +29,7 @@ export function useProfileQueryData() {
   return query;
 }
 
-export function usePurchaseHistoryQueryData() {
+export function usePurchaseHistoryInfiniteQueryData() {
   const { data: tokens } = useBearerTokenQueryData();
   const { type: order } = useSortTypeStore();
 
