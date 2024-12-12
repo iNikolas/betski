@@ -3,13 +3,13 @@
 import React from "react";
 
 import { cn } from "@/utils/helpers";
-import { useProfileQueryData } from "@/utils/hooks/queries";
+import { useTokenPurchaseQueryData } from "@/utils/hooks/queries";
 
 export function TokenPriceValue({
   className,
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) {
-  const { data } = useProfileQueryData();
+  const { data } = useTokenPurchaseQueryData();
 
   return (
     <span

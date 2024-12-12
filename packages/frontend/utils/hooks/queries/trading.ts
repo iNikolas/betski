@@ -5,6 +5,7 @@ import {
   getCurrenciesList,
   getCurrentSeedRound,
   getRecentTransactions,
+  getTokenPurchaseData,
 } from "@/api/trading";
 
 import { useBearerTokenQueryData } from "./auth";
@@ -65,6 +66,20 @@ export function useRecentTransactionsQueryData() {
     },
     staleTime: Infinity,
     refetchInterval: pollingIntervalMs,
+  });
+
+  return query;
+}
+
+export function useTokenPurchaseQueryData() {
+  const query = useQuery({
+    queryKey: ["token-purchase-data"],
+
+    queryFn: async () => {
+      const data = await getTokenPurchaseData();
+      return data;
+    },
+    staleTime: Infinity,
   });
 
   return query;

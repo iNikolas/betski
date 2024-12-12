@@ -7,13 +7,16 @@ import {
   BuyTokensOrder,
   Currency,
   Order,
+  TokenPurchaseData,
   Transaction,
 } from "@/entities/trading";
 
 import { apiUrl } from "../config/constants";
 import {
   BuyTokenApiResponse,
+  BuyTokenDataApiResponse,
   CurrencyApiResponse,
+  StatsApiResponse,
   TransactionApiResponse,
 } from "./types";
 
@@ -32,24 +35,14 @@ export async function getCurrenciesList({
 }
 
 export async function getCurrentSeedRound(): Promise<SeedRound> {
-  await new Promise((resolve) => {
-    setTimeout(resolve, 2000);
-  });
-
-  const totalTokens = Math.random() * 500000 + 1000000;
-
-  const now = Date.now();
-  const roundStartedTimestamp = now - Math.floor(Math.random() * 3 * 60 * 1000);
-  const roundFinishesTimestamp = roundStartedTimestamp + 60 * 2 * 1000;
+  const { data } = await axios.get<StatsApiResponse>(`${apiUrl}/stats`);
 
   return {
-    id: "mock-seed-round",
-    roundNumber: Math.ceil(Math.random() * 50 + 1),
-    phaseNumber: Math.ceil(Math.random() * 150 + 20),
-    totalTokens,
-    soldTokens: Math.random() * totalTokens,
-    roundStartedTimestamp,
-    roundFinishesTimestamp,
+    id: "seed-round",
+    roundNumber: 1,
+    phaseNumber: 1,
+    totalTokens: data.totalTokensSold,
+    soldTokens: data.totalTokenSales,
   };
 }
 
@@ -71,9 +64,9 @@ export async function buyTokens({
     address: data.payment.walletAddress,
     amount: data.payment.amount,
     status:
-      data.payment.status.toLowerCase() === "pending"
-        ? orderStatuses.waiting
-        : orderStatuses.completed,
+      data.payment.status.toLowerCase() === "completed"
+        ? orderStatuses.completed
+        : orderStatuses.waiting,
     validUntill: data.payment.expireAt,
     qrCode: data.qr,
   };
@@ -98,4 +91,13 @@ export async function getRecentTransactions({
       recentTokenPurchasesAmount: transaction.recentPurchases,
     }))
     .slice(0, recentTransactionsAmount);
+}
+
+export async function getTokenPurchaseData(): Promise<TokenPurchaseData> {
+  const { data } = await axios.get<BuyTokenDataApiResponse>(`${apiUrl}/config`);
+
+  return {
+    tokenPriceDollars: data.betskiTokenPrice,
+    purchaseThresholdUSD: data.minPurchaseAmountInUsd,
+  };
 }

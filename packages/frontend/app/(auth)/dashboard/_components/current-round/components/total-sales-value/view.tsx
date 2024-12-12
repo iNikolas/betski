@@ -4,8 +4,8 @@ import React from "react";
 
 import { cn, formatNumber } from "@/utils/helpers";
 import {
-  useProfileQueryData,
   useCurrentSeedRoundQueryData,
+  useTokenPurchaseQueryData,
 } from "@/utils/hooks/queries";
 
 export function TotalSalesValue({
@@ -13,19 +13,19 @@ export function TotalSalesValue({
   ...props
 }: React.HTMLAttributes<HTMLSpanElement>) {
   const { data } = useCurrentSeedRoundQueryData();
-  const { data: balanceData } = useProfileQueryData();
+  const { data: tokenData } = useTokenPurchaseQueryData();
 
   return (
     <span
       className={cn(
-        (!data || !balanceData) && "skeleton h-[17px] w-[70px]",
+        (!data || !tokenData) && "skeleton h-[17px] w-[70px]",
         className
       )}
       {...props}
     >
       {data &&
-        balanceData &&
-        `$${formatNumber(data.soldTokens * balanceData.tokenPriceDollars)}`}
+        tokenData &&
+        `$${formatNumber(data.soldTokens * tokenData.tokenPriceDollars)}`}
     </span>
   );
 }

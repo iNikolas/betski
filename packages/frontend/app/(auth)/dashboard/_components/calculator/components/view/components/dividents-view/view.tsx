@@ -3,7 +3,7 @@
 import React from "react";
 
 import { Input } from "@/components/ui/input";
-import { useProfileQueryData } from "@/utils/hooks/queries";
+import { useTokenPurchaseQueryData } from "@/utils/hooks/queries";
 
 import { Result } from "../result";
 import { InfoText } from "../info-text";
@@ -11,7 +11,7 @@ import { useDividentsStore } from "./store";
 import { calculateRevenue } from "../../utils/helpers";
 
 export function DividentsView() {
-  const { data } = useProfileQueryData();
+  const { data } = useTokenPurchaseQueryData();
   const { depositValue, deposutValueChanged } = useDividentsStore();
 
   return (

@@ -32,3 +32,8 @@ export interface Order {
   validUntill: string;
   qrCode: string;
 }
+
+export interface TokenPurchaseData {
+  tokenPriceDollars: number;
+  purchaseThresholdUSD: number;
+}

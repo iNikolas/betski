@@ -8,7 +8,10 @@ import {
   useCurrencyTypeStore,
 } from "@/app/(auth)/dashboard/store";
 import { Input } from "@/components/ui/input";
-import { useCurrenciesListDataQuery } from "@/utils/hooks/queries";
+import {
+  useCurrenciesListDataQuery,
+  useTokenPurchaseQueryData,
+} from "@/utils/hooks/queries";
 
 export function AmountInput({
   className,
@@ -17,6 +20,7 @@ export function AmountInput({
   const { value, valueChanged } = useAmountValueStore();
   const { data } = useCurrenciesListDataQuery();
   const { id } = useCurrencyTypeStore();
+  const { data: tokenData } = useTokenPurchaseQueryData();
 
   return (
     <div className={className}>
@@ -31,8 +35,11 @@ export function AmountInput({
           {data?.find((currency) => currency.id === id)?.name.toUpperCase()}
         </span>
       </Input>
-      <p className="text-[14px] text-primary/40 leading-[1.25] text-start">
-        Min. Amount to Purchase: 30 USD
+      <p className="text-[14px] text-primary/40 leading-[1.25] text-start flex items-center gap-1">
+        Min. Amount to Purchase:
+        <span
+          className={cn(!tokenData && "skeleton h-[14px] w-[50px]")}
+        >{`${tokenData?.purchaseThresholdUSD} USD`}</span>
       </p>
     </div>
   );
