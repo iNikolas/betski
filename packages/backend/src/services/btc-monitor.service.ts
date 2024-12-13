@@ -12,7 +12,7 @@ export class BtcMonitor {
   private payment: IPaymentDoc;
   private coin: ICoinDoc;
   private monitoringIntervalId: NodeJS.Timeout | null = null;
-  private intervalMS = 60 * 1000;
+  private intervalMS = 15 * 60 * 1000;
   fromDate: Date;
   private timeoutId: NodeJS.Timeout | null = null;
   private blockchairApi = "https://api.blockchair.com/bitcoin";
