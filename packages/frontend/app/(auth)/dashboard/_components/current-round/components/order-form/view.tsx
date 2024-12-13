@@ -21,7 +21,7 @@ export function OrderForm({
       id={buyTokenElementId}
       onSubmit={(e) => {
         e.preventDefault();
-        mutate();
+        mutate({ skipWaitingOrders: false });
       }}
       className={cn("", className)}
       {...props}

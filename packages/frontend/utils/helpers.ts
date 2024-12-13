@@ -5,7 +5,6 @@ import { twMerge } from "tailwind-merge";
 import { format, isThisYear, parseISO } from "date-fns";
 
 import { colors, palette } from "@/theme";
-import { ApiErrorResponse } from "@/api/types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -19,8 +18,22 @@ export function sanitizeNumericInput(value: string) {
   return value.replace(/[^0-9.]/g, "").replace(/(\..*?)\..*/g, "$1");
 }
 
-export function showErrorMessage(e: AxiosError<ApiErrorResponse>) {
-  toast.error(e.response?.data.error ?? e.message);
+export function showErrorMessage(e: unknown) {
+  if (e instanceof AxiosError) {
+    toast.error(
+      e.response?.data.error ?? e.response?.data.message ?? e.message
+    );
+    return;
+  }
+
+  if (e instanceof Error) {
+    toast.error(e.message);
+    return;
+  }
+
+  if (typeof e === "string") {
+    toast.error(e);
+  }
 }
 
 export function showSuccessMessage(message: string) {
