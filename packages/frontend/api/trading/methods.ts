@@ -61,6 +61,7 @@ export async function buyTokens({
 
   return {
     id: data.payment.orderId.toString(),
+    paymentId: data.payment._id,
     address: data.payment.walletAddress,
     amount: data.payment.amount,
     status:
@@ -69,6 +70,29 @@ export async function buyTokens({
         : orderStatuses.waiting,
     validUntill: data.payment.expireAt,
     qrCode: data.qr,
+    tx: data.tx,
+  };
+}
+
+export async function sendSignedTx({
+  accessToken,
+  signedTx,
+  paymentId
+}: { signedTx: string; paymentId: string } & UserCredentials): Promise<{
+  success: boolean;
+  signature: string;
+}> {
+  const { data } = await axios.post<{ success: boolean; signature: string }>(
+    `${apiUrl}/payments/submit-sol-tx`,
+    { signedTx, paymentId },
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+
+  return {
+    success: data.success,
+    signature: data.signature,
   };
 }
 

@@ -22,7 +22,7 @@ export function OrderModal({
 
   return (
     <Modal
-      show={!!order}
+      show={!!order && !order.tx}
       titleComponent={
         <div className="py-4">
           <h5 className="text-secondary-content text-[15px] mb-4">

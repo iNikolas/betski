@@ -31,6 +31,7 @@ export interface BuyTokenApiResponse {
     _id: string;
   };
   qr: string;
+  tx?: string;
 }
 
 export interface TransactionApiResponse {

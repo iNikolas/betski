@@ -26,11 +26,13 @@ export interface PurchaseRecord {
 
 export interface Order {
   id: string;
+  paymentId: string;
   address: string;
   amount: number;
   status: string;
   validUntill: string;
   qrCode: string;
+  tx?: string;
 }
 
 export interface TokenPurchaseData {
