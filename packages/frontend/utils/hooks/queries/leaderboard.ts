@@ -1,20 +1,27 @@
+import { usePrivy } from "@privy-io/react-auth";
+
 import { pollingIntervalMs } from "@/config/constants";
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { getLeaderboard } from "@/api/leaderboard";
-
-import { useBearerTokenQueryData } from "./auth";
+import { getApiAccessToken } from "@/api/auth";
 
 export function useLeaderboardInfiniteQueryData() {
-  const { data: tokens } = useBearerTokenQueryData();
+  const { user, getAccessToken } = usePrivy();
+
+  const address = user?.wallet?.address;
 
   const query = useInfiniteQuery({
-    queryKey: ["leaderboard", tokens?.accessToken],
+    queryKey: ["leaderboard", address],
     queryFn: async ({ pageParam }) => {
-      const accessToken = tokens?.accessToken;
+      const signature = await getAccessToken();
 
-      if (!accessToken) {
-        throw new Error("Access token is required");
+      if (!address || !signature) {
+        throw new Error(
+          "Can't update user details without actual access token"
+        );
       }
+
+      const accessToken = await getApiAccessToken({ address, signature });
 
       return await getLeaderboard({ page: pageParam, accessToken });
     },

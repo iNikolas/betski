@@ -12,6 +12,8 @@ export const dividentTokenPrice = 0.38;
 
 export const tokenLaunchPrice = 0.06;
 
+export const accessTokenCookieName = "betski_accessToken";
+
 export const sortOptions = {
   asc: "Ascending",
   desc: "Descending",

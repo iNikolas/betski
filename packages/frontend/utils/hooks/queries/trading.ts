@@ -1,5 +1,7 @@
+import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
 
+import { getApiAccessToken } from "@/api/auth";
 import { pollingIntervalMs } from "@/config/constants";
 import {
   getCurrenciesList,
@@ -7,8 +9,6 @@ import {
   getRecentTransactions,
   getTokenPurchaseData,
 } from "@/api/trading";
-
-import { useBearerTokenQueryData } from "./auth";
 
 export function useCurrentSeedRoundQueryData() {
   const query = useQuery({
@@ -25,15 +25,19 @@ export function useCurrentSeedRoundQueryData() {
 }
 
 export function useCurrenciesListDataQuery() {
-  const { data } = useBearerTokenQueryData();
-  const accessToken = data?.accessToken;
+  const { user, getAccessToken } = usePrivy();
+  const address = user?.wallet?.address;
 
   const query = useQuery({
-    queryKey: ["currencies-list", accessToken],
+    queryKey: ["currencies-list", address],
     queryFn: async () => {
-      if (!accessToken) {
+      const signature = await getAccessToken();
+
+      if (!address || !signature) {
         throw new Error("Access token is required");
       }
+
+      const accessToken = await getApiAccessToken({ address, signature });
 
       const data = await getCurrenciesList({
         accessToken,
@@ -47,15 +51,19 @@ export function useCurrenciesListDataQuery() {
 }
 
 export function useRecentTransactionsQueryData() {
-  const { data } = useBearerTokenQueryData();
-  const accessToken = data?.accessToken;
+  const { user, getAccessToken } = usePrivy();
+  const address = user?.wallet?.address;
 
   const query = useQuery({
-    queryKey: ["recent-transactions", accessToken],
+    queryKey: ["recent-transactions", address],
     queryFn: async () => {
-      if (!accessToken) {
+      const signature = await getAccessToken();
+
+      if (!address || !signature) {
         throw new Error("Access token is required");
       }
+
+      const accessToken = await getApiAccessToken({ address, signature });
 
       const data = await getRecentTransactions({
         accessToken,

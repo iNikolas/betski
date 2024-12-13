@@ -23,7 +23,7 @@ export function TokenPriceValue({
     >
       {(data || children) &&
         `${Number(
-          (data?.tokenPriceDollars ?? Number(children)).toFixed(6)
+          children ? children : !!data && data.tokenPriceDollars.toFixed(6)
         ).toLocaleString()}USDT`}
     </span>
   );
