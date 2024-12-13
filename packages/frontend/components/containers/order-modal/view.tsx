@@ -76,7 +76,7 @@ export function OrderModal({
       <CopyInput
         readOnly
         className="mb-6"
-        value={order ? formatNumber(order?.amount) : ""}
+        value={order ? order?.amount : ""}
         clipboardContent={order?.amount.toString() ?? ""}
       >
         Payment Amount
