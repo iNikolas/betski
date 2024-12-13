@@ -77,7 +77,7 @@ export async function buyTokens({
 export async function sendSignedTx({
   accessToken,
   signedTx,
-  paymentId
+  paymentId,
 }: { signedTx: string; paymentId: string } & UserCredentials): Promise<{
   success: boolean;
   signature: string;
@@ -108,10 +108,10 @@ export async function getRecentTransactions({
 
   return data
     .map((transaction) => ({
-      id: `${transaction.account}-${transaction.amountReised}-${transaction.leaderboard}-${transaction.recentPurchases}`,
+      id: `${transaction.account}-${transaction.amountReised}-${transaction.leaderboard.position}-${transaction.recentPurchases}`,
       wallet: transaction.account,
       amount: transaction.amountReised,
-      leaderboardPos: transaction.leaderboard,
+      leaderboardPos: transaction.leaderboard.position,
       recentTokenPurchasesAmount: transaction.recentPurchases,
     }))
     .slice(0, recentTransactionsAmount);

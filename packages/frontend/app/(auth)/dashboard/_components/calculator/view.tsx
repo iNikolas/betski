@@ -1,6 +1,7 @@
 import React from "react";
 
 import { cn } from "@/utils/helpers";
+import { roiCalculatorElementId } from "@/config/navigation";
 
 import { View } from "./components/view";
 import { views } from "./config/constants";
@@ -12,6 +13,7 @@ export function Calculator({
 }: React.HTMLAttributes<HTMLElement>) {
   return (
     <section
+      id={roiCalculatorElementId}
       className={cn(
         "border border-secondary-content/10 bg-base-180 rounded-lg max-w-[588px] w-full max-lg:mx-auto",
         className

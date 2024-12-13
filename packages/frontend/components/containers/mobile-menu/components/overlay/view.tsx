@@ -22,7 +22,7 @@ export function MobileMenuOverlay({
       {open && (
         <motion.div
           className={cn(
-            "absolute z-40 left-0 top-0 w-full h-full bg-black/50",
+            "absolute z-40 inset-0 w-full h-full bg-black/50 xl:hidden",
             className
           )}
           onClick={stateToggled}

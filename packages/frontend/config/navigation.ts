@@ -6,6 +6,8 @@ import DiscordIcon from "@/assets/logos/discord.svg";
 
 export const buyTokenElementId = "buy-token";
 
+export const roiCalculatorElementId = "roi-calculator";
+
 export const routes = {
   login: "/login",
   dashboard: "/dashboard",
@@ -22,6 +24,10 @@ export const navigation = [
   { name: "Home", route: routes.dashboard },
   { name: "Leaderboard", route: routes.leaderboard },
   { name: "Profile", route: routes.profile },
+  {
+    name: "ROI calculator",
+    route: `${routes.dashboard}?view=${roiCalculatorElementId}#${roiCalculatorElementId}`,
+  },
   { name: "Whitepaper", route: routes.whitepaper },
   { name: "Betski website", route: routes.betskiWebsite },
 ] as const;

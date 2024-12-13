@@ -1,3 +1,5 @@
+import { LadderboardApiRecord } from "../leaderboard/types";
+
 export interface CurrencyApiResponse {
   coinGeckoId: string;
   createdAt: string;
@@ -37,7 +39,9 @@ export interface BuyTokenApiResponse {
 export interface TransactionApiResponse {
   account: string;
   amountReised: number;
-  leaderboard: number;
+  leaderboard: {
+    position: number;
+  } & LadderboardApiRecord;
   recentPurchases: number;
 }
 
