@@ -8,7 +8,6 @@ import { apiUrl } from "../config/constants";
 import { JwtApiPayload } from "../profile/types";
 import { UserAuthApiResponse, UserApiCredentials } from "./types";
 
-// Shared variable to track the current token-fetching promise
 let tokenPromise: Promise<string> | null = null;
 
 export async function getApiAccessToken(
