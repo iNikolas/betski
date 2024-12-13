@@ -6,7 +6,7 @@ import Image from "next/image";
 import { Modal } from "@/components/ui/modal";
 import { BlurCard } from "@/components/ui/blur-card";
 import { CopyInput } from "@/components/ui/copy-input";
-import { cn, formatNumber, shortenWalletAddress } from "@/utils/helpers";
+import { cn, shortenWalletAddress } from "@/utils/helpers";
 
 import InfoIcon from "@/assets/icons/info.svg";
 
