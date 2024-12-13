@@ -3,19 +3,20 @@ import React from "react";
 import { showIntroModalDelayMs } from "@/config/constants";
 import { useProfileQueryData } from "@/utils/hooks/queries";
 
-import { useEmailValueStore, useNameValueStore } from "../store";
+import {
+  useEmailValueStore,
+  useFirstShowStore,
+  useNameValueStore,
+} from "../store";
 
 export function useShow({ isSuccess }: { isSuccess: boolean }) {
   const [show, setShow] = React.useState(false);
-  const [firstShow, setFirstShow] = React.useState(false);
+
+  const { firstShow } = useFirstShowStore();
 
   const { data } = useProfileQueryData();
 
   const profileDataRef = React.useRef(data);
-
-  React.useEffect(() => {
-    setFirstShow(!!data);
-  }, [data]);
 
   React.useEffect(() => {
     let timer: NodeJS.Timeout;

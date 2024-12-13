@@ -37,6 +37,8 @@ export interface PurchaseHistoryRecordApiResponse {
   durationMinutes: number;
   status: string;
   expireAt: string | null;
+  updatedAt?: string;
+  createdAt?: string;
   txHash?: string;
   withdrawTxHash?: string;
 }

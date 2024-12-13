@@ -25,7 +25,6 @@ export async function getProfileDetails({
 
   return {
     tokens: data.balance,
-    tokensBoughtAllTime: Math.ceil(Math.random() * 15000),
     name: data.name,
     email: data.email ?? "",
     address: data.address,
@@ -49,7 +48,6 @@ export async function updateProfile({
 
   return {
     tokens: data.balance,
-    tokensBoughtAllTime: Math.ceil(Math.random() * 15000),
     name: data.name,
     email: data.email ?? "",
     address: data.address,
@@ -82,7 +80,7 @@ export async function getPurchaseHistory({
       id: record.orderId.toString(),
       amountUSD: record.usdAmount,
       amountTokens: record.betskiAmount,
-      createdAt: record.expireAt ?? new Date().toISOString(),
+      createdAt: record.updatedAt ?? new Date().toISOString(),
     })),
     currentPage: data.currentPage,
     totalPages: data.totalPages,
