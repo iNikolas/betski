@@ -10,8 +10,7 @@ import { InfoText } from "../info-text";
 import { calculateTokenLaunchPrice } from "../../utils/helpers";
 
 export function RoiView() {
-  const { tokensAmount, tokenPrice, tokensAmountChanged, tokenPriceChanged } =
-    useRoiStore();
+  const { tokensAmount, tokenPrice, tokensAmountChanged } = useRoiStore();
 
   return (
     <>
@@ -25,7 +24,7 @@ export function RoiView() {
       </Input>
       <Input
         value={tokenPrice}
-        onChange={(e) => tokenPriceChanged(e.target.value)}
+        readOnly
         className="mb-2"
         placeholder="USD Amont"
       >
@@ -37,8 +36,11 @@ export function RoiView() {
       </InfoText>
       <Result
         value={
-          !!tokensAmount && tokenPrice
-            ? `$${calculateTokenLaunchPrice(Number.parseFloat(tokensAmount), Number.parseFloat(tokenPrice)).toLocaleString()}`
+          !!tokensAmount && !!tokenPrice
+            ? `$${calculateTokenLaunchPrice(
+                Number.parseFloat(tokensAmount),
+                Number.parseFloat(tokenPrice)
+              ).toLocaleString()}`
             : null
         }
       >

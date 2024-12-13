@@ -3,6 +3,7 @@
 import React from "react";
 
 import { Input } from "@/components/ui/input";
+import { dividentTokenPrice } from "@/config/constants";
 import { useTokenPurchaseQueryData } from "@/utils/hooks/queries";
 
 import { Result } from "../result";
@@ -30,7 +31,10 @@ export function DividentsView() {
         isLoading={!data}
         value={
           depositValue && !!data
-            ? `$${calculateRevenue(Number.parseFloat(depositValue), data.tokenPriceDollars).toLocaleString()} USD`
+            ? `$${calculateRevenue(
+                Number.parseFloat(depositValue),
+                dividentTokenPrice
+              ).toLocaleString()} USD`
             : null
         }
       >

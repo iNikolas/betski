@@ -27,7 +27,7 @@ export function AmountInput({
       <Input
         value={value ? value.toLocaleString() : ""}
         onChange={(e) => valueChanged(e.target.value)}
-        placeholder="Enter amount"
+        placeholder="Enter USD amount"
         {...props}
         elementEnd={<button type="button">MAX</button>}
       >

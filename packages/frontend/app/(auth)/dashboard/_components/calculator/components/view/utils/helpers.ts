@@ -1,20 +1,16 @@
 import { formatNumber } from "@/utils/helpers";
-import {
-  annualGrowthRatePercentage,
-  depositYears,
-} from "../../../config/constants";
 
-export function calculateRevenue(deposit: number, initialTokenPrice: number) {
-  const annualTokenPriceGrowth =
-    initialTokenPrice *
-    Math.pow(1 + annualGrowthRatePercentage / 100, depositYears);
-
-  return Math.round(annualTokenPriceGrowth * deposit);
+export function calculateRevenue(
+  deposit: number,
+  revenueTokenPriceUsd: number
+) {
+  return Math.round(revenueTokenPriceUsd * deposit);
 }
 
 export function calculateTokenLaunchPrice(
   tokensAmount: number,
   tokenPrice: number
 ) {
+  console.log(tokensAmount, tokenPrice);
   return formatNumber(tokensAmount * tokenPrice);
 }

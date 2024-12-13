@@ -57,7 +57,7 @@ export function CurrentRound({
               1 BETSKI: <TokenPriceValue />
             </p>
             <p className="absolute z-10 top-1/2 right-0 -translate-y-1/2">
-              Next Round: <TokenPriceValue />
+              Next Round: <TokenPriceValue>0.038</TokenPriceValue>
             </p>
           </div>
         </div>
