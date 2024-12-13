@@ -1,6 +1,5 @@
 export interface BalanceDetails {
   tokens: number;
-  tokensBoughtAllTime: number;
 }
 
 export interface UserDetails {
