@@ -1,5 +1,5 @@
-import useResizeObserver from "@react-hook/resize-observer";
 import React from "react";
+import useResizeObserver from "@react-hook/resize-observer";
 
 export function useSize<T extends HTMLElement>(
   target: React.MutableRefObject<T | null>

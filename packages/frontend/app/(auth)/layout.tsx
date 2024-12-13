@@ -13,16 +13,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="h-screen flex flex-col">
-      <ProgressBar />
-      <Header />
-      <div className="relative flex flex-col justify-between h-full overflow-y-auto">
-        <MobileMenuOverlay />
-        <OrderModal />
-        <IntroModal />
-        <main className="px-3 xs:px-4">{children}</main>
-        <Footer />
+    <>
+      <MobileMenuOverlay />
+      <div className="h-screen flex flex-col">
+        <ProgressBar className="relative z-50" />
+        <Header className="relative z-50" />
+        <div className="relative flex flex-col justify-between h-full overflow-y-auto">
+          <OrderModal />
+          <IntroModal />
+          <main className="px-3 xs:px-4">{children}</main>
+          <Footer />
+        </div>
       </div>
-    </div>
+    </>
   );
 }

@@ -24,7 +24,7 @@ export function Header({
     >
       <div className="w-full max-w-[1296px] mx-auto flex flex-col items-center xs:flex-row gap-3 xs:gap-6">
         <Logo className="max-xs:hidden mt-2 mb-[9px] mx-2.5" />
-        <Navigation className="max-lg:hidden ml-2" />
+        <Navigation className="max-xl:hidden ml-2" />
         <Statistic />
         <div className="max-xs:w-full flex items-center justify-between max-xs:px-4">
           <Logo className="xs:hidden mt-2 mb-[9px] mx-2.5" />
@@ -34,7 +34,7 @@ export function Header({
                 Buy now
               </button>
             </Link>
-            <HamburgerButton className="lg:hidden" />
+            <HamburgerButton className="xl:hidden" />
           </div>
         </div>
       </div>
