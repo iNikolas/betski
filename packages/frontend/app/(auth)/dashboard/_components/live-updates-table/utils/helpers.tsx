@@ -29,7 +29,9 @@ export function mapTableData(data: Transaction[]): TableProps["rows"] {
       [headerKeysMap.leaderboard]: (
         <span className="text-base-475">{item.leaderboardPos}</span>
       ),
-      [headerKeysMap.recent]: `${item.recentTokenPurchasesAmount} BETSKI`,
+      [headerKeysMap.recent]: `${formatNumber(
+        item.recentTokenPurchasesAmount
+      )} BETSKI`,
     };
   });
 }
