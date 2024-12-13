@@ -21,6 +21,7 @@ import {
   HttpError,
 } from "../utils";
 import { StatusCodes } from "http-status-codes";
+import { leaderboardService } from "./leaderboard.service";
 
 class PaymentService {
   private model: Model<IPaymentDoc>;
@@ -152,12 +153,21 @@ class PaymentService {
       .populate<IUser>("userId")
       .lean();
 
-    return payments.map((p) => ({
-      account: (p.userId as IUser).address,
-      amountReised: p.usdAmount,
-      leaderboard: 1, // TODO
-      recentPurchases: p.betskiAmount,
-    }));
+    const result = await Promise.all(
+      payments.map(async (p) => {
+        const leaderboard = await leaderboardService.getUserPosition(
+          (p.userId as IUser).address
+        );
+        return {
+          account: (p.userId as IUser).address,
+          amountReised: p.usdAmount,
+          leaderboard,
+          recentPurchases: p.betskiAmount,
+        };
+      })
+    );
+
+    return result;
   }
 
   async updatePayment(
