@@ -178,7 +178,10 @@ class PaymentService {
     const currSortBy = params.sortBy ? params.sortBy : "orderId";
     const currSortOrder = params.sortOrder ? params.sortOrder : "desc";
 
-    const totalRecords = await PaymentModel.countDocuments({ userId });
+    const totalRecords = await PaymentModel.countDocuments({
+      userId,
+      status: PaymentStatus.Completed,
+    });
     if (totalRecords === 0) {
       return {
         data: [],
@@ -196,7 +199,10 @@ class PaymentService {
     const hasNextPage = currPage < totalPages;
     const skip = (currPage - 1) * currLimit;
 
-    const data = await PaymentModel.find({ userId })
+    const data = await PaymentModel.find({
+      userId,
+      status: PaymentStatus.Completed,
+    })
       .sort({
         [currSortBy]: currSortOrder,
       })
