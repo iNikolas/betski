@@ -41,8 +41,8 @@ export async function getCurrentSeedRound(): Promise<SeedRound> {
     id: "seed-round",
     roundNumber: 1,
     phaseNumber: 1,
-    totalTokens: data.totalTokensSold,
-    soldTokens: data.totalTokenSales,
+    totalTokens: data.totalTokenSales,
+    soldTokens: data.totalTokensSold,
   };
 }
 
