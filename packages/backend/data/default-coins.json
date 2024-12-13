@@ -7,7 +7,8 @@
     "isNative": true,
     "nativeChain": "ETH",
     "addresses": {},
-    "coinGeckoId": "ethereum"
+    "coinGeckoId": "ethereum",
+    "isActive": true
   },
   {
     "name": "Tether USD",
@@ -18,7 +19,8 @@
     "addresses": {
       "BSC": "0x55d398326f99059fF775485246999027B3197955"
     },
-    "coinGeckoId": "tether"
+    "coinGeckoId": "tether",
+    "isActive": true
   },
   {
     "name": "TRON",
@@ -28,7 +30,8 @@
     "isNative": true,
     "nativeChain": "TRX",
     "addresses": {},
-    "coinGeckoId": "tron"
+    "coinGeckoId": "tron",
+    "isActive": true
   },
   {
     "name": "BNB",
@@ -38,7 +41,8 @@
     "isNative": true,
     "nativeChain": "BSC",
     "addresses": {},
-    "coinGeckoId": "binancecoin"
+    "coinGeckoId": "binancecoin",
+    "isActive": true
   },
   {
     "name": "BITCOIN",
@@ -48,7 +52,8 @@
     "isNative": true,
     "nativeChain": "BTC",
     "addresses": {},
-    "coinGeckoId": "bitcoin"
+    "coinGeckoId": "bitcoin",
+    "isActive": true
   },
   {
     "name": "Cardano",
@@ -58,7 +63,8 @@
     "isNative": true,
     "nativeChain": "ADA",
     "addresses": {},
-    "coinGeckoId": "cardano"
+    "coinGeckoId": "cardano",
+    "isActive": false
   },
   {
     "name": "Solana",
@@ -68,6 +74,7 @@
     "isNative": true,
     "nativeChain": "SOL",
     "addresses": {},
-    "coinGeckoId": "solana"
+    "coinGeckoId": "solana",
+    "isActive": true
   }
 ]

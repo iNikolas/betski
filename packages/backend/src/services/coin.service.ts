@@ -28,7 +28,7 @@ class CoinService {
   }
 
   async getAllCoins(): Promise<ICoinDoc[]> {
-    return await this.model.find().exec();
+    return await this.model.find({ isActive: true }).exec();
   }
 
   async updateCoin(
