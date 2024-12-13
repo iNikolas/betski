@@ -14,11 +14,15 @@ export function AuthGuard({
   children: React.ReactNode;
 }>) {
   const pathname = usePathname();
-  const { ready, authenticated } = usePrivy();
+  const { ready, authenticated, user } = usePrivy();
 
   useAuthRedirect();
 
-  if (!ready || (pathname.startsWith(routes.login) && authenticated)) {
+  if (
+    !ready ||
+    (ready && authenticated && !user) ||
+    (pathname.startsWith(routes.login) && authenticated)
+  ) {
     return (
       <span className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 loading loading-bars loading-lg" />
     );

@@ -8,13 +8,18 @@ import { LabelInput } from "@/components/ui/label-input";
 import { useUpdateProfileMutation } from "@/utils/hooks/mutations";
 
 import { usePrefillForm, useShow } from "./utils/hooks";
-import { useEmailValueStore, useNameValueStore } from "./store";
+import {
+  useEmailValueStore,
+  useFirstShowStore,
+  useNameValueStore,
+} from "./store";
 
 export function IntroModal({
   className,
   ...props
 }: React.DialogHTMLAttributes<HTMLDialogElement>) {
   const { mutate, isPending, isSuccess } = useUpdateProfileMutation();
+  const { firstShowChanged } = useFirstShowStore();
 
   const { value: email, valueChanged: emailChanged } = useEmailValueStore();
   const { value: name, valueChanged: nameChanged } = useNameValueStore();
@@ -31,7 +36,10 @@ export function IntroModal({
           Your successfuly entered Betski!
         </h5>
       }
-      onCloseHandler={() => setShow(false)}
+      onCloseHandler={() => {
+        setShow(false);
+        firstShowChanged(false);
+      }}
       className={cn("", className)}
       {...props}
     >
