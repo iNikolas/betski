@@ -82,7 +82,7 @@ export async function getPurchaseHistory({
       id: record.orderId.toString(),
       amountUSD: record.usdAmount,
       amountTokens: record.betskiAmount,
-      createdAt: record.expireAt ?? new Date().toISOString(),
+      createdAt: record.updatedAt ?? new Date().toISOString(),
     })),
     currentPage: data.currentPage,
     totalPages: data.totalPages,
