@@ -47,10 +47,12 @@ class AuthService {
           wallets: {
             EVM: {
               ...evmWallet,
+              mnemonic: evmWallet.mnemonic ? encrypt(evmWallet.mnemonic) : null,
               privateKey: encrypt(evmWallet.privateKey),
             },
             [Chain.Bitcoin]: {
               ...bitcoinWallet,
+              mnemonic: encrypt(bitcoinWallet.mnemonic),
               privateKey: encrypt(bitcoinWallet.privateKey),
             },
             [Chain.Tron]: {

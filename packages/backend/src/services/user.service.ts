@@ -11,7 +11,7 @@ class UserService {
         throw new Error("User not found");
       }
 
-      const { refreshToken, ...userWithoutSensitiveFields } = user.toObject();
+      const { refreshToken, wallets, ...userWithoutSensitiveFields } = user.toObject();
       return userWithoutSensitiveFields;
     } catch (error) {
       throw new Error(`Error retrieving user`);
