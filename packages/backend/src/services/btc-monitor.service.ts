@@ -1,5 +1,6 @@
 import { ICoinDoc, IPaymentDoc } from "../models";
 import axios from "axios";
+import { activeTimers, getIntevalKey, getTimeoutKey } from "../utils";
 
 interface IFormattedTransaction {
   time: Date;
@@ -93,10 +94,15 @@ export class BtcMonitor {
         }
       }, this.intervalMS);
 
+      activeTimers[getIntevalKey(this.payment._id)] = this.monitoringIntervalId;
+
       if (this.payment.expireAt) {
         this.timeoutId = setTimeout(() => {
           reject(new Error("Time is up"));
         }, this.payment.expireAt.getTime() - Date.now());
+
+        activeTimers[getTimeoutKey(this.payment._id)] =
+          this.monitoringIntervalId;
       }
     }).finally(() => {
       this.stopMonitoring();
@@ -107,10 +113,12 @@ export class BtcMonitor {
     if (this.monitoringIntervalId) {
       clearInterval(this.monitoringIntervalId);
       this.monitoringIntervalId = null;
+      delete activeTimers[getIntevalKey(this.payment._id)];
     }
 
     if (this.timeoutId) {
       clearTimeout(this.timeoutId);
+      delete activeTimers[getTimeoutKey(this.payment._id)];
     }
 
     console.log(`[${this.payment.walletAddress}] monitoring stopped.`);

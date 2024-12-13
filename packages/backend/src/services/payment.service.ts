@@ -1,4 +1,4 @@
-import { Model, SortOrder } from "mongoose";
+import { Model, Types } from "mongoose";
 import QRCode from "qrcode";
 import {
   ICoinDoc,
@@ -13,7 +13,13 @@ import {
 import { ICreatePaymentDto, IPaginatedResult } from "../@types";
 import { betskiTokenPrice, Chain, envs } from "../constants";
 import { coinGeckoService } from "./coinGecko.service";
-import { generateTransferSolTx, HttpError } from "../utils";
+import {
+  activeTimers,
+  generateTransferSolTx,
+  getIntevalKey,
+  getTimeoutKey,
+  HttpError,
+} from "../utils";
 import { StatusCodes } from "http-status-codes";
 
 class PaymentService {
@@ -24,6 +30,15 @@ class PaymentService {
   }
 
   async createPayment(dto: ICreatePaymentDto, coin: ICoinDoc, user: IUserDoc) {
+    try {
+      const waitingOrder = await this.getWaitingOrder(user._id);
+      waitingOrder.status = PaymentStatus.Cancelled;
+      await waitingOrder.save();
+
+      delete activeTimers[getIntevalKey(waitingOrder._id)];
+      delete activeTimers[getTimeoutKey(waitingOrder._id)];
+    } catch (error) {}
+
     const network = coin.isNative ? coin.nativeChain : Chain.BinanceSmartChain;
     if (!network) {
       throw new HttpError("Chain not found", StatusCodes.NOT_FOUND);
@@ -219,6 +234,19 @@ class PaymentService {
     };
 
     return result;
+  }
+
+  async getWaitingOrder(userId: string | Types.ObjectId) {
+    console.log(userId);
+    const payment = await this.model.findOne({
+      userId: new Types.ObjectId(userId),
+      status: PaymentStatus.Pending,
+    });
+    if (!payment) {
+      throw new HttpError("Order not found", StatusCodes.NOT_FOUND);
+    }
+
+    return payment;
   }
 }
 

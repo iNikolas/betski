@@ -88,6 +88,14 @@ class PaymentController {
 
     res.json(payment);
   }
+
+  async getWaitingOrder(req: Request, res: Response) {
+    const userId = (req as IAuthenticatedRequest).user.id;
+
+    const payment = await paymentService.getWaitingOrder(userId);
+
+    res.json(payment);
+  }
 }
 
 export const paymentController = new PaymentController();

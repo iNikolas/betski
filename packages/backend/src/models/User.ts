@@ -1,6 +1,5 @@
-import { Document, Schema, model } from "mongoose";
+import { Document, Schema, model, Types } from "mongoose";
 import { Chain } from "../constants";
-
 export interface IUserWallets {
   EVM: {
     address: string;
@@ -28,7 +27,9 @@ export interface IUser {
   balance: number;
 }
 
-export interface IUserDoc extends IUser, Document {}
+export interface IUserDoc extends IUser, Document {
+  _id: Types.ObjectId
+}
 
 export const userSchema = new Schema<IUserDoc>(
   {

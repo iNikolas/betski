@@ -2,6 +2,7 @@ import Moralis from "moralis";
 import { MoralisSingleton } from "./moralis-singleton";
 import { ICoinDoc, IPaymentDoc, PaymentStatus } from "../models";
 import { Chain, moralisIds } from "../constants";
+import { activeTimers, getIntevalKey, getTimeoutKey } from "../utils";
 
 export class EVMMonitor {
   private fromDate: Date;
@@ -69,10 +70,15 @@ export class EVMMonitor {
         }
       }, this.intervalMS);
 
+      activeTimers[getIntevalKey(this.payment._id)] = this.monitoringIntervalId;
+
       if (this.payment.expireAt) {
         this.timeoutId = setTimeout(() => {
           reject(new Error("Time is up"));
         }, this.payment.expireAt.getTime() - Date.now());
+
+        activeTimers[getTimeoutKey(this.payment._id)] =
+          this.monitoringIntervalId;
       }
     }).finally(() => {
       this.stopMonitoring();
@@ -83,10 +89,12 @@ export class EVMMonitor {
     if (this.monitoringIntervalId) {
       clearInterval(this.monitoringIntervalId);
       this.monitoringIntervalId = null;
+      delete activeTimers[getIntevalKey(this.payment._id)];
     }
 
     if (this.timeoutId) {
       clearTimeout(this.timeoutId);
+      delete activeTimers[getTimeoutKey(this.payment._id)];
     }
 
     console.log(`[${this.payment.walletAddress}] monitoring stopped.`);

@@ -24,5 +24,10 @@ router.post(
   catchAsyncErrors(paymentController.submitSignedSolTx)
 );
 router.get("/:id", AtGuard, catchAsyncErrors(paymentController.getPaymentById));
+router.get(
+  "/user/:userId/get-waiting-order",
+  AtGuard,
+  catchAsyncErrors(paymentController.getWaitingOrder)
+);
 
 export default router;

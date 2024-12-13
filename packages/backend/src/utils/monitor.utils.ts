@@ -16,6 +16,7 @@ import {
   sendAllERC20,
 } from "./onchain.utils";
 import { decrypt } from "./encrypt.utils";
+import { Types } from "mongoose";
 
 export function createMonitor(
   payment: IPaymentDoc,
@@ -126,4 +127,12 @@ export async function withdrawFundsToMasterWallet(
 
   payment.withdrawTxHash = withdrawTxHash;
   await payment.save();
+}
+
+export function getIntevalKey(paymentId: Types.ObjectId) {
+  return `${paymentId.toString()}-inteval`;
+}
+
+export function getTimeoutKey(paymentId: Types.ObjectId) {
+  return `${paymentId.toString()}-timeout`;
 }
