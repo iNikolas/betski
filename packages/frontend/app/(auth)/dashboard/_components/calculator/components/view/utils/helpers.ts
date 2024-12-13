@@ -11,6 +11,5 @@ export function calculateTokenLaunchPrice(
   tokensAmount: number,
   tokenPrice: number
 ) {
-  console.log(tokensAmount, tokenPrice);
   return formatNumber(tokensAmount * tokenPrice);
 }
