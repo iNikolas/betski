@@ -25,7 +25,6 @@ export async function getProfileDetails({
 
   return {
     tokens: data.balance,
-    tokensBoughtAllTime: Math.ceil(Math.random() * 15000),
     name: data.name,
     email: data.email ?? "",
     address: data.address,
@@ -49,7 +48,6 @@ export async function updateProfile({
 
   return {
     tokens: data.balance,
-    tokensBoughtAllTime: Math.ceil(Math.random() * 15000),
     name: data.name,
     email: data.email ?? "",
     address: data.address,

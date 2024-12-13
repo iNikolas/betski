@@ -19,7 +19,7 @@ export function AllTimeTokens({
       {...props}
     >
       <span className={cn(!data && "skeleton h-[42px] w-[130px]")}>
-        {data ? Math.floor(data.tokensBoughtAllTime) : ""}
+        {data ? Math.floor(data.tokens) : ""}
       </span>
       BETSKI
     </p>
