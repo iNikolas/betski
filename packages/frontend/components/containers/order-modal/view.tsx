@@ -7,6 +7,7 @@ import { Modal } from "@/components/ui/modal";
 import { BlurCard } from "@/components/ui/blur-card";
 import { CopyInput } from "@/components/ui/copy-input";
 import { cn, shortenWalletAddress } from "@/utils/helpers";
+import { useBuyTokensMutation } from "@/utils/hooks/mutations";
 
 import InfoIcon from "@/assets/icons/info.svg";
 
@@ -18,7 +19,10 @@ export function OrderModal({
   className,
   ...props
 }: React.DialogHTMLAttributes<HTMLDialogElement>) {
+  const { mutate, isPending } = useBuyTokensMutation();
   const { order, orderDismissed } = useActiveOrderStore();
+
+  const isOldOrder = !!order && !order.qrCode;
 
   return (
     <Modal
@@ -26,7 +30,9 @@ export function OrderModal({
       titleComponent={
         <div className="py-4">
           <h5 className="text-secondary-content text-[15px] mb-4">
-            Your order has been placed successfuly
+            {isOldOrder
+              ? "If you create a new order, all “waiting” orders will be cancelled"
+              : "Your order has been placed successfuly"}
           </h5>
           <BlurCard className="min-h-[37px] w-full flex items-center justify-center mb-[14px] border-none bg-accent">
             <p className="text-[14px] leading-[1.25] text-base-525">
@@ -46,25 +52,27 @@ export function OrderModal({
       className={cn("", className)}
       {...props}
     >
-      <div className="bg-base-150 rounded-lg px-2.5 py-3 flex gap-3 mb-[18px]">
-        {!!order && (
-          <Image
-            className="min-w-[115px]"
-            src={order.qrCode}
-            alt="qr code"
-            width={115}
-            height={115}
-          />
-        )}
-        <div>
-          <h4 className="text-start mb-2 text-base-525">Scan the Address</h4>
-          <p className="leading-[1.36] text-[12px] text-secondary-content/60 text-start">
-            This waller address is valid for a single transaction. Please do not
-            reuse. Token balance will appear in you account only after your
-            transaction gets approved
-          </p>
+      {order?.qrCode && (
+        <div className="bg-base-150 rounded-lg px-2.5 py-3 flex gap-3 mb-[18px]">
+          {
+            <Image
+              className="min-w-[115px]"
+              src={order.qrCode}
+              alt="qr code"
+              width={115}
+              height={115}
+            />
+          }
+          <div>
+            <h4 className="text-start mb-2 text-base-525">Scan the Address</h4>
+            <p className="leading-[1.36] text-[12px] text-secondary-content/60 text-start">
+              This waller address is valid for a single transaction. Please do
+              not reuse. Token balance will appear in you account only after
+              your transaction gets approved
+            </p>
+          </div>
         </div>
-      </div>
+      )}
       <CopyInput
         readOnly
         className="mb-3"
@@ -106,6 +114,31 @@ export function OrderModal({
           )}
         </div>
       </div>
+      {isOldOrder && (
+        <div className="flex justify-end gap-2 mt-6">
+          <button
+            onClick={orderDismissed}
+            className="btn btn-secondary"
+            type="button"
+          >
+            Wait
+          </button>
+          <button
+            disabled={isPending}
+            onClick={() => {
+              mutate({ skipWaitingOrders: true });
+            }}
+            className="btn btn-primary min-w-[125px]"
+            type="button"
+          >
+            {isPending ? (
+              <span className="loading loading-spinner" />
+            ) : (
+              "Create new"
+            )}
+          </button>
+        </div>
+      )}
     </Modal>
   );
 }

@@ -16,10 +16,15 @@ export const useCurrencyTypeStore = create(
   )
 );
 
-export const useAmountValueStore = create<{
-  value: string;
-  valueChanged: (val: string) => void;
-}>((set) => ({
-  value: "",
-  valueChanged: (value) => set({ value: sanitizeNumericInput(value) }),
-}));
+export const useAmountValueStore = create(
+  persist<{
+    value: string;
+    valueChanged: (val: string) => void;
+  }>(
+    (set) => ({
+      value: "",
+      valueChanged: (value) => set({ value: sanitizeNumericInput(value) }),
+    }),
+    { name: "amount-value-storage" }
+  )
+);

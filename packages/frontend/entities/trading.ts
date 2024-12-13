@@ -31,7 +31,7 @@ export interface Order {
   amount: number;
   status: string;
   validUntill: string;
-  qrCode: string;
+  qrCode?: string;
   tx?: string;
 }
 

@@ -14,24 +14,26 @@ export interface CurrencyApiResponse {
   _id: string;
 }
 
+export interface OrderApiResponse {
+  amount: number;
+  betskiAmount: number;
+  coinId: string;
+  createdAt: string;
+  durationMinutes: number;
+  expireAt: string;
+  network: string;
+  orderId: number;
+  status: string;
+  updatedAt: string;
+  usdAmount: number;
+  userId: string;
+  walletAddress: string;
+  __v: number;
+  _id: string;
+}
+
 export interface BuyTokenApiResponse {
-  payment: {
-    amount: number;
-    betskiAmount: number;
-    coinId: string;
-    createdAt: string;
-    durationMinutes: number;
-    expireAt: string;
-    network: string;
-    orderId: number;
-    status: string;
-    updatedAt: string;
-    usdAmount: number;
-    userId: string;
-    walletAddress: string;
-    __v: number;
-    _id: string;
-  };
+  payment: OrderApiResponse;
   qr: string;
   tx?: string;
 }

@@ -1,15 +1,15 @@
-import { buyTokens, sendSignedTx } from "@/api/trading";
-import { getApiAccessToken } from "@/api/auth";
 import { usePrivy } from "@privy-io/react-auth";
-import { showErrorMessage, showSuccessMessage } from "@/utils/helpers";
 import { useMutation } from "@tanstack/react-query";
+
 import {
   useAmountValueStore,
   useCurrencyTypeStore,
 } from "@/app/(auth)/dashboard/store";
-import { useActiveOrderStore } from "@/components/containers/order-modal/store";
-
+import { getApiAccessToken } from "@/api/auth";
 import { signExistingTransaction } from "@/utils/onchain";
+import { showErrorMessage, showSuccessMessage } from "@/utils/helpers";
+import { buyTokens, getWaitingOrders, sendSignedTx } from "@/api/trading";
+import { useActiveOrderStore } from "@/components/containers/order-modal/store";
 
 export function useBuyTokensMutation() {
   const { user, getAccessToken } = usePrivy();
@@ -19,7 +19,9 @@ export function useBuyTokensMutation() {
 
   const mutation = useMutation({
     mutationKey: ["buy-tokens"],
-    mutationFn: async () => {
+    mutationFn: async ({
+      skipWaitingOrders,
+    }: Partial<{ skipWaitingOrders: boolean }> = {}) => {
       const address = user?.wallet?.address;
       const signature = await getAccessToken();
 
@@ -28,6 +30,14 @@ export function useBuyTokensMutation() {
       }
 
       const accessToken = await getApiAccessToken({ address, signature });
+
+      try {
+        if (!skipWaitingOrders) {
+          const waitingOrder = await getWaitingOrders({ accessToken });
+
+          return waitingOrder;
+        }
+      } catch {}
 
       const response = await buyTokens({
         accessToken,
@@ -39,7 +49,10 @@ export function useBuyTokensMutation() {
     },
 
     onSuccess: async (order) => {
-      amountChanged("");
+      if (order.qrCode) {
+        amountChanged("");
+      }
+
       orderCreated(order);
 
       if (order.tx) {
@@ -48,13 +61,15 @@ export function useBuyTokensMutation() {
           try {
             const address = user?.wallet?.address;
             const signature = await getAccessToken();
-      
+
             if (!address || !signature) {
-              throw new Error("Can't update balance without actual access token");
+              throw new Error(
+                "Can't update balance without actual access token"
+              );
             }
-      
+
             const accessToken = await getApiAccessToken({ address, signature });
-            
+
             const result = await sendSignedTx({
               accessToken,
               signedTx,
@@ -65,7 +80,7 @@ export function useBuyTokensMutation() {
               showSuccessMessage(`Transaction succesfull`);
             }
           } catch (error) {
-            console.error(error);
+            showErrorMessage(error);
           }
         }
       }
