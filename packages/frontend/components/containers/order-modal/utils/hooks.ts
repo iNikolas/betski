@@ -1,10 +1,12 @@
 import React from "react";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { apiPaymentStatuses } from "@/api/config/constants";
 import { useOrderDetailsQueryData } from "@/utils/hooks/queries";
 
-import { useActiveOrderStore } from "../store";
 import { showErrorMessage } from "@/utils/helpers";
+
+import { useActiveOrderStore } from "../store";
 
 export function useUpdateOrderDetails() {
   const { data, error } = useOrderDetailsQueryData();
@@ -64,4 +66,23 @@ export function useOrderStatuses() {
     isCompletedOrder,
     isFailedOrder,
   };
+}
+
+export function useCompletedOrderEffect() {
+  const queryClient = useQueryClient();
+  const { isCompletedOrder } = useOrderStatuses();
+
+  React.useEffect(() => {
+    if (isCompletedOrder) {
+      queryClient.refetchQueries({
+        queryKey: [
+          "leaderboard",
+          "balance-details",
+          "purchase-history",
+          "current-seed",
+          "recent-transactions",
+        ],
+      });
+    }
+  }, [isCompletedOrder, queryClient]);
 }
