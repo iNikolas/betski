@@ -6,8 +6,12 @@ import Image from "next/image";
 import { Modal } from "@/components/ui/modal";
 import { BlurCard } from "@/components/ui/blur-card";
 import { CopyInput } from "@/components/ui/copy-input";
-import { cn, shortenWalletAddress } from "@/utils/helpers";
 import { useBuyTokensMutation } from "@/utils/hooks/mutations";
+import {
+  cn,
+  shortenWalletAddress,
+  transformToSentenceCase,
+} from "@/utils/helpers";
 
 import InfoIcon from "@/assets/icons/info.svg";
 
@@ -29,7 +33,8 @@ export function OrderModal({
   useUpdateOrderDetails();
   useCompletedOrderEffect();
 
-  const { isOldOrder, isCompletedOrder, isFailedOrder } = useOrderStatuses();
+  const { isOldOrder, isCompletedOrder, isFailedOrder, isPendingOrder } =
+    useOrderStatuses();
 
   return (
     <Modal
@@ -108,8 +113,9 @@ export function OrderModal({
             Payment Status
           </p>
           <p className="text-start text-[16px]">
-            {order?.status}
-            {isCompletedOrder ? "!" : ".."}
+            {!!order && transformToSentenceCase(order.status)}
+            {isCompletedOrder && "!"}
+            {isPendingOrder && ".."}
           </p>
         </div>
         <div className="min-w-[119px] p-2.5 leading-[1.25] font-medium text-secondary-content flex flex-col justify-center gap-1">

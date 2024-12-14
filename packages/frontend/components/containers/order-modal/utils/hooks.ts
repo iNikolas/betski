@@ -38,33 +38,28 @@ export function useUpdateOrderDetails() {
 export function useOrderStatuses() {
   const { order } = useActiveOrderStore();
 
-  const orderStatusId = order?.status.toLocaleLowerCase().split(" ")[0];
-  const apiStatusCompletedId = apiPaymentStatuses.completed
-    .toLocaleLowerCase()
-    .split(" ")[0];
-  const apiStatusFailedId = apiPaymentStatuses.failed
-    .toLocaleLowerCase()
-    .split(" ")[0];
-  const apiStatusCancelledId = apiPaymentStatuses.cancelled
-    .toLocaleLowerCase()
-    .split(" ")[0];
-  const apiStatusExpiredId = apiPaymentStatuses.expired
-    .toLocaleLowerCase()
-    .split(" ")[0];
-
   const isOldOrder = !!order && !order.qrCode;
 
-  const isCompletedOrder = orderStatusId === apiStatusCompletedId;
+  const isCompletedOrder =
+    !!order && order.status === apiPaymentStatuses.completed;
 
   const isFailedOrder =
-    orderStatusId === apiStatusFailedId ||
-    orderStatusId === apiStatusCancelledId ||
-    orderStatusId === apiStatusExpiredId;
+    !!order &&
+    (order.status === apiPaymentStatuses.failed ||
+      order.status === apiPaymentStatuses.cancelled ||
+      order.status === apiPaymentStatuses.expired);
+
+  const isPendingOrder =
+    !!order &&
+    (order.status === apiPaymentStatuses.pending ||
+      order.status === apiPaymentStatuses.awaitingConfirmation ||
+      order.status === apiPaymentStatuses.processing);
 
   return {
     isOldOrder,
     isCompletedOrder,
     isFailedOrder,
+    isPendingOrder,
   };
 }
 
