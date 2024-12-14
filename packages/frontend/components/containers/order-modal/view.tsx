@@ -6,6 +6,7 @@ import Image from "next/image";
 import { Modal } from "@/components/ui/modal";
 import { BlurCard } from "@/components/ui/blur-card";
 import { CopyInput } from "@/components/ui/copy-input";
+import { apiPaymentStatuses } from "@/api/config/constants";
 import { useBuyTokensMutation } from "@/utils/hooks/mutations";
 import {
   cn,
@@ -113,7 +114,10 @@ export function OrderModal({
             Payment Status
           </p>
           <p className="text-start text-[16px]">
-            {!!order && transformToSentenceCase(order.status)}
+            {!!order &&
+              (order.status === apiPaymentStatuses.pending
+                ? "Waiting"
+                : transformToSentenceCase(order.status))}
             {isCompletedOrder && "!"}
             {isPendingOrder && ".."}
           </p>
