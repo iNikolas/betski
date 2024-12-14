@@ -1,3 +1,5 @@
+import { ApiPaumentStatuses } from "@/api/trading/types";
+
 export interface BuyTokensOrder {
   amount: number;
   currency: string;
@@ -29,7 +31,7 @@ export interface Order {
   paymentId: string;
   address: string;
   amount: number;
-  status: string;
+  status: ApiPaumentStatuses;
   validUntill: string;
   qrCode?: string;
   tx?: string;

@@ -19,6 +19,7 @@ export function Modal({
     if (show) {
       dialogRef.current?.showModal();
       dialogRef.current?.focus();
+      dialogRef.current?.blur();
     } else {
       dialogRef.current?.close();
     }
