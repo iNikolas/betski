@@ -25,12 +25,12 @@ export default function RootLayout({
   return (
     <html lang="en" style={{ scrollBehavior: "smooth" }}>
       <body className={cn(lexend.className, "antialiased overflow-hidden")}>
+        <ToastContainer draggable theme="dark" />
         <ReactQueryProvider>
           <AuthWalletProvider>
             <AuthGuard>{children}</AuthGuard>
           </AuthWalletProvider>
         </ReactQueryProvider>
-        <ToastContainer />
       </body>
     </html>
   );
