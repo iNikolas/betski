@@ -119,6 +119,7 @@ export function useOrderDetailsQueryData() {
     },
     refetchInterval: shortPollingIntervalMs,
     enabled: !!orderId,
+    retry: false,
     staleTime: Infinity,
   });
 

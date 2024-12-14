@@ -4,12 +4,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { apiPaymentStatuses } from "@/api/config/constants";
 import { useOrderDetailsQueryData } from "@/utils/hooks/queries";
 
-import { showErrorMessage } from "@/utils/helpers";
-
 import { useActiveOrderStore } from "../store";
 
 export function useUpdateOrderDetails() {
-  const { data, error } = useOrderDetailsQueryData();
+  const { data } = useOrderDetailsQueryData();
   const { order, orderCreated } = useActiveOrderStore();
 
   const orderRef = React.useRef(order);
@@ -23,12 +21,6 @@ export function useUpdateOrderDetails() {
       orderCreated({ ...orderRef.current, ...data });
     }
   }, [data, orderCreated]);
-
-  React.useEffect(() => {
-    if (error) {
-      showErrorMessage(error);
-    }
-  }, [error]);
 
   React.useLayoutEffect(() => {
     orderRef.current = order;
