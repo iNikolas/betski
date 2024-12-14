@@ -30,7 +30,7 @@ export function OrderModal({
   className,
   ...props
 }: React.DialogHTMLAttributes<HTMLDialogElement>) {
-  const { error } = useOrderDetailsQueryData();
+  const { error, isStale } = useOrderDetailsQueryData();
   const { mutate, isPending } = useBuyTokensMutation();
   const { order, orderDismissed } = useActiveOrderStore();
 
@@ -112,7 +112,8 @@ export function OrderModal({
           className={cn(
             "w-full rounded-md bg-secondary-content flex flex-col gap-1 justify-center text-base-100 leading-[1.25] font-medium px-[19px]",
             isCompletedOrder && "bg-accent text-secondary-content",
-            isFailedOrder || (!!error && "bg-error text-secondary-content")
+            (isFailedOrder || !!error || isStale) &&
+              "bg-error text-secondary-content"
           )}
         >
           <p className={cn("text-start opacity-40 text-[12px]")}>
@@ -131,7 +132,7 @@ export function OrderModal({
         </div>
         <div className="min-w-[119px] p-2.5 leading-[1.25] font-medium text-secondary-content flex flex-col justify-center gap-1">
           <p className="text-start opacity-40 text-[12px]">Expire time</p>
-          {isCompletedOrder || isFailedOrder || !!error ? (
+          {isCompletedOrder || isFailedOrder || !!error || isStale ? (
             <p
               className={cn(
                 "text-[16px] text-start [&_span]:text-secondary-content/30",
