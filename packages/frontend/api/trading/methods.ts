@@ -3,7 +3,7 @@ import { jwtDecode } from "jwt-decode";
 
 import { SeedRound } from "@/entities/stats";
 import { UserCredentials } from "@/entities/auth";
-import { orderStatuses, recentTransactionsAmount } from "@/config/constants";
+import { recentTransactionsAmount } from "@/config/constants";
 import {
   BuyTokensOrder,
   Currency,
@@ -22,6 +22,7 @@ import {
   TransactionApiResponse,
 } from "./types";
 import { JwtApiPayload } from "../profile/types";
+import { parseApiOrderData } from "./utils/helpers";
 
 export async function getCurrenciesList({
   accessToken,
@@ -63,18 +64,24 @@ export async function buyTokens({
   );
 
   return {
-    id: data.payment.orderId.toString(),
-    paymentId: data.payment._id,
-    address: data.payment.walletAddress,
-    amount: data.payment.amount,
-    status:
-      data.payment.status.toLowerCase() === "completed"
-        ? orderStatuses.completed
-        : orderStatuses.waiting,
-    validUntill: data.payment.expireAt,
+    ...parseApiOrderData(data.payment),
     qrCode: data.qr,
     tx: data.tx,
   };
+}
+
+export async function getOrderDetails({
+  orderId,
+  accessToken,
+}: UserCredentials & { orderId: string }): Promise<Order> {
+  const { data } = await axios.get<OrderApiResponse>(
+    `${apiUrl}/payments/${orderId}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+
+  return parseApiOrderData(data);
 }
 
 export async function getWaitingOrders({
@@ -89,17 +96,7 @@ export async function getWaitingOrders({
     }
   );
 
-  return {
-    id: data.orderId.toString(),
-    paymentId: data._id,
-    address: data.walletAddress,
-    amount: data.amount,
-    status:
-      data.status.toLowerCase() === "completed"
-        ? orderStatuses.completed
-        : orderStatuses.waiting,
-    validUntill: data.expireAt,
-  };
+  return parseApiOrderData(data);
 }
 
 export async function sendSignedTx({
