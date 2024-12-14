@@ -8,8 +8,10 @@ import { BlurCard } from "@/components/ui/blur-card";
 import { CopyInput } from "@/components/ui/copy-input";
 import { apiPaymentStatuses } from "@/api/config/constants";
 import { useBuyTokensMutation } from "@/utils/hooks/mutations";
+import { useOrderDetailsQueryData } from "@/utils/hooks/queries";
 import {
   cn,
+  extractErrorMessage,
   shortenWalletAddress,
   transformToSentenceCase,
 } from "@/utils/helpers";
@@ -28,6 +30,7 @@ export function OrderModal({
   className,
   ...props
 }: React.DialogHTMLAttributes<HTMLDialogElement>) {
+  const { error, isStale } = useOrderDetailsQueryData();
   const { mutate, isPending } = useBuyTokensMutation();
   const { order, orderDismissed } = useActiveOrderStore();
 
@@ -36,6 +39,8 @@ export function OrderModal({
 
   const { isOldOrder, isCompletedOrder, isFailedOrder, isPendingOrder } =
     useOrderStatuses();
+
+  const errorMessage = extractErrorMessage(error);
 
   return (
     <Modal
@@ -107,7 +112,8 @@ export function OrderModal({
           className={cn(
             "w-full rounded-md bg-secondary-content flex flex-col gap-1 justify-center text-base-100 leading-[1.25] font-medium px-[19px]",
             isCompletedOrder && "bg-accent text-secondary-content",
-            isFailedOrder && "bg-error text-secondary-content"
+            (isFailedOrder || !!error || isStale) &&
+              "bg-error text-secondary-content"
           )}
         >
           <p className={cn("text-start opacity-40 text-[12px]")}>
@@ -115,20 +121,23 @@ export function OrderModal({
           </p>
           <p className="text-start text-[16px]">
             {!!order &&
+              !error &&
               (order.status === apiPaymentStatuses.pending
                 ? "Waiting"
                 : transformToSentenceCase(order.status))}
+            {!!order && error && errorMessage}
             {isCompletedOrder && "!"}
-            {isPendingOrder && ".."}
+            {isPendingOrder && !error && ".."}
           </p>
         </div>
         <div className="min-w-[119px] p-2.5 leading-[1.25] font-medium text-secondary-content flex flex-col justify-center gap-1">
           <p className="text-start opacity-40 text-[12px]">Expire time</p>
-          {isCompletedOrder || isFailedOrder ? (
+          {isCompletedOrder || isFailedOrder || !!error || isStale ? (
             <p
               className={cn(
                 "text-[16px] text-start [&_span]:text-secondary-content/30",
-                isFailedOrder && "text-error [&_span]:text-error/30"
+                (isFailedOrder || !!error) &&
+                  "text-error [&_span]:text-error/30"
               )}
             >
               <span>--</span>m <span>--</span>sec
