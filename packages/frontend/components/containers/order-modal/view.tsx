@@ -13,7 +13,11 @@ import InfoIcon from "@/assets/icons/info.svg";
 
 import { useActiveOrderStore } from "./store";
 import { Countdown } from "./components/countdown";
-import { useOrderStatuses, useUpdateOrderDetails } from "./utils/hooks";
+import {
+  useCompletedOrderEffect,
+  useOrderStatuses,
+  useUpdateOrderDetails,
+} from "./utils/hooks";
 
 export function OrderModal({
   className,
@@ -23,6 +27,7 @@ export function OrderModal({
   const { order, orderDismissed } = useActiveOrderStore();
 
   useUpdateOrderDetails();
+  useCompletedOrderEffect();
 
   const { isOldOrder, isCompletedOrder, isFailedOrder } = useOrderStatuses();
 
