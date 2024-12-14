@@ -2,13 +2,15 @@ import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
 
 import { getApiAccessToken } from "@/api/auth";
-import { pollingIntervalMs } from "@/config/constants";
+import { pollingIntervalMs, shortPollingIntervalMs } from "@/config/constants";
 import {
   getCurrenciesList,
   getCurrentSeedRound,
+  getOrderDetails,
   getRecentTransactions,
   getTokenPurchaseData,
 } from "@/api/trading";
+import { useActiveOrderStore } from "@/components/containers/order-modal/store";
 
 export function useCurrentSeedRoundQueryData() {
   const query = useQuery({
@@ -85,6 +87,38 @@ export function useTokenPurchaseQueryData() {
       const data = await getTokenPurchaseData();
       return data;
     },
+    staleTime: Infinity,
+  });
+
+  return query;
+}
+
+export function useOrderDetailsQueryData() {
+  const { user, getAccessToken } = usePrivy();
+  const { order } = useActiveOrderStore();
+
+  const address = user?.wallet?.address;
+  const orderId = order?.paymentId;
+
+  const query = useQuery({
+    queryKey: ["order-details-data", address, orderId],
+
+    queryFn: async () => {
+      const signature = await getAccessToken();
+
+      if (!address || !signature || !orderId) {
+        throw new Error(
+          "Required data for order-details-data query is missing"
+        );
+      }
+
+      const accessToken = await getApiAccessToken({ address, signature });
+
+      const data = await getOrderDetails({ accessToken, orderId });
+      return data;
+    },
+    refetchInterval: shortPollingIntervalMs,
+    enabled: !!orderId,
     staleTime: Infinity,
   });
 

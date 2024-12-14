@@ -12,8 +12,8 @@ import { useBuyTokensMutation } from "@/utils/hooks/mutations";
 import InfoIcon from "@/assets/icons/info.svg";
 
 import { useActiveOrderStore } from "./store";
-import { orderStatuses } from "@/config/constants";
 import { Countdown } from "./components/countdown";
+import { useOrderStatuses, useUpdateOrderDetails } from "./utils/hooks";
 
 export function OrderModal({
   className,
@@ -22,7 +22,9 @@ export function OrderModal({
   const { mutate, isPending } = useBuyTokensMutation();
   const { order, orderDismissed } = useActiveOrderStore();
 
-  const isOldOrder = !!order && !order.qrCode;
+  useUpdateOrderDetails();
+
+  const { isOldOrder, isCompletedOrder, isFailedOrder } = useOrderStatuses();
 
   return (
     <Modal
@@ -93,20 +95,27 @@ export function OrderModal({
         <div
           className={cn(
             "w-full rounded-md bg-secondary-content flex flex-col gap-1 justify-center text-base-100 leading-[1.25] font-medium px-[19px]",
-            order?.status === orderStatuses.completed &&
-              "bg-accent text-secondary-content"
+            isCompletedOrder && "bg-accent text-secondary-content",
+            isFailedOrder && "bg-error text-secondary-content"
           )}
         >
-          <p className="text-start opacity-40 text-[12px]">Payment Status</p>
+          <p className={cn("text-start opacity-40 text-[12px]")}>
+            Payment Status
+          </p>
           <p className="text-start text-[16px]">
             {order?.status}
-            {order?.status === orderStatuses.completed ? "!" : ".."}
+            {isCompletedOrder ? "!" : ".."}
           </p>
         </div>
         <div className="min-w-[119px] p-2.5 leading-[1.25] font-medium text-secondary-content flex flex-col justify-center gap-1">
           <p className="text-start opacity-40 text-[12px]">Expire time</p>
-          {order?.status === orderStatuses.completed ? (
-            <p className="text-[16px] text-start [&_span]:text-secondary-content/30">
+          {isCompletedOrder || isFailedOrder ? (
+            <p
+              className={cn(
+                "text-[16px] text-start [&_span]:text-secondary-content/30",
+                isFailedOrder && "text-error [&_span]:text-error/30"
+              )}
+            >
               <span>--</span>m <span>--</span>sec
             </p>
           ) : (

@@ -1,3 +1,6 @@
+import { ValueOf } from "next/dist/shared/lib/constants";
+
+import { apiPaymentStatuses } from "../config/constants";
 import { LadderboardApiRecord } from "../leaderboard/types";
 
 export interface CurrencyApiResponse {
@@ -14,6 +17,8 @@ export interface CurrencyApiResponse {
   _id: string;
 }
 
+export type ApiPaumentStatuses = ValueOf<typeof apiPaymentStatuses>;
+
 export interface OrderApiResponse {
   amount: number;
   betskiAmount: number;
@@ -23,7 +28,7 @@ export interface OrderApiResponse {
   expireAt: string;
   network: string;
   orderId: number;
-  status: string;
+  status: ApiPaumentStatuses;
   updatedAt: string;
   usdAmount: number;
   userId: string;

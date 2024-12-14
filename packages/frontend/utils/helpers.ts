@@ -62,3 +62,12 @@ export function formatDateString(dateString: string) {
 
   return format(date, `dd MMM / HH:mm${isThisYear(date) ? "" : " yyyy"}`);
 }
+
+export function transformToSentenceCase(input: string) {
+  const result = input
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+    .toLowerCase();
+
+  return result.charAt(0).toUpperCase() + result.slice(1);
+}
