@@ -1,3 +1,5 @@
+import { PublicKey } from "@solana/web3.js";
+
 export {};
 
 declare global {
@@ -10,6 +12,7 @@ declare global {
       signAllTransactions: (transactions: any[]) => Promise<any[]>;
       signMessage: (message: Uint8Array) => Promise<{ signature: Uint8Array }>;
       isConnected?: boolean;
+      publicKey?: PublicKey;
     };
   }
 }

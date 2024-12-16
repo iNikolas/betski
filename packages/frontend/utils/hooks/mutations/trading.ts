@@ -56,9 +56,9 @@ export function useBuyTokensMutation() {
       orderCreated(order);
 
       if (order.tx) {
-        const signedTx = await signExistingTransaction(order.tx);
-        if (signedTx) {
-          try {
+        try {
+          const signedTx = await signExistingTransaction(order.tx);
+          if (signedTx) {
             const address = user?.wallet?.address;
             const signature = await getAccessToken();
 
@@ -79,9 +79,9 @@ export function useBuyTokensMutation() {
             if (result.success) {
               showSuccessMessage(`Transaction succesfull`);
             }
-          } catch (error) {
-            showErrorMessage(error);
           }
+        } catch (error) {
+          showErrorMessage(error);
         }
       }
     },
