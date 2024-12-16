@@ -14,3 +14,11 @@ export function useSize<T extends HTMLElement>(
 
   return size;
 }
+
+export function useWidth(
+  target: React.MutableRefObject<HTMLDivElement | null>
+) {
+  const size = useSize(target);
+
+  return size?.width ?? 0;
+}

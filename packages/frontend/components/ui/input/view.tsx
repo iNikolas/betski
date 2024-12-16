@@ -22,7 +22,7 @@ export function Input({
           {children}
         </div>
       )}
-      <input type="text" className="grow" {...props} />
+      <input type="text" className="grow min-w-0" {...props} />
       <div className="[&>*]:text-[15px] [&>*]:text-secondary-content/60">
         {elementEnd}
       </div>

@@ -3,11 +3,12 @@
 import React from "react";
 
 import { cn } from "@/utils/helpers";
+import { useWidth } from "@/utils/hooks";
 
 import { Bar } from "./components/bar";
 import FlagIcon from "./assets/flag.svg";
 import { getBarSize } from "./utils/helpers";
-import { useBarsFillingPercentages, useWidth } from "./utils/hooks";
+import { useBarsFillingPercentages } from "./utils/hooks";
 
 export function ProgressBar({
   className,
