@@ -1,12 +1,9 @@
 import React from "react";
 
 import { useNavbarOpenStore } from "../../header/store";
-import { usePathname } from "next/navigation";
 
 export function useHandleClose() {
   const { open, stateToggled } = useNavbarOpenStore();
-  const pathnameRef = React.useRef("");
-  const pathname = usePathname();
 
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -23,12 +20,4 @@ export function useHandleClose() {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [open, stateToggled]);
-
-  React.useEffect(() => {
-    if (open && pathnameRef.current && pathname !== pathnameRef.current) {
-      stateToggled();
-    }
-
-    pathnameRef.current = pathname;
-  }, [open, pathname, stateToggled]);
 }
