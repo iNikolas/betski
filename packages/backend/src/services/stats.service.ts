@@ -63,10 +63,7 @@ class StatsService {
       );
     }
 
-    return {
-      totalTokensSold: stats.totalTokensSold,
-      totalTokenSales: stats.totalTokenSales,
-    };
+    return stats;
   }
 }
 
