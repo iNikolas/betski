@@ -28,6 +28,11 @@ export function DividentsView() {
         Dividends you will get over the course of 5 years
       </InfoText>
       <Result
+        extra={
+          <span className="text-[10px] opacity-50">
+            Projected Revenue Dividends (5 Year Total)
+          </span>
+        }
         isLoading={!data}
         value={
           depositValue && !!data
