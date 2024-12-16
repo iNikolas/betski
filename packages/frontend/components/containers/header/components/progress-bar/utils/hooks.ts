@@ -1,6 +1,5 @@
 import React from "react";
 
-import { useSize } from "@/utils/hooks";
 import { useCurrentSeedRoundQueryData } from "@/utils/hooks/queries";
 
 export function useBarsFillingPercentages({
@@ -33,12 +32,4 @@ export function useBarsFillingPercentages({
   }, [numBars, progress, width]);
 
   return barsFillingPercentages;
-}
-
-export function useWidth(
-  target: React.MutableRefObject<HTMLDivElement | null>
-) {
-  const size = useSize(target);
-
-  return size?.width ?? 0;
 }
