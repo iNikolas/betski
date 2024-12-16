@@ -13,6 +13,8 @@ import {
   useTokenPurchaseQueryData,
 } from "@/utils/hooks/queries";
 
+import { MaxButton } from "./components/max-button";
+
 export function AmountInput({
   className,
   ...props
@@ -29,7 +31,7 @@ export function AmountInput({
         onChange={(e) => valueChanged(e.target.value)}
         placeholder="Enter USD amount"
         {...props}
-        elementEnd={<button type="button">MAX</button>}
+        elementEnd={<MaxButton />}
       >
         <span className={cn(!data && "skeleton h-[15px] w-[30px]")}>
           {data?.find((currency) => currency.id === id)?.name.toUpperCase()}
