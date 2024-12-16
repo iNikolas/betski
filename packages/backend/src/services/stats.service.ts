@@ -7,6 +7,7 @@ import {
   totalTokenSales,
   totalTokensSold,
   totalAvailableTokens,
+  soldTokensInPercentage,
 } from "../constants";
 import { HttpError } from "../utils";
 import { StatusCodes } from "http-status-codes";
@@ -28,6 +29,7 @@ class StatsService {
         totalAvailableTokens,
         availableTokensInUsdNow,
         availableTokensNow,
+        soldTokensInPercentage,
       });
       console.log("Statistics initialized.");
     }
