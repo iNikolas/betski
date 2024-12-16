@@ -1,6 +1,13 @@
 import { Model } from "mongoose";
 import { IStatsDoc, StatsModel } from "../models";
-import { totalTokenSales, totalTokensSold } from "../constants";
+import {
+  totalAvailableTokensInUsd,
+  availableTokensInUsdNow,
+  availableTokensNow,
+  totalTokenSales,
+  totalTokensSold,
+  totalAvailableTokens,
+} from "../constants";
 import { HttpError } from "../utils";
 import { StatusCodes } from "http-status-codes";
 
@@ -17,12 +24,16 @@ class StatsService {
       await this.model.create({
         totalTokensSold,
         totalTokenSales,
+        totalAvailableTokensInUsd,
+        totalAvailableTokens,
+        availableTokensInUsdNow,
+        availableTokensNow,
       });
       console.log("Statistics initialized.");
     }
   }
 
-  async updateStatistics(tokensSold: number, tokenSales: number) {
+  async updateStatistics(betskiAmount: number, usdAmount: number) {
     const stats = await this.model.findOne();
     if (!stats) {
       throw new HttpError(
@@ -31,8 +42,12 @@ class StatsService {
       );
     }
 
-    stats.totalTokensSold += tokensSold;
-    stats.totalTokenSales += tokenSales;
+    stats.totalTokensSold += betskiAmount;
+    stats.totalTokenSales += usdAmount;
+    stats.availableTokensInUsdNow -= usdAmount;
+    stats.availableTokensNow -= betskiAmount;
+    stats.soldTokensInPercentage =
+      (stats.totalTokenSales * 100) / totalAvailableTokensInUsd;
 
     await stats.save();
   }

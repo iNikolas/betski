@@ -52,3 +52,9 @@ export const betskiTokenPrice = 0.035;
 export const minPurchaseAmountInUsd = 0.5;
 export const totalTokensSold = 9514557;
 export const totalTokenSales = 421446;
+export const totalAvailableTokensInUsd = 568750;
+export const totalAvailableTokens = 16250000;
+export const availableTokensInUsdNow = 491678;
+export const availableTokensNow = 14047942;
+export const soldTokensInPercentage =
+  (totalTokenSales * 100) / totalAvailableTokensInUsd;
