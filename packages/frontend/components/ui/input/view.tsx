@@ -18,7 +18,7 @@ export function Input({
       )}
     >
       {children && (
-        <div className="flex items-center text-[15px] text-secondary-content min-h-[19px] pr-2.5 border-r border-secondary-content/15">
+        <div className="flex items-center text-[15px] text-secondary-content min-h-[19px] pr-2.5 border-r border-secondary-content/15 text-nowrap">
           {children}
         </div>
       )}
