@@ -16,6 +16,7 @@ export const envs = {
   SOL_RPC_URL: getEnvVariable("SOL_RPC_URL"),
   BSC_RPC_URL: getEnvVariable("BSC_RPC_URL"),
   ETH_RPC_URL: getEnvVariable("ETH_RPC_URL"),
+  TATUM_API_KEY: getEnvVariable("TATUM_API_KEY"),
   // COIN_GECKO_API_KEY: getEnvVariable("COIN_GECKO_API_KEY"),
 };
 

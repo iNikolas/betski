@@ -1,8 +1,23 @@
 import Moralis from "moralis";
 import { MoralisSingleton } from "./moralis-singleton";
 import { ICoinDoc, IPaymentDoc, PaymentStatus } from "../models";
-import { Chain, moralisIds } from "../constants";
+import { Chain, envs, moralisIds } from "../constants";
 import { activeTimers, getIntevalKey, getTimeoutKey } from "../utils";
+import axios from "axios";
+
+interface Transaction {
+  chain: string;
+  hash: string;
+  address: string;
+  blockNumber: number;
+  transactionIndex: number;
+  transactionType: "fungible" | "non-fungible";
+  transactionSubtype: "incoming" | "outgoing";
+  amount: string;
+  timestamp: number;
+  tokenAddress: string;
+  counterAddress: string;
+}
 
 export class EVMMonitor {
   private fromDate: Date;
@@ -11,16 +26,24 @@ export class EVMMonitor {
   private intervalMS = 30 * 1000;
   private timeoutId: NodeJS.Timeout | null = null;
   private category: string;
+  private fromBlock = 0;
+  private transactionTypes: "fungible" | "native";
+  private coin: ICoinDoc;
+  private tatumChain: string;
+  private tatumpV4ApiUrl = "https://api.tatum.io/v4/data";
 
   constructor(payment: IPaymentDoc, coin: ICoinDoc) {
     this.payment = payment;
     this.fromDate = new Date();
     this.category = coin.isNative ? "receive" : "token receive";
+    this.transactionTypes = coin.isNative ? "native" : "fungible";
+    this.coin = coin;
+    this.tatumChain = payment.network === Chain.Ethereum ? "ethereum" : "bsc";
 
-    MoralisSingleton.getInstance();
+    // MoralisSingleton.getInstance();
   }
 
-  private async checkTransactions() {
+  private async checkTransactionsMoralis() {
     const transactions = await Moralis.EvmApi.wallets.getWalletHistory({
       chain:
         moralisIds[
@@ -49,11 +72,55 @@ export class EVMMonitor {
     }
   }
 
+  private async checkTransactionsTatum() {
+    const res = (await axios.get(
+      `${this.tatumpV4ApiUrl}/transactions?chain=${this.tatumChain}&addresses=${this.payment.walletAddress}&transactionTypes=${this.transactionTypes}&transactionSubtype=incoming&pageSize=10&blockFrom=${this.fromBlock}`,
+      {
+        headers: {
+          "x-api-key": envs.TATUM_API_KEY,
+        },
+      }
+    )) as {
+      data: {
+        result: Transaction[];
+      };
+    };
+
+    if (res.data.result.length) {
+      for (const tx of res.data.result) {
+        console.log(`[${this.payment.walletAddress}] tx received: ${tx.hash}`);
+        if (this.isValidTx(tx)) {
+          return { success: true, txHash: tx.hash };
+        }
+      }
+    }
+  }
+
+  private isValidTx(tx: Transaction) {
+    return (
+      Number(tx.amount) >= this.payment.amount &&
+      (this.transactionTypes === "native" ||
+        (this.transactionTypes === "fungible" &&
+          tx.tokenAddress.toLowerCase() ===
+            this.coin.addresses?.get(this.payment.network)?.toLowerCase()))
+    );
+  }
+
   public async startMonitoring(): Promise<{
     success: boolean;
     txHash: string;
   }> {
     console.log(`[${this.payment.walletAddress}] start monitoring...`);
+
+    const res = await axios.get(
+      `${this.tatumpV4ApiUrl}/blocks/latest?chain=${this.tatumChain}`,
+      {
+        headers: {
+          "x-api-key": envs.TATUM_API_KEY,
+        },
+      }
+    );
+    this.fromBlock = res.data.blockNumber;
 
     return new Promise<{
       success: boolean;
@@ -61,7 +128,7 @@ export class EVMMonitor {
     }>((resolve, reject) => {
       this.monitoringIntervalId = setInterval(async () => {
         try {
-          const success = await this.checkTransactions();
+          const success = await this.checkTransactionsTatum();
           if (success) {
             resolve(success);
           }
