@@ -11,5 +11,5 @@ export function calculateTokenLaunchPrice(
   tokensAmount: number,
   tokenPrice: number
 ) {
-  return formatNumber(tokensAmount * tokenPrice);
+  return formatNumber(Math.round(tokensAmount * tokenPrice));
 }
