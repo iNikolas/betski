@@ -11,9 +11,7 @@ export function Progress({
 }: React.HTMLAttributes<HTMLElement>) {
   const { data } = useCurrentSeedRoundQueryData();
 
-  const progressPercentage = data
-    ? (data.soldTokens * 100) / data.totalTokens
-    : 0;
+  const progressPercentage = data ? 100 - data.roundProgressPercentage : 0;
 
   return (
     <section

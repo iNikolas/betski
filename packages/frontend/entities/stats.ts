@@ -4,4 +4,6 @@ export interface SeedRound {
   phaseNumber: number;
   totalTokens: number;
   soldTokens: number;
+  roundProgressPercentage: number;
+  poolAvailableUsd: number;
 }
