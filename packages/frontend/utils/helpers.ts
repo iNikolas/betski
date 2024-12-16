@@ -5,6 +5,7 @@ import { twMerge } from "tailwind-merge";
 import { format, isThisYear, parseISO } from "date-fns";
 
 import { colors, palette } from "@/theme";
+import { maxUsdAmountInputValue } from "@/config/constants";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -73,4 +74,14 @@ export function transformToSentenceCase(input: string) {
     .toLowerCase();
 
   return result.charAt(0).toUpperCase() + result.slice(1);
+}
+
+export function limitNumericInput(
+  input: string,
+  options?: {
+    maxValue?: number;
+  }
+) {
+  const max = options?.maxValue ?? maxUsdAmountInputValue;
+  return Number(sanitizeNumericInput(input)) > max ? String(max) : input;
 }

@@ -3,6 +3,8 @@
 import React from "react";
 
 import { Input } from "@/components/ui/input";
+import { limitNumericInput } from "@/utils/helpers";
+import { maxTokensAmountInputValue } from "@/config/constants";
 
 import { Result } from "../result";
 import { useRoiStore } from "./store";
@@ -16,7 +18,13 @@ export function RoiView() {
     <>
       <Input
         value={tokensAmount}
-        onChange={(e) => tokensAmountChanged(e.target.value)}
+        onChange={(e) =>
+          tokensAmountChanged(
+            limitNumericInput(e.target.value, {
+              maxValue: maxTokensAmountInputValue,
+            })
+          )
+        }
         className="mb-3"
         placeholder="Enter how many BETSKI tokens you have"
       >

@@ -2,8 +2,12 @@
 
 import React from "react";
 
+import {
+  dividentTokenPrice,
+  maxTokensAmountInputValue,
+} from "@/config/constants";
 import { Input } from "@/components/ui/input";
-import { dividentTokenPrice } from "@/config/constants";
+import { limitNumericInput } from "@/utils/helpers";
 import { useTokenPurchaseQueryData } from "@/utils/hooks/queries";
 
 import { Result } from "../result";
@@ -19,7 +23,13 @@ export function DividentsView() {
     <>
       <Input
         value={depositValue}
-        onChange={(e) => deposutValueChanged(e.target.value)}
+        onChange={(e) =>
+          deposutValueChanged(
+            limitNumericInput(e.target.value, {
+              maxValue: maxTokensAmountInputValue,
+            })
+          )
+        }
         className="mb-2"
         placeholder="Enter amount of $BETSKI tokens"
       />

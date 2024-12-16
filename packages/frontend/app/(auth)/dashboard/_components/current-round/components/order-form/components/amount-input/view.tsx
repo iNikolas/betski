@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { cn } from "@/utils/helpers";
+import { cn, limitNumericInput } from "@/utils/helpers";
 import {
   useAmountValueStore,
   useCurrencyTypeStore,
@@ -10,6 +10,7 @@ import {
 import { Input } from "@/components/ui/input";
 import {
   useCurrenciesListDataQuery,
+  useCurrentSeedRoundQueryData,
   useTokenPurchaseQueryData,
 } from "@/utils/hooks/queries";
 
@@ -23,12 +24,19 @@ export function AmountInput({
   const { data } = useCurrenciesListDataQuery();
   const { id } = useCurrencyTypeStore();
   const { data: tokenData } = useTokenPurchaseQueryData();
+  const { data: seedData } = useCurrentSeedRoundQueryData();
 
   return (
     <div className={className}>
       <Input
         value={value ? value.toLocaleString() : ""}
-        onChange={(e) => valueChanged(e.target.value)}
+        onChange={(e) =>
+          valueChanged(
+            limitNumericInput(e.target.value, {
+              maxValue: seedData?.poolAvailableUsd,
+            })
+          )
+        }
         placeholder="Enter USD amount"
         {...props}
         elementEnd={<MaxButton />}

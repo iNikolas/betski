@@ -14,6 +14,10 @@ export const dividentTokenPrice = 0.38;
 
 export const tokenLaunchPrice = 0.06;
 
+export const maxUsdAmountInputValue = 999999;
+
+export const maxTokensAmountInputValue = 99999999;
+
 export const accessTokenCookieName = "betski_accessToken";
 
 export const sortOptions = {
