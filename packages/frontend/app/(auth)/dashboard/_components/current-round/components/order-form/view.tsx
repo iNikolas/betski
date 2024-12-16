@@ -6,6 +6,7 @@ import { cn } from "@/utils/helpers";
 import { buyTokenElementId } from "@/config/navigation";
 import { useBuyTokensMutation } from "@/utils/hooks/mutations";
 
+import { TotalWorth } from "./components/total-worth";
 import { AmountInput } from "./components/amount-input";
 import { CurrencyType } from "./components/currency-type";
 import { SubmitButton } from "./components/submit-button";
@@ -29,7 +30,7 @@ export function OrderForm({
       <CurrencyType />
       <AmountInput className="mb-8" />
       <p className="leading-[1.25] text-[14px] text-primary/80 mb-3">
-        Total worth <em>12.24m BETSKI</em>
+        Total worth <TotalWorth />
       </p>
       <SubmitButton isLoading={isPending} />
     </form>

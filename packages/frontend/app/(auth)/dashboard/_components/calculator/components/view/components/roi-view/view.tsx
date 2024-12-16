@@ -28,7 +28,7 @@ export function RoiView() {
         className="mb-2"
         placeholder="USD Amont"
       >
-        $
+        Launch Price $
       </Input>
       <InfoText>
         Input the amount of $BETSKI tokens to see how much your $BETSKI will be
@@ -44,7 +44,8 @@ export function RoiView() {
             : null
         }
       >
-        Launch Price
+        <span className="hidden 3xs:inline">Your $BETSKI worth at launch</span>
+        <span className="3xs:hidden">Launch price</span>
       </Result>
     </>
   );
