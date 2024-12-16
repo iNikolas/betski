@@ -11,8 +11,7 @@ export function useBarsFillingPercentages({
   numBars: number;
 }) {
   const { data } = useCurrentSeedRoundQueryData();
-  const progress =
-    data && data.totalTokens ? data.soldTokens / data.totalTokens : 0;
+  const progress = (data?.roundProgressPercentage ?? 0) / 100;
 
   const barsFillingPercentages = React.useMemo(() => {
     if (width <= 0) {

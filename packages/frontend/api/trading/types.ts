@@ -53,8 +53,17 @@ export interface TransactionApiResponse {
 }
 
 export interface StatsApiResponse {
+  _id: string;
+  __v: number;
   totalTokensSold: number;
   totalTokenSales: number;
+  totalAvailableTokensInUsd: number;
+  totalAvailableTokens: number;
+  availableTokensInUsdNow: number;
+  availableTokensNow: number;
+  soldTokensInPercentage: number;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface BuyTokenDataApiResponse {
