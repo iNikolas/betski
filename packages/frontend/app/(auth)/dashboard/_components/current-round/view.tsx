@@ -9,6 +9,7 @@ import ArrowRightBoldIcon from "@/assets/icons/arrow-right-bold.svg";
 import { Progress } from "./components/progress";
 import { OrderForm } from "./components/order-form";
 import { CurrentSeed } from "./components/current-seed";
+import { RemainingText } from "./components/remaining-text";
 import { TokenSoldValue } from "./components/token-sold-value";
 import { TotalSalesValue } from "./components/total-sales-value";
 import { TokenPriceValue } from "./components/token-price-value";
@@ -46,7 +47,7 @@ export function CurrentRound({
         <div className="bg-base-300 rounded-md p-3 pb-4">
           <div className="flex justify-between text-[14px] leading-[1.25]">
             <p className="text-primary">Remaining</p>
-            <p className="text-success">-</p>
+            <RemainingText />
           </div>
           <div className="flex items-center gap-0.5 my-[11px] ">
             <Progress />

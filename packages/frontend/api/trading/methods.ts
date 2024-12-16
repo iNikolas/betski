@@ -42,11 +42,12 @@ export async function getCurrentSeedRound(): Promise<SeedRound> {
   const { data } = await axios.get<StatsApiResponse>(`${apiUrl}/stats`);
 
   return {
-    id: "seed-round",
+    id: data._id,
     roundNumber: 1,
     phaseNumber: 1,
     totalTokens: data.totalTokenSales,
     soldTokens: data.totalTokensSold,
+    roundProgressPercentage: data.soldTokensInPercentage,
   };
 }
 

@@ -52,7 +52,7 @@ export function Statistic({
             !data && "skeleton h-4.5 w-7"
           )}
         >
-          {data && `${Math.round((100 * data.soldTokens) / data.totalTokens)}%`}
+          {data && `${Math.floor(data.roundProgressPercentage)}%`}
         </span>
       </p>
     </section>
