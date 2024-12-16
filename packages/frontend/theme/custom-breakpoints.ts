@@ -1,4 +1,5 @@
 export const customBreakpoints = {
+  "3xs": 370,
   "2xs": 393,
   xs: 640,
   sm: 708,
