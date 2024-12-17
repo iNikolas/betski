@@ -23,7 +23,7 @@ export class EVMMonitor {
   private fromDate: Date;
   private payment: IPaymentDoc;
   private monitoringIntervalId: NodeJS.Timeout | null = null;
-  private intervalMS = 30 * 1000;
+  private intervalMS = 4 * 30 * 1000;
   private timeoutId: NodeJS.Timeout | null = null;
   private category: string;
   private fromBlock = 0;
