@@ -11,5 +11,6 @@ export function parseApiOrderData(data: OrderApiResponse): Order {
     status: data.status,
     validUntill: data.expireAt,
     network: data.network,
+    coin: data.coinId,
   };
 }

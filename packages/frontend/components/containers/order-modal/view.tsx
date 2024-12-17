@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Image from "next/image";
 
 import { Modal } from "@/components/ui/modal";
@@ -97,7 +97,7 @@ export function OrderModal({
         value={order ? shortenWalletAddress(order.address) : ""}
         clipboardContent={order?.address ?? ""}
       >
-        Address
+        {`Address (${order?.network})`}
       </CopyInput>
       <CopyInput
         readOnly
@@ -105,7 +105,7 @@ export function OrderModal({
         value={order ? order?.amount : ""}
         clipboardContent={order?.amount.toString() ?? ""}
       >
-        Payment Amount
+        {`Payment Amount (${order?.coin.symbol})`}
       </CopyInput>
       <div className="flex gap-3 h-[59px]">
         <div

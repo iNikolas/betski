@@ -1,4 +1,4 @@
-import { ApiPaumentStatuses } from "@/api/trading/types";
+import { ApiPaumentStatuses, CurrencyApiResponse } from "@/api/trading/types";
 
 export interface BuyTokensOrder {
   amount: number;
@@ -34,6 +34,7 @@ export interface Order {
   status: ApiPaumentStatuses;
   validUntill: string;
   network: string;
+  coin: CurrencyApiResponse;
   qrCode?: string;
   tx?: string;
 }

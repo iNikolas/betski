@@ -22,7 +22,7 @@ export type ApiPaumentStatuses = ValueOf<typeof apiPaymentStatuses>;
 export interface OrderApiResponse {
   amount: number;
   betskiAmount: number;
-  coinId: string;
+  coinId: CurrencyApiResponse;
   createdAt: string;
   durationMinutes: number;
   expireAt: string;
