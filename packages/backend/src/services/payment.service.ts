@@ -130,7 +130,7 @@ class PaymentService {
   }
 
   async getPaymentById(id: string): Promise<IPaymentDoc> {
-    const payment = await this.model.findById(id).exec();
+    const payment = await this.model.findById(id).populate("coinId");
     if (!payment) {
       throw new HttpError("Payment not found", StatusCodes.NOT_FOUND);
     }
