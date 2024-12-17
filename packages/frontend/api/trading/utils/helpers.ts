@@ -10,5 +10,6 @@ export function parseApiOrderData(data: OrderApiResponse): Order {
     amount: data.amount,
     status: data.status,
     validUntill: data.expireAt,
+    network: data.network,
   };
 }

@@ -33,6 +33,7 @@ export interface Order {
   amount: number;
   status: ApiPaumentStatuses;
   validUntill: string;
+  network: string;
   qrCode?: string;
   tx?: string;
 }

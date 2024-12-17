@@ -93,7 +93,7 @@ export function OrderModal({
       )}
       <CopyInput
         readOnly
-        className="mb-3"
+        className={`mb-3 ${order?.network === "SOL" ? "hidden" : ""}`}
         value={order ? shortenWalletAddress(order.address) : ""}
         clipboardContent={order?.address ?? ""}
       >
@@ -101,7 +101,7 @@ export function OrderModal({
       </CopyInput>
       <CopyInput
         readOnly
-        className="mb-6"
+        className={`mb-6 ${order?.network === "SOL" ? "hidden" : ""}`}
         value={order ? order?.amount : ""}
         clipboardContent={order?.amount.toString() ?? ""}
       >
