@@ -47,6 +47,7 @@ class PaymentService {
     if (!user.wallets) {
       throw new Error("user wallets are not set");
     }
+    const now = Date.now();
     const walletAddress =
       network === Chain.Solana
         ? envs.MASTER_WALLET_SOL
@@ -57,11 +58,18 @@ class PaymentService {
           : user.wallets.EVM.address;
     const durationMinutes = coin.symbol === "BTC" ? 60 : 20;
     const expireAt = new Date(Date.now() + durationMinutes * 60 * 1000);
-    const price = await coinGeckoService.getCoinPriceById(
-      coin.coinGeckoId,
-      "usd"
-    );
-    const amount = Number((dto.usdAmount / price).toFixed(coin.decimals));
+
+    if (!coin.price || now - coin.updatedAt.getTime() > 60 * 1000) {
+      const price = await coinGeckoService.getCoinPriceById(
+        coin.coinGeckoId,
+        "usd"
+      );
+
+      coin.price = price;
+      await coin.save();
+    }
+
+    const amount = Number((dto.usdAmount / coin.price).toFixed(coin.decimals));
     const betskiAmount = dto.usdAmount / betskiTokenPrice;
 
     const payment = await PaymentModel.create({

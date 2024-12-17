@@ -12,6 +12,7 @@ export interface ICoin {
   addresses?: Map<Chain, string>;
   coinGeckoId: string;
   isActive: boolean;
+  price?: number;
 }
 
 export interface ICoinDoc extends ICoin, IBaseDoc {}
@@ -48,6 +49,7 @@ const coinSchema = new Schema<ICoinDoc>(
     },
     coinGeckoId: { type: String, required: true },
     isActive: { type: Boolean, required: true },
+    price: { type: Number },
   },
   {
     timestamps: true,
