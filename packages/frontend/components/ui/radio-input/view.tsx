@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { cn } from "@/utils/helpers";
 
 import { useScale } from "./utils/hooks";
+import { gapPx } from "./config/constants";
 
 export function RadioInput({
   className,
@@ -41,10 +42,11 @@ export function RadioInput({
       />
       <div
         ref={contentRef}
-        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center gap-2 text-secondary-content/60 z-20 rounded-md text-nowrap w-full max-w-max"
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center text-secondary-content/60 z-20 rounded-md text-nowrap w-full min-w-max max-w-max"
         style={{
           ...(checked && { color: "black" }),
           ...(scale < 1 && { fontSize: `${scale * 16}px` }),
+          gap: `${gapPx}px`,
         }}
       >
         {children}
