@@ -8,6 +8,8 @@ import {
   totalTokensSold,
   totalAvailableTokens,
   soldTokensInPercentage,
+  seedRoundTokenSales,
+  seedRoundTokenSold,
 } from "../constants";
 import { HttpError } from "../utils";
 import { StatusCodes } from "http-status-codes";
@@ -30,6 +32,8 @@ class StatsService {
         availableTokensInUsdNow,
         availableTokensNow,
         soldTokensInPercentage,
+        seedRoundTokenSales,
+        seedRoundTokenSold,
       });
       console.log("Statistics initialized.");
     }
@@ -46,10 +50,12 @@ class StatsService {
 
     stats.totalTokensSold += betskiAmount;
     stats.totalTokenSales += usdAmount;
+    stats.seedRoundTokenSales += usdAmount;
+    stats.seedRoundTokenSold += betskiAmount;
     stats.availableTokensInUsdNow -= usdAmount;
     stats.availableTokensNow -= betskiAmount;
     stats.soldTokensInPercentage =
-      (stats.totalTokenSales * 100) / totalAvailableTokensInUsd;
+      (stats.seedRoundTokenSales * 100) / stats.totalAvailableTokensInUsd;
 
     await stats.save();
   }
