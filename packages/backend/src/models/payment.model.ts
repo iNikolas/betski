@@ -3,6 +3,7 @@ import { Schema, model, Types } from "mongoose";
 import { IBaseDoc } from "../@types";
 import { Chain } from "../constants";
 import { IUser } from "./User";
+import { ICoinDoc } from "./coin.model";
 
 const counterSchema = new Schema({
   _id: { type: String, required: true },
@@ -28,7 +29,7 @@ export interface IPayment {
   betskiAmount: number;
   walletAddress: string;
   network: Chain;
-  coinId: Types.ObjectId | string;
+  coinId: Types.ObjectId | string | ICoinDoc;
   userId: Types.ObjectId | string | IUser;
   durationMinutes: number;
   status: PaymentStatus;

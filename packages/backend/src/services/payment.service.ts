@@ -75,6 +75,7 @@ class PaymentService {
       expireAt,
       network,
     });
+    payment.coinId = coin;
 
     const qr = await QRCode.toDataURL(walletAddress);
 
@@ -248,10 +249,12 @@ class PaymentService {
 
   async getWaitingOrder(userId: string | Types.ObjectId) {
     console.log(userId);
-    const payment = await this.model.findOne({
-      userId: new Types.ObjectId(userId),
-      status: PaymentStatus.Pending,
-    });
+    const payment = await this.model
+      .findOne({
+        userId: new Types.ObjectId(userId),
+        status: PaymentStatus.Pending,
+      })
+      .populate("coinId");
     if (!payment) {
       throw new HttpError("Order not found", StatusCodes.NOT_FOUND);
     }
