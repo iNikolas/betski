@@ -7,9 +7,10 @@ import {
 } from "@/app/(auth)/dashboard/store";
 import { getApiAccessToken } from "@/api/auth";
 import { signExistingTransaction } from "@/utils/onchain";
-import { showErrorMessage, showSuccessMessage } from "@/utils/helpers";
+import {extractErrorMessage, showErrorMessage, showSuccessMessage} from "@/utils/helpers";
 import { buyTokens, getWaitingOrders, sendSignedTx } from "@/api/trading";
 import { useActiveOrderStore } from "@/components/containers/order-modal/store";
+import {toast} from "react-toastify";
 
 export function useBuyTokensMutation() {
   const { user, getAccessToken } = usePrivy();
@@ -77,11 +78,17 @@ export function useBuyTokensMutation() {
             });
 
             if (result.success) {
-              showSuccessMessage(`Transaction succesfull`);
+              showSuccessMessage(`Transaction successful`);
             }
           }
         } catch (error) {
-          showErrorMessage(error);
+          const msg = extractErrorMessage(error);
+
+          if (msg?.toLowerCase()?.includes('blockhash not found')) {
+            toast.error('Transaction expired. Try again');
+          } else {
+            showErrorMessage(error);
+          }
         }
       }
     },
