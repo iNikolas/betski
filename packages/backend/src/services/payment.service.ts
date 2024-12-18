@@ -256,7 +256,6 @@ class PaymentService {
   }
 
   async getWaitingOrder(userId: string | Types.ObjectId) {
-    console.log(userId);
     const payment = await this.model
       .findOne({
         userId: new Types.ObjectId(userId),

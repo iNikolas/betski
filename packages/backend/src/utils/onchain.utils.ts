@@ -407,9 +407,9 @@ export async function generateTransferSolTx(
 
   const { blockhash, lastValidBlockHeight } =
     await solConnection.getLatestBlockhash();
+
   transaction.recentBlockhash = blockhash;
   transaction.lastValidBlockHeight = lastValidBlockHeight;
-
   transaction.feePayer = fromPubkey;
 
   const serializedTransaction = transaction.serialize({
@@ -424,7 +424,7 @@ export async function sendSignedSolTx(signedTransaction: string) {
     Buffer.from(signedTransaction, "base64")
   );
 
-  const txSignature = await solConnection.sendRawTransaction(
+  const signature = await solConnection.sendRawTransaction(
     transaction.serialize(),
     {
       skipPreflight: false,
@@ -432,11 +432,20 @@ export async function sendSignedSolTx(signedTransaction: string) {
     }
   );
 
-  const { lastValidBlockHeight } = await solConnection.getLatestBlockhash();
+  let lastValidBlockHeight = transaction.lastValidBlockHeight;
+  if (!lastValidBlockHeight) {
+    const res = await solConnection.getLatestBlockhash();
+    lastValidBlockHeight = res.lastValidBlockHeight;
+  }
+
+  if (!transaction.recentBlockhash) {
+    throw new Error("Transaction: blockhash missing");
+  }
+
   const confirmation = await solConnection.confirmTransaction(
     {
-      signature: txSignature,
-      blockhash: transaction.recentBlockhash as string,
+      signature,
+      blockhash: transaction.recentBlockhash,
       lastValidBlockHeight,
     },
     "confirmed"
@@ -448,5 +457,5 @@ export async function sendSignedSolTx(signedTransaction: string) {
     );
   }
 
-  return txSignature;
+  return signature;
 }
