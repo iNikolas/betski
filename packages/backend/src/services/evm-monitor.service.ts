@@ -23,7 +23,7 @@ export class EVMMonitor {
   private fromDate: Date;
   private payment: IPaymentDoc;
   private monitoringIntervalId: NodeJS.Timeout | null = null;
-  private intervalMS = 4 * 60 * 1000;
+  private intervalMS = 2 * 60 * 1000;
   private timeoutId: NodeJS.Timeout | null = null;
   private category: string;
   private fromBlock = 0;
@@ -85,6 +85,8 @@ export class EVMMonitor {
         result: Transaction[];
       };
     };
+
+    console.log('Request url: ', `${this.tatumpV4ApiUrl}/transactions?chain=${this.tatumChain}&addresses=${this.payment.walletAddress}&transactionTypes=${this.transactionTypes}&transactionSubtype=incoming&pageSize=10&blockFrom=${this.fromBlock}`)
 
     if (res.data.result.length) {
       for (const tx of res.data.result) {
