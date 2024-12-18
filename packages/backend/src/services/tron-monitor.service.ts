@@ -13,7 +13,7 @@ export class TronMonitor {
   private payment: IPaymentDoc;
   private coin: ICoinDoc;
   private monitoringIntervalId: NodeJS.Timeout | null = null;
-  private intervalMS = 4 * 60 * 1000;
+  private intervalMS = 2 * 60 * 1000;
   fromDate: Date;
   private timeoutId: NodeJS.Timeout | null = null;
   private tronGridApi = "https://api.trongrid.io/v1";
