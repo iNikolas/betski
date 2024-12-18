@@ -34,12 +34,6 @@ export function RadioInput({
           className="absolute inset-0 bg-secondary-content rounded-md z-10"
         />
       )}
-      <input
-        type="radio"
-        name={name}
-        className="absolute inset-0 z-30 opacity-0 cursor-pointer rounded-md"
-        {...props}
-      />
       <div
         ref={contentRef}
         className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center text-secondary-content/60 z-20 rounded-md text-nowrap w-full min-w-max max-w-max"
@@ -51,6 +45,12 @@ export function RadioInput({
       >
         {children}
       </div>
+      <input
+        type="radio"
+        name={name}
+        className="absolute pointer-events-auto top-0 left=0 w-full h-full z-30 opacity-0 cursor-pointer rounded-md"
+        {...props}
+      />
     </div>
   );
 }
