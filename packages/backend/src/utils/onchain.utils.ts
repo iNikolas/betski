@@ -1,4 +1,4 @@
-import { ethers } from "ethers";
+import { ethers, formatUnits } from "ethers";
 import * as bitcoin from "bitcoinjs-lib";
 import * as bip39 from "bip39";
 import { BIP32Factory } from "bip32";
@@ -104,7 +104,7 @@ export async function sendAllNativeTokensEVM(
   const provider = EVMProviders[chain];
   const senderWallet = new ethers.Wallet(senderPrivateKey, provider);
 
-  const balance = await retry(
+  const balance: bigint = await retry(
     async () => await provider.getBalance(senderWallet.address),
     "getBalance"
   );
@@ -126,7 +126,7 @@ export async function sendAllNativeTokensEVM(
     throw new Error("Insufficient balance to cover gas fees.");
   }
 
-  if (amount && amount > balance) {
+  if (amount && amount > balance - fee) {
     throw new Error("Insufficient balance");
   }
 
@@ -179,14 +179,18 @@ export async function sendAllERC20(
   const gasLimit = BigInt(60000);
   const fee = gasPrice * gasLimit;
 
-  await sendAllNativeTokensEVM(
-    envs.EMV_FEE_PAYER_PK,
-    senderWallet.address,
-    chain,
-    fee
+  await retry(
+    async () =>
+      await sendAllNativeTokensEVM(
+        envs.EMV_FEE_PAYER_PK,
+        senderWallet.address,
+        chain,
+        fee
+      ),
+    `send ${formatUnits(fee, 18)} to the commission`
   );
 
-  const nativeBalance = await retry(
+  const nativeBalance: bigint = await retry(
     async () => await provider.getBalance(senderWallet.address),
     "getBalance"
   );
