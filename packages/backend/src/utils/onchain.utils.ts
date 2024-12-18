@@ -9,6 +9,7 @@ import { Chain, envs, EVMProviders, solConnection } from "../constants";
 import axios from "axios";
 import ECPairFactory from "ecpair";
 import { PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
+import { retry } from "./common.utils";
 
 export async function generateEVMWallet() {
   const wallet = ethers.Wallet.createRandom();
@@ -103,12 +104,18 @@ export async function sendAllNativeTokensEVM(
   const provider = EVMProviders[chain];
   const senderWallet = new ethers.Wallet(senderPrivateKey, provider);
 
-  const balance = await provider.getBalance(senderWallet.address);
+  const balance = await retry(
+    async () => await provider.getBalance(senderWallet.address),
+    "getBalance"
+  );
   if (balance === 0n) {
     throw new Error("Insufficient balance to send any tokens.");
   }
 
-  const { gasPrice } = await provider.getFeeData();
+  const { gasPrice } = await retry(
+    async () => await provider.getFeeData(),
+    "getFeeData"
+  );
   if (!gasPrice) {
     throw new Error("Cannot get gasPrice");
   }
@@ -162,7 +169,10 @@ export async function sendAllERC20(
     throw new Error("Insufficient token balance to send any tokens.");
   }
 
-  const { gasPrice } = await provider.getFeeData();
+  const { gasPrice } = await retry(
+    async () => await provider.getFeeData(),
+    "getFeeData"
+  );
   if (!gasPrice) {
     throw new Error("Cannot get gasPrice");
   }
@@ -176,7 +186,10 @@ export async function sendAllERC20(
     fee
   );
 
-  const nativeBalance = await provider.getBalance(senderWallet.address);
+  const nativeBalance = await retry(
+    async () => await provider.getBalance(senderWallet.address),
+    "getBalance"
+  );
   if (nativeBalance < fee) {
     throw new Error("Insufficient balance to cover gas fees.");
   }
@@ -189,9 +202,12 @@ export async function sendAllERC20(
 }
 
 async function getUTXOs(address: string) {
-  const { data } = await axios.get(
-    `https://blockstream.info/api/address/${address}/utxo`
+  const { data } = await retry(
+    async () =>
+      await axios.get(`https://blockstream.info/api/address/${address}/utxo`),
+    "getutxo"
   );
+
   return data;
 }
 
@@ -212,9 +228,11 @@ export async function waitForConfirmationBTC(
   let attempts = 0;
   while (attempts < retries) {
     try {
-      const response = await axios.get(
-        `https://blockstream.info/api/tx/${txid}`
+      const response = await retry(
+        async () => await axios.get(`https://blockstream.info/api/tx/${txid}`),
+        "getBitcoinTx"
       );
+
       if (response.data.status && response.data.status.confirmed) {
         console.log(`Transaction ${txid} is confirmed!`);
         return;
@@ -255,8 +273,10 @@ export async function sendAllFundsBitcoin(
   let totalAmount = 0n;
   for (const utxo of utxos) {
     // get full raw tx for not-SegWit inputs
-    const rawTxResponse = await axios.get(
-      `https://blockstream.info/api/tx/${utxo.txid}/hex`
+    const rawTxResponse = await retry(
+      async () =>
+        await axios.get(`https://blockstream.info/api/tx/${utxo.txid}/hex`),
+      "get full raw tx "
     );
     const rawTxHex = rawTxResponse.data;
     const tx = bitcoin.Transaction.fromHex(rawTxHex);
@@ -322,9 +342,10 @@ export async function sendAllFundsBitcoin(
   const rawTransaction = psbt.extractTransaction().toHex();
 
   // send raw tx with API
-  const response = await axios.post(
-    "https://blockstream.info/api/tx",
-    rawTransaction
+  const response = await retry(
+    async () =>
+      await axios.post("https://blockstream.info/api/tx", rawTransaction),
+    "send raw tx"
   );
   const txid = response.data;
 
@@ -343,7 +364,10 @@ export async function sendAllFundsTrx(
     privateKey,
   });
 
-  const balance = await tronWeb.trx.getBalance(senderAddress);
+  const balance = await retry(
+    async () => await tronWeb.trx.getBalance(senderAddress),
+    "getBalance"
+  );
 
   const feeLimit = 1e6;
   if (balance <= feeLimit) {
@@ -352,15 +376,23 @@ export async function sendAllFundsTrx(
 
   const amountToSend = balance - feeLimit;
 
-  const transaction = await tronWeb.transactionBuilder.sendTrx(
-    recipientAddress,
-    amountToSend,
-    senderAddress
+  const transaction = await retry(
+    async () =>
+      await tronWeb.transactionBuilder.sendTrx(
+        recipientAddress,
+        amountToSend,
+        senderAddress
+      ),
+    "sendTrx"
   );
-
-  const signedTransaction = await tronWeb.trx.sign(transaction);
-
-  const result = await tronWeb.trx.sendRawTransaction(signedTransaction);
+  const signedTransaction = await retry(
+    async () => await tronWeb.trx.sign(transaction),
+    "sign trx"
+  );
+  const result = await retry(
+    async () => await tronWeb.trx.sendRawTransaction(signedTransaction),
+    "sendRawTransaction"
+  );
   console.log("Withdrawal transaction sent:", result.transaction.txID);
 
   await checkTrxTransactionStatusWithRetry(tronWeb, result.transaction.txID);
@@ -407,9 +439,9 @@ export async function generateTransferSolTx(
 
   const { blockhash, lastValidBlockHeight } =
     await solConnection.getLatestBlockhash();
+
   transaction.recentBlockhash = blockhash;
   transaction.lastValidBlockHeight = lastValidBlockHeight;
-
   transaction.feePayer = fromPubkey;
 
   const serializedTransaction = transaction.serialize({
@@ -424,7 +456,7 @@ export async function sendSignedSolTx(signedTransaction: string) {
     Buffer.from(signedTransaction, "base64")
   );
 
-  const txSignature = await solConnection.sendRawTransaction(
+  const signature = await solConnection.sendRawTransaction(
     transaction.serialize(),
     {
       skipPreflight: false,
@@ -432,11 +464,20 @@ export async function sendSignedSolTx(signedTransaction: string) {
     }
   );
 
-  const { lastValidBlockHeight } = await solConnection.getLatestBlockhash();
+  let lastValidBlockHeight = transaction.lastValidBlockHeight;
+  if (!lastValidBlockHeight) {
+    const res = await solConnection.getLatestBlockhash();
+    lastValidBlockHeight = res.lastValidBlockHeight;
+  }
+
+  if (!transaction.recentBlockhash) {
+    throw new Error("Transaction: blockhash missing");
+  }
+
   const confirmation = await solConnection.confirmTransaction(
     {
-      signature: txSignature,
-      blockhash: transaction.recentBlockhash as string,
+      signature,
+      blockhash: transaction.recentBlockhash,
       lastValidBlockHeight,
     },
     "confirmed"
@@ -448,5 +489,5 @@ export async function sendSignedSolTx(signedTransaction: string) {
     );
   }
 
-  return txSignature;
+  return signature;
 }

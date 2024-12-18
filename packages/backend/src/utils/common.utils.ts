@@ -10,3 +10,31 @@ export class HttpError extends Error {
     this.code = code;
   }
 }
+
+export async function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export async function retry(
+  action: () => Promise<any>,
+  actionName: string,
+  maxRetries = 5,
+  ms = 1000
+) {
+  let attempts = 0;
+  while (attempts < maxRetries) {
+    try {
+      return await action();
+    } catch (error) {
+      attempts++;
+      console.error(
+        `Error during '${actionName}', attempt ${attempts}/${maxRetries}`
+      );
+      if (attempts >= maxRetries) {
+        throw error;
+      }
+
+      await sleep(ms);
+    }
+  }
+}
