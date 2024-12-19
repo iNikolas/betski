@@ -227,14 +227,13 @@ function calculateFee(
 export async function waitForConfirmationBTC(
   txid: string,
   retries = 30,
-  delay = 60000
+  delay = 2 * 60 * 1000
 ) {
   let attempts = 0;
   while (attempts < retries) {
     try {
-      const response = await retry(
-        async () => await axios.get(`https://blockstream.info/api/tx/${txid}`),
-        "getBitcoinTx"
+      const response = await axios.get(
+        `https://blockstream.info/api/tx/${txid}`
       );
 
       if (response.data.status && response.data.status.confirmed) {
