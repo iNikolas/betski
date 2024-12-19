@@ -7,7 +7,7 @@ import {
   leaderboardService,
 } from "../services";
 import { Chain, envs } from "../constants";
-import { ICoinDoc, IPaymentDoc, IUserDoc } from "../models";
+import { ICoinDoc, IPaymentDoc, IUserDoc, IUserWallets } from "../models";
 import { PaymentStatus } from "../models";
 import {
   sendAllFundsBitcoin,
@@ -17,6 +17,7 @@ import {
 } from "./onchain.utils";
 import { decrypt } from "./encrypt.utils";
 import { Types } from "mongoose";
+import { retry } from "./common.utils";
 
 export function createMonitor(
   payment: IPaymentDoc,
@@ -120,10 +121,14 @@ export async function withdrawFundsToMasterWallet(
 
   if (payment.network === Chain.Tron) {
     const pk = decrypt(user.wallets.TRX.privateKey);
-    withdrawTxHash = await sendAllFundsTrx(
-      pk,
-      user.wallets.TRX.address,
-      envs.MASTER_WALLET_TRX
+    withdrawTxHash = await retry(
+      async () =>
+        await sendAllFundsTrx(
+          pk,
+          (user.wallets as IUserWallets).TRX.address,
+          envs.MASTER_WALLET_TRX
+        ),
+      "send funds to masterwallet"
     );
   }
 

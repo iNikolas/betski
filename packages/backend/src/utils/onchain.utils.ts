@@ -9,7 +9,7 @@ import { Chain, envs, EVMProviders, solConnection } from "../constants";
 import axios from "axios";
 import ECPairFactory from "ecpair";
 import { PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
-import { retry } from "./common.utils";
+import { retry, sleep } from "./common.utils";
 
 export async function generateEVMWallet() {
   const wallet = ethers.Wallet.createRandom();
@@ -373,6 +373,7 @@ export async function sendAllFundsTrx(
     "getBalance"
   );
 
+  console.log(`Sender balance: ${balance} SUN`);
   const feeLimit = 1e6;
   if (balance <= feeLimit) {
     throw new Error("Insufficient funds to cover fees");
@@ -380,26 +381,56 @@ export async function sendAllFundsTrx(
 
   const amountToSend = balance - feeLimit;
 
-  const transaction = await retry(
-    async () =>
-      await tronWeb.transactionBuilder.sendTrx(
-        recipientAddress,
-        amountToSend,
-        senderAddress
-      ),
-    "sendTrx"
-  );
-  const signedTransaction = await retry(
-    async () => await tronWeb.trx.sign(transaction),
-    "sign trx"
-  );
-  const result = await retry(
-    async () => await tronWeb.trx.sendRawTransaction(signedTransaction),
-    "sendRawTransaction"
-  );
-  console.log("Withdrawal transaction sent:", result.transaction.txID);
+  let transaction;
+  try {
+    transaction = await retry(
+      async () =>
+        await tronWeb.transactionBuilder.sendTrx(
+          recipientAddress,
+          amountToSend,
+          senderAddress
+        ),
+      "sendTrx"
+    );
+  } catch (error) {
+    console.error("Error creating transaction:", error);
+    throw new Error("Transaction creation failed.");
+  }
 
-  await checkTrxTransactionStatusWithRetry(tronWeb, result.transaction.txID);
+  let signedTransaction;
+  try {
+    signedTransaction = await retry(
+      async () => await tronWeb.trx.sign(transaction),
+      "sign trx"
+    );
+  } catch (error) {
+    console.error("Error signing transaction:", error);
+    throw new Error("Transaction signing failed.");
+  }
+
+  let result;
+  try {
+    result = await retry(
+      async () => await tronWeb.trx.sendRawTransaction(signedTransaction),
+      "sendRawTransaction"
+    );
+    console.log("Withdrawal transaction sent:", result.transaction.txID);
+  } catch (error) {
+    console.error("Error sending transaction:", error);
+    throw new Error("Transaction submission failed.");
+  }
+
+  if (!result.result) {
+    console.error("Transaction rejected by the network:", result);
+    throw new Error(`Transaction rejected. Reason: ${result.message}`);
+  }
+
+  try {
+    await checkTrxTransactionStatusWithRetry(tronWeb, result.transaction.txID);
+  } catch (error) {
+    console.error("Transaction confirmation failed:", error);
+    throw new Error("Transaction was not confirmed in the network.");
+  }
 
   return result.transaction.txID;
 }
@@ -407,7 +438,7 @@ export async function sendAllFundsTrx(
 export async function checkTrxTransactionStatusWithRetry(
   tronWeb: TronWeb,
   txId: string,
-  maxRetries = 30,
+  maxRetries = 12,
   interval = 10000
 ) {
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -419,7 +450,7 @@ export async function checkTrxTransactionStatusWithRetry(
       }
     } catch (error) {}
 
-    await new Promise((resolve) => setTimeout(resolve, interval));
+    await sleep(interval);
   }
 
   throw new Error(`Transaction: ${txId} failed`);
