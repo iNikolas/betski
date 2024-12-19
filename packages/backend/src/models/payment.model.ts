@@ -59,7 +59,6 @@ const paymentSchema = new Schema<IPaymentDoc>(
     },
     expireAt: {
       type: Date,
-      index: { expireAfterSeconds: 0 },
     },
     txHash: { type: String },
     withdrawTxHash: { type: String },

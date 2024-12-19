@@ -44,7 +44,9 @@ export async function handlePaymentResult(
   user: IUserDoc
 ) {
   if (!result.success) {
-    throw new Error("Transaction not found");
+    payment.status = PaymentStatus.Expired;
+    await payment.save();
+    return;
   }
 
   payment.txHash = result.txHash;

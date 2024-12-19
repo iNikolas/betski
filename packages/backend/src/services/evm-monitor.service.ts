@@ -56,7 +56,7 @@ export class EVMMonitor {
 
     if (transactions.result.length) {
       for (const tx of transactions.result) {
-        console.log(`[${this.payment.walletAddress}] tx received: ${tx.hash}`);
+        console.log(`[${this.payment.orderId}] tx received: ${tx.hash}`);
         if (tx.receiptStatus === "1" && tx.category === this.category) {
           const amount = Number(
             this.category === "receive"
@@ -86,11 +86,14 @@ export class EVMMonitor {
       };
     };
 
-    console.log('Request url: ', `${this.tatumpV4ApiUrl}/transactions?chain=${this.tatumChain}&addresses=${this.payment.walletAddress}&transactionTypes=${this.transactionTypes}&transactionSubtype=incoming&pageSize=10&blockFrom=${this.fromBlock}`)
+    console.log(
+      "Request url: ",
+      `${this.tatumpV4ApiUrl}/transactions?chain=${this.tatumChain}&addresses=${this.payment.walletAddress}&transactionTypes=${this.transactionTypes}&transactionSubtype=incoming&pageSize=10&blockFrom=${this.fromBlock}`
+    );
 
     if (res.data.result.length) {
       for (const tx of res.data.result) {
-        console.log(`[${this.payment.walletAddress}] tx received: ${tx.hash}`);
+        console.log(`[${this.payment.orderId}] tx received: ${tx.hash}`);
         if (this.isValidTx(tx)) {
           return { success: true, txHash: tx.hash };
         }
@@ -112,7 +115,7 @@ export class EVMMonitor {
     success: boolean;
     txHash: string;
   }> {
-    console.log(`[${this.payment.walletAddress}] start monitoring...`);
+    console.log(`[${this.payment.orderId}] start monitoring...`);
 
     const res = await axios.get(
       `${this.tatumpV4ApiUrl}/blocks/latest?chain=${this.tatumChain}`,
@@ -130,9 +133,9 @@ export class EVMMonitor {
     }>((resolve, reject) => {
       this.monitoringIntervalId = setInterval(async () => {
         try {
-          const success = await this.checkTransactionsTatum();
-          if (success) {
-            resolve(success);
+          const res = await this.checkTransactionsTatum();
+          if (res?.success) {
+            resolve(res);
           }
         } catch (error) {
           reject(error);
@@ -143,7 +146,8 @@ export class EVMMonitor {
 
       if (this.payment.expireAt) {
         this.timeoutId = setTimeout(() => {
-          reject(new Error("Time is up"));
+          console.log(`[${this.payment.orderId}] Time is up`);
+          resolve({ success: false, txHash: "" });
         }, this.payment.expireAt.getTime() - Date.now());
 
         activeTimers[getTimeoutKey(this.payment._id)] =
@@ -166,6 +170,6 @@ export class EVMMonitor {
       delete activeTimers[getTimeoutKey(this.payment._id)];
     }
 
-    console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
+    console.log(`[${this.payment.orderId}] monitoring stopped.`);
   }
 }

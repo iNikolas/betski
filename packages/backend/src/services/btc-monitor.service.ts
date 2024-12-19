@@ -32,7 +32,9 @@ export class BtcMonitor {
       transactions.map((tx) => {
         const formattedTx = this.formatTransaction(tx);
         if (this.isValidTransaction(formattedTx)) {
-          console.log("Transaction found:", formattedTx.txHash);
+          console.log(
+            `${this.payment.orderId} Transaction found: ${formattedTx.txHash}`
+          );
           resolve({
             success: true,
             txHash: formattedTx.txHash,
@@ -77,7 +79,7 @@ export class BtcMonitor {
     success: boolean;
     txHash: string;
   }> {
-    console.log(`[${this.payment.walletAddress}] start monitoring...`);
+    console.log(`[${this.payment.orderId}] start monitoring...`);
 
     return new Promise<{
       success: boolean;
@@ -98,7 +100,8 @@ export class BtcMonitor {
 
       if (this.payment.expireAt) {
         this.timeoutId = setTimeout(() => {
-          reject(new Error("Time is up"));
+          console.log(`[${this.payment.orderId}] Time is up`);
+          resolve({ success: false, txHash: "" });
         }, this.payment.expireAt.getTime() - Date.now());
 
         activeTimers[getTimeoutKey(this.payment._id)] =
@@ -121,6 +124,6 @@ export class BtcMonitor {
       delete activeTimers[getTimeoutKey(this.payment._id)];
     }
 
-    console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
+    console.log(`[${this.payment.orderId}] monitoring stopped.`);
   }
 }

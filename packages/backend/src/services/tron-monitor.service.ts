@@ -34,7 +34,9 @@ export class TronMonitor {
         transactions.map((tx) => {
           const formattedTx = this.formatTRC20Transaction(tx);
           if (this.isValidTRC20Transaction(formattedTx)) {
-            console.log("Transaction found:", formattedTx);
+            console.log(
+              `[${this.payment.orderId}] Transaction found: ${formattedTx.txID}`
+            );
             resolve({
               success: true,
               txHash: formattedTx.txID,
@@ -60,7 +62,7 @@ export class TronMonitor {
           const formattedTx = this.formatTRXTransaction(tx);
           if (this.isValidTrxTransaction(formattedTx)) {
             console.log(
-              `[${this.payment.walletAddress}] Transaction found: ${formattedTx.txID}`
+              `[${this.payment.orderId}] Transaction found: ${formattedTx.txID}`
             );
             resolve({
               success: true,
@@ -129,7 +131,7 @@ export class TronMonitor {
     success: boolean;
     txHash: string;
   }> {
-    console.log(`[${this.payment.walletAddress}] start monitoring...`);
+    console.log(`[${this.payment.orderId}] start monitoring...`);
 
     return new Promise<{
       success: boolean;
@@ -150,7 +152,8 @@ export class TronMonitor {
 
       if (this.payment.expireAt) {
         this.timeoutId = setTimeout(() => {
-          reject(new Error("Time is up"));
+          console.log(`[${this.payment.orderId}] Time is up`);
+          resolve({ success: false, txHash: "" });
         }, this.payment.expireAt.getTime() - Date.now());
 
         activeTimers[getTimeoutKey(this.payment._id)] =
@@ -173,6 +176,6 @@ export class TronMonitor {
       delete activeTimers[getTimeoutKey(this.payment._id)];
     }
 
-    console.log(`[${this.payment.walletAddress}] monitoring stopped.`);
+    console.log(`[${this.payment.orderId}] monitoring stopped.`);
   }
 }
