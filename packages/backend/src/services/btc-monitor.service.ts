@@ -28,19 +28,23 @@ export class BtcMonitor {
     const result = await new Promise<{
       success: boolean;
       txHash: string;
-    }>((resolve) => {
-      transactions.map((tx) => {
-        const formattedTx = this.formatTransaction(tx);
-        if (this.isValidTransaction(formattedTx)) {
-          console.log(
-            `${this.payment.orderId} Transaction found: ${formattedTx.txHash}`
-          );
-          resolve({
-            success: true,
-            txHash: formattedTx.txHash,
-          });
-        }
-      });
+    }>((resolve, reject) => {
+      try {
+        transactions.map((tx) => {
+          const formattedTx = this.formatTransaction(tx);
+          if (this.isValidTransaction(formattedTx)) {
+            console.log(
+              `${this.payment.orderId} Transaction found: ${formattedTx.txHash}`
+            );
+            resolve({
+              success: true,
+              txHash: formattedTx.txHash,
+            });
+          }
+        });
+      } catch (error) {
+        reject(error);
+      }
     });
 
     return result;
@@ -99,7 +103,16 @@ export class BtcMonitor {
       activeTimers[getIntevalKey(this.payment._id)] = this.monitoringIntervalId;
 
       if (this.payment.expireAt) {
-        this.timeoutId = setTimeout(() => {
+        this.timeoutId = setTimeout(async () => {
+          try {
+            const result = await this.checkTransactions();
+            if (result) {
+              return resolve(result);
+            }
+          } catch (error) {
+            return reject(error);
+          }
+
           console.log(`[${this.payment.orderId}] Time is up`);
           resolve({ success: false, txHash: "" });
         }, this.payment.expireAt.getTime() - Date.now());

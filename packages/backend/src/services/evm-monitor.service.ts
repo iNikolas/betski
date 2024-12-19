@@ -1,6 +1,5 @@
 import Moralis from "moralis";
-import { MoralisSingleton } from "./moralis-singleton";
-import { ICoinDoc, IPaymentDoc, PaymentStatus } from "../models";
+import { ICoinDoc, IPaymentDoc } from "../models";
 import { Chain, envs, moralisIds } from "../constants";
 import { activeTimers, getIntevalKey, getTimeoutKey } from "../utils";
 import axios from "axios";
@@ -73,23 +72,18 @@ export class EVMMonitor {
   }
 
   private async checkTransactionsTatum() {
-    const res = (await axios.get(
-      `${this.tatumpV4ApiUrl}/transactions?chain=${this.tatumChain}&addresses=${this.payment.walletAddress}&transactionTypes=${this.transactionTypes}&transactionSubtype=incoming&pageSize=10&blockFrom=${this.fromBlock}`,
-      {
-        headers: {
-          "x-api-key": envs.TATUM_API_KEY,
-        },
-      }
-    )) as {
+    const reqUrl = `${this.tatumpV4ApiUrl}/transactions?chain=${this.tatumChain}&addresses=${this.payment.walletAddress}&transactionTypes=${this.transactionTypes}&transactionSubtype=incoming&pageSize=10&blockFrom=${this.fromBlock}`;
+    const res = (await axios.get(reqUrl, {
+      headers: {
+        "x-api-key": envs.TATUM_API_KEY,
+      },
+    })) as {
       data: {
         result: Transaction[];
       };
     };
 
-    console.log(
-      "Request url: ",
-      `${this.tatumpV4ApiUrl}/transactions?chain=${this.tatumChain}&addresses=${this.payment.walletAddress}&transactionTypes=${this.transactionTypes}&transactionSubtype=incoming&pageSize=10&blockFrom=${this.fromBlock}`
-    );
+    console.log("Request url: ", reqUrl);
 
     if (res.data.result.length) {
       for (const tx of res.data.result) {
@@ -145,7 +139,16 @@ export class EVMMonitor {
       activeTimers[getIntevalKey(this.payment._id)] = this.monitoringIntervalId;
 
       if (this.payment.expireAt) {
-        this.timeoutId = setTimeout(() => {
+        this.timeoutId = setTimeout(async () => {
+          try {
+            const result = await this.checkTransactionsTatum();
+            if (result) {
+              return resolve(result);
+            }
+          } catch (error) {
+            return reject(error);
+          }
+
           console.log(`[${this.payment.orderId}] Time is up`);
           resolve({ success: false, txHash: "" });
         }, this.payment.expireAt.getTime() - Date.now());

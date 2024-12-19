@@ -1,5 +1,5 @@
 import { ICoinDoc, IPaymentDoc } from "../models";
-import { Chain, tronWeb } from "../constants";
+import { Chain } from "../constants";
 import axios from "axios";
 import { activeTimers, getIntevalKey, getTimeoutKey } from "../utils";
 
@@ -151,7 +151,16 @@ export class TronMonitor {
       activeTimers[getIntevalKey(this.payment._id)] = this.monitoringIntervalId;
 
       if (this.payment.expireAt) {
-        this.timeoutId = setTimeout(() => {
+        this.timeoutId = setTimeout(async () => {
+          try {
+            const result = await this.checkTrxTransactions();
+            if (result) {
+              return resolve(result);
+            }
+          } catch (error) {
+            return reject(error);
+          }
+
           console.log(`[${this.payment.orderId}] Time is up`);
           resolve({ success: false, txHash: "" });
         }, this.payment.expireAt.getTime() - Date.now());
