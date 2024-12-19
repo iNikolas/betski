@@ -368,13 +368,24 @@ export async function sendAllFundsTrx(
     privateKey,
   });
 
+  let availableBandwidth = 0;
+  try {
+    const resources = await tronWeb.trx.getAccountResources(senderAddress);
+    availableBandwidth = resources.freeNetLimit - resources.freeNetUsed;
+
+    console.log(`Available Bandwidth: ${availableBandwidth}`);
+  } catch (error) {
+    console.error(error);
+    throw new Error("Cannot get Available Bandwidth");
+  }
+
   const balance = await retry(
     async () => await tronWeb.trx.getBalance(senderAddress),
     "getBalance"
   );
 
   console.log(`Sender balance: ${balance} SUN`);
-  const feeLimit = 1e6;
+  const feeLimit = availableBandwidth > 200 ? 1e6 : 2e6;
   if (balance <= feeLimit) {
     throw new Error("Insufficient funds to cover fees");
   }
