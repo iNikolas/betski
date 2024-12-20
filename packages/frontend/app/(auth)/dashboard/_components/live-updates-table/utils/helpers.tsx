@@ -12,7 +12,6 @@ import { headerKeysMap } from "../config/constants";
 
 export function mapTableData(data: Transaction[]): TableProps["rows"] {
   return data.map((item) => {
-    console.log(item.id);
     return {
       key: item.id,
       [headerKeysMap.account]: (

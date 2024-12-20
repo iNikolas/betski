@@ -12,21 +12,23 @@ import {
 export function useShow({ isSuccess }: { isSuccess: boolean }) {
   const [show, setShow] = React.useState(false);
 
-  const { firstShow } = useFirstShowStore();
+  const { firstShow, firstShowChanged } = useFirstShowStore();
 
-  const { data } = useProfileQueryData();
+  const { data, isLoading } = useProfileQueryData();
 
   const profileDataRef = React.useRef(data);
 
   React.useEffect(() => {
     let timer: NodeJS.Timeout;
 
-    if (
-      firstShow &&
-      (!profileDataRef.current?.email || !profileDataRef.current.name)
-    ) {
+    if (firstShow && !isLoading) {
       timer = setTimeout(() => {
-        setShow(true);
+        if (!profileDataRef.current?.email || !profileDataRef.current.name) {
+          setShow(true);
+          return;
+        }
+
+        firstShowChanged(false);
       }, showIntroModalDelayMs);
     }
 
@@ -35,7 +37,7 @@ export function useShow({ isSuccess }: { isSuccess: boolean }) {
         clearTimeout(timer);
       }
     };
-  }, [firstShow]);
+  }, [firstShow, firstShowChanged, isLoading]);
 
   React.useLayoutEffect(() => {
     profileDataRef.current = data;
@@ -44,8 +46,9 @@ export function useShow({ isSuccess }: { isSuccess: boolean }) {
   React.useEffect(() => {
     if (isSuccess) {
       setShow(false);
+      firstShowChanged(false);
     }
-  }, [isSuccess, setShow]);
+  }, [firstShowChanged, isSuccess, setShow]);
 
   return [show, setShow] as const;
 }
