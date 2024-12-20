@@ -9,6 +9,7 @@ export interface ProfileApiResponse {
   balance: number;
   name: string;
   email?: string;
+  discordAccount?: string;
   wallets: {
     EVM: WalletApiResponse;
     BTC: WalletApiResponse;

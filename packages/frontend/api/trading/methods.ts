@@ -134,8 +134,8 @@ export async function getRecentTransactions({
   );
 
   return data
-    .map((transaction) => ({
-      id: `${transaction.account}-${transaction.amountReised}-${transaction.leaderboard.position}-${transaction.recentPurchases}`,
+    .map((transaction, index) => ({
+      id: `${transaction.account}-${transaction.amountReised}-${transaction.leaderboard.position}-${transaction.recentPurchases}-record-no-${index}`,
       wallet: transaction.account,
       amount: transaction.amountReised,
       leaderboardPos: transaction.leaderboard.position,

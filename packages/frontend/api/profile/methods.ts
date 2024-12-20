@@ -15,6 +15,7 @@ import {
   ProfileApiResponse,
   PurchaseHistoryRecordApiResponse,
 } from "./types";
+import { parseApiProfileData } from "./utils/helpers";
 
 export async function getProfileDetails({
   accessToken,
@@ -23,35 +24,27 @@ export async function getProfileDetails({
     headers: { Authorization: `Bearer ${accessToken}` },
   });
 
-  return {
-    tokens: data.balance,
-    name: data.name,
-    email: data.email ?? "",
-    address: data.address,
-  };
+  return parseApiProfileData(data);
 }
 
 export async function updateProfile({
   accessToken,
   name,
   email,
-}: UserCredentials & Partial<{ name: string; email: string }>): Promise<
+  discordAccount,
+}: UserCredentials &
+  Partial<{ name: string; email: string; discordAccount: string }>): Promise<
   BalanceDetails & UserDetails
 > {
   const { data } = await axios.patch<ProfileApiResponse>(
     `${apiUrl}/user`,
-    { name, email },
+    { name, email, discordAccount },
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     }
   );
 
-  return {
-    tokens: data.balance,
-    name: data.name,
-    email: data.email ?? "",
-    address: data.address,
-  };
+  return parseApiProfileData(data);
 }
 
 export async function getPurchaseHistory({

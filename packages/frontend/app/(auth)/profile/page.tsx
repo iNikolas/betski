@@ -9,14 +9,18 @@ import { WalletAddress } from "@/components/containers/wallet-address";
 import { SortType } from "./_components/sort-type";
 import { AllTimeTokens } from "./_components/all-time-tokens";
 import { PurchasedHistoryTable } from "./_components/purchased-history-table";
+import { LinkDiscordButton } from "./_components/link-discord-button";
 
 export default function Page() {
   return (
     <div className="pt-[49px] xs:pt-[42px] pb-[103px] xs:pb-[99px] lg:pb-[112px] max-w-[810px] mx-auto">
-      <div className="flex flex-col xs:flex-row xs:justify-between gap-3 items-center mb-[26px]">
+      <div className="flex flex-col xs:flex-row xs:justify-between gap-3 items-center">
         <WalletAddress />
         <h3 className="xs:order-1">Your profile</h3>
         <LogoutButton className="max-xs:hidden order-2" />
+      </div>
+      <div className="mb-[26px]">
+        <LinkDiscordButton />
       </div>
       <ProfileStats className="mb-3" />
       <BlurCard className="p-6 mb-[22px]">
