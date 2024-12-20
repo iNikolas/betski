@@ -29,9 +29,13 @@ class UserController {
 
     try {
       const userId = req.user.id;
-      const { name, email } = req.body;
+      const { name, email, discordAccount } = req.body;
 
-      const updatedUser = await UserService.updateUser(userId, { name, email });
+      const updatedUser = await UserService.updateUser(userId, {
+        name,
+        email,
+        discordAccount,
+      });
       return res.json(updatedUser);
     } catch (error: any) {
       return res
