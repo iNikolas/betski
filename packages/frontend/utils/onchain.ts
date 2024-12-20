@@ -1,8 +1,10 @@
 import { Transaction } from "@solana/web3.js";
 
+import { showErrorMessage } from "./helpers";
+
 export async function signExistingTransaction(tx: string) {
   if (!window.solana || !window.solana.isPhantom) {
-    console.error("Phantom Wallet not found!");
+    showErrorMessage("Phantom Wallet not found!");
     return;
   }
 

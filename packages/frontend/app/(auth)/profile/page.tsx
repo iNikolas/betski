@@ -20,7 +20,7 @@ export default function Page() {
         <LogoutButton className="max-xs:hidden order-2" />
       </div>
       <div className="mb-[26px]">
-        <LinkDiscordButton />
+        <LinkDiscordButton className="btn-ghost p-0 min-h-0 hover:bg-transparent ml-auto" />
       </div>
       <ProfileStats className="mb-3" />
       <BlurCard className="p-6 mb-[22px]">
