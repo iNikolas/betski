@@ -8,15 +8,11 @@ import { useUpdateProfileMutation } from "../mutations";
 export function useProfileDataSync() {
   const { user } = usePrivy();
   const { data } = useProfileQueryData();
-  const { mutate, isPending } = useUpdateProfileMutation();
+  const { mutate } = useUpdateProfileMutation();
 
   React.useEffect(() => {
     if (user && data && user.discord?.username && !data.discordAccount) {
       mutate();
     }
   }, [data, mutate, user]);
-
-  return {
-    isPending,
-  };
 }

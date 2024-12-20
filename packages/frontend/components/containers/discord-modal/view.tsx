@@ -4,6 +4,7 @@ import React from "react";
 
 import { cn } from "@/utils/helpers";
 import { Modal } from "@/components/ui/modal";
+import { useProfileDataSync } from "@/utils/hooks/user";
 import { LinkDiscordButton } from "@/app/(auth)/profile/_components/link-discord-button";
 
 import { useShow } from "./utils/hooks";
@@ -13,6 +14,8 @@ export function DiscordModal({
   className,
   ...props
 }: React.DialogHTMLAttributes<HTMLDialogElement>) {
+  useProfileDataSync();
+
   const { firstShowChanged } = useFirstShowDiscordStore();
 
   const [show, setShow] = useShow();
