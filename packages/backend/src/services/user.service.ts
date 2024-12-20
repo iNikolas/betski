@@ -11,7 +11,8 @@ class UserService {
         throw new Error("User not found");
       }
 
-      const { refreshToken, wallets, ...userWithoutSensitiveFields } = user.toObject();
+      const { refreshToken, wallets, ...userWithoutSensitiveFields } =
+        user.toObject();
       return userWithoutSensitiveFields;
     } catch (error) {
       throw new Error(`Error retrieving user`);
@@ -27,7 +28,10 @@ class UserService {
     return user;
   }
 
-  async updateUser(userId: string, updates: { name?: string; email?: string }) {
+  async updateUser(
+    userId: string,
+    updates: { name?: string; email?: string; discordAccount?: string }
+  ) {
     try {
       const user = await UserModel.findById(userId);
       if (!user) {
@@ -36,6 +40,7 @@ class UserService {
 
       if (updates.name) user.name = updates.name;
       if (updates.email) user.email = updates.email;
+      if (updates.discordAccount) user.discordAccount = updates.discordAccount;
 
       await user.save();
 

@@ -3,6 +3,10 @@ import { body, query } from "express-validator";
 export const updateUserValidator = [
   body("name").optional().isString().withMessage("Name must be a string"),
   body("email").optional().isEmail().withMessage("Invalid email format"),
+  body("discordAccount")
+    .optional()
+    .matches(/^.+#\d+$/)
+    .withMessage("Discord account must be in the format nickname#numbers"),
 ];
 
 export const validateGetUserPayments = [

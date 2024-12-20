@@ -22,13 +22,14 @@ export interface IUser {
   address: string;
   email: string;
   name: string;
+  discordAccount: string;
   refreshToken: string;
   wallets?: IUserWallets;
   balance: number;
 }
 
 export interface IUserDoc extends IUser, Document {
-  _id: Types.ObjectId
+  _id: Types.ObjectId;
 }
 
 export const userSchema = new Schema<IUserDoc>(
@@ -40,6 +41,7 @@ export const userSchema = new Schema<IUserDoc>(
       trim: true,
     },
     name: { type: String, required: false },
+    discordAccount: { type: String, required: false },
     refreshToken: { type: String, default: "" },
     wallets: {
       EVM: {
