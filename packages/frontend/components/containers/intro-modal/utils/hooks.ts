@@ -13,6 +13,8 @@ export function useShow({ isSuccess }: { isSuccess: boolean }) {
   const [show, setShow] = React.useState(false);
 
   const { firstShow, firstShowChanged } = useFirstShowStore();
+  const { valueChanged: emailChanged } = useEmailValueStore();
+  const { valueChanged: nameChanged } = useNameValueStore();
 
   const { data, isLoading } = useProfileQueryData();
 
@@ -50,17 +52,26 @@ export function useShow({ isSuccess }: { isSuccess: boolean }) {
     }
   }, [firstShowChanged, isSuccess, setShow]);
 
+  React.useEffect(() => {
+    if (!show) {
+      emailChanged("");
+      nameChanged("");
+    }
+  }, [emailChanged, nameChanged, show]);
+
   return [show, setShow] as const;
 }
 
-export function usePrefillForm() {
+export function usePrefillForm(show: boolean) {
   const { valueChanged: emailChanged } = useEmailValueStore();
   const { valueChanged: nameChanged } = useNameValueStore();
 
   const { data } = useProfileQueryData();
 
   React.useEffect(() => {
-    emailChanged(data?.email ?? "");
-    nameChanged(data?.name ?? "");
-  }, [data, emailChanged, nameChanged]);
+    if (show) {
+      emailChanged(data?.email ?? "");
+      nameChanged(data?.name ?? "");
+    }
+  }, [data, emailChanged, nameChanged, show]);
 }
