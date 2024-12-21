@@ -26,7 +26,7 @@ export function IntroModal({
 
   const [show, setShow] = useShow({ isSuccess });
 
-  usePrefillForm();
+  usePrefillForm(show);
 
   return (
     <Modal
