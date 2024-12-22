@@ -5,10 +5,12 @@ import csv from "csv-parser";
 import { CoinModel, IUserDoc, LeaderboardModel, UserModel } from "../models";
 import { leaderboardService, paymentService } from "../services";
 import { InvestorData } from "../@types";
+import { handlePaymentResult } from "./monitor.utils";
 
 export async function updateUserInitialBalance(
   investorData: InvestorData,
   user: IUserDoc,
+  address?: string,
   session?: ClientSession
 ) {
   const coin = await CoinModel.findOne({ symbol: "ADA" });
@@ -20,16 +22,15 @@ export async function updateUserInitialBalance(
     user,
     investorData.usdAmount,
     investorData.offPlatformCoins,
-    investorData.address,
+    address ?? investorData.address,
     investorData.txHash,
     session
   );
 
-  await leaderboardService.updateLeaderboard(
-    investorData.address,
-    payment.betskiAmount,
-    payment.usdAmount,
-    session
+  handlePaymentResult(
+    { success: true, txHash: investorData.txHash },
+    payment,
+    user
   );
 }
 
@@ -74,9 +75,13 @@ export async function parseInvestorCsv(
       .on("data", (row) => {
         investors.push({
           ...(row.discord && { discordAccount: row.discord }),
-          offPlatformCoins: Number.parseFloat(row.TOKENS.replace(/,/g, "")),
+          offPlatformCoins: row.TOKENS
+            ? Number.parseFloat(row.TOKENS.replace(/,/g, ""))
+            : 0,
           address: row.Wallet,
-          usdAmount: Number.parseFloat(row.USD.replace(/,/g, "")),
+          usdAmount: row.USD
+            ? Number.parseFloat(row.USD.replace(/[$,]/g, ""))
+            : 0,
           txHash: row.TXID,
         });
       })
