@@ -16,6 +16,7 @@ export const routes = {
   profile: "/profile",
   whitepaper: "https://betski.gitbook.io/betski-whitepaper",
   betskiWebsite: "https://betski.com/",
+  termsAndConditions: "/terms-and-conditions",
 } as const;
 
 export const guestRoutesList = [routes.login] as const;

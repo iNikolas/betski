@@ -1,6 +1,7 @@
 import type { Config } from "tailwindcss";
 import daisyui from "daisyui";
 import themes from "daisyui/src/theming/themes";
+import typography from "@tailwindcss/typography";
 import { colors, customBreakpoints, palette } from "./theme";
 
 export default {
@@ -46,5 +47,5 @@ export default {
       },
     ],
   },
-  plugins: [daisyui],
+  plugins: [daisyui, typography],
 } satisfies Config;
