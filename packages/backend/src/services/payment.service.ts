@@ -1,4 +1,4 @@
-import { Model, Types } from "mongoose";
+import { ClientSession, Model, Types } from "mongoose";
 import QRCode from "qrcode";
 import {
   ICoinDoc,
@@ -110,7 +110,8 @@ class PaymentService {
     usdAmount: number,
     betskiAmount: number,
     walletAddress: string,
-    txHash: string
+    txHash: string,
+    session?: ClientSession
   ) {
     const network = coin.isNative ? coin.nativeChain : Chain.BinanceSmartChain;
     if (!network) {
@@ -120,7 +121,7 @@ class PaymentService {
     const expireAt = null;
     const amount = 0;
 
-    const payment = await PaymentModel.create({
+    const payment = new PaymentModel({
       coinId: coin._id,
       userId: user._id,
       usdAmount,
@@ -133,6 +134,8 @@ class PaymentService {
       network,
       txHash,
     });
+
+    await payment.save({ session });
 
     return payment;
   }

@@ -70,7 +70,7 @@ export async function getPurchaseHistory({
 
   return {
     data: data.data.map((record) => ({
-      id: record.orderId.toString(),
+      id: `${record.orderId}-${record._id}-page:${data.currentPage}`,
       amountUSD: record.usdAmount,
       amountTokens: record.betskiAmount,
       createdAt: record.updatedAt ?? new Date().toISOString(),

@@ -1,7 +1,13 @@
-import { Types } from "mongoose";
-import { UserModel } from "../models/User";
-import { HttpError } from "../utils";
+import path from "path";
+import { ClientSession, Types } from "mongoose";
+import { IUserDoc, UserModel } from "../models/User";
+import {
+  HttpError,
+  parseInvestorCsv,
+  updateUserInitialBalance,
+} from "../utils";
 import { StatusCodes } from "http-status-codes";
+import { InvestorData } from "../@types";
 
 class UserService {
   async getUser(userId: string) {
@@ -30,7 +36,8 @@ class UserService {
 
   async updateUser(
     userId: string,
-    updates: { name?: string; email?: string; discordAccount?: string }
+    updates: { name?: string; email?: string; discordAccount?: string },
+    session?: ClientSession
   ) {
     try {
       const user = await UserModel.findById(userId);
@@ -42,11 +49,49 @@ class UserService {
       if (updates.email) user.email = updates.email;
       if (updates.discordAccount) user.discordAccount = updates.discordAccount;
 
-      await user.save();
+      await user.save({ session });
 
       const { refreshToken, ...userWithoutSensitiveFields } = user.toObject();
       return userWithoutSensitiveFields;
     } catch (error) {
+      console.error(error);
+      throw new Error(`Error updating user`);
+    }
+  }
+
+  async writePreseedTransactions({
+    discordAccount,
+    session,
+    userId,
+  }: {
+    discordAccount: string;
+    session?: ClientSession;
+    userId: string;
+  }) {
+    try {
+      const user = await UserModel.findById(userId);
+
+      if (!user) {
+        throw new Error("User not found");
+      }
+
+      const investors: InvestorData[] = await parseInvestorCsv(
+        path.join(__dirname, "../..", "data/funding_rounds_data_pre_seed.csv")
+      );
+      const matchedInvestorTransactions = investors.filter(
+        (investor) => investor.discordAccount === discordAccount
+      );
+
+      for (const investorDataRecord of matchedInvestorTransactions) {
+        await updateUserInitialBalance(
+          investorDataRecord,
+          user,
+          user.address,
+          session
+        );
+      }
+    } catch (error) {
+      console.error(error);
       throw new Error(`Error updating user`);
     }
   }

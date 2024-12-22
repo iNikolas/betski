@@ -1,4 +1,4 @@
-import { Model, Types } from "mongoose";
+import { ClientSession, Model } from "mongoose";
 import { ILeaderboardDoc, LeaderboardModel } from "../models";
 import { IPaginatedResult } from "../@types";
 
@@ -12,7 +12,8 @@ class LeaderboardService {
   async updateLeaderboard(
     walletAddress: string,
     tokensBought: number,
-    salesAmount: number
+    salesAmount: number,
+    session?: ClientSession
   ) {
     const leaderboardEntry = await this.model.findOne({
       walletAddress,
@@ -21,13 +22,14 @@ class LeaderboardService {
       leaderboardEntry.totalTokens += tokensBought;
       leaderboardEntry.totalSales += salesAmount;
 
-      await leaderboardEntry.save();
+      await leaderboardEntry.save({ session });
     } else {
-      await this.model.create({
+      const newEntry = new this.model({
         walletAddress,
         totalTokens: tokensBought,
         totalSales: salesAmount,
       });
+      await newEntry.save({ session });
     }
   }
 

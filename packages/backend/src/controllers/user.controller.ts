@@ -3,6 +3,7 @@ import { validationResult } from "express-validator";
 import UserService from "../services/user.service";
 import { IAuthenticatedRequest } from "../@types";
 import { paymentService } from "../services";
+import { IUserDoc } from "../models";
 
 class UserController {
   async getUser(req: any, res: Response) {
@@ -31,13 +32,32 @@ class UserController {
       const userId = req.user.id;
       const { name, email, discordAccount } = req.body;
 
-      const updatedUser = await UserService.updateUser(userId, {
+      const user = (await UserService.getUser(userId)) as IUserDoc;
+
+      if (user.discordAccount && discordAccount) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Discord account already exists" });
+      }
+
+      await UserService.updateUser(userId, {
         name,
         email,
         discordAccount,
       });
+
+      if (discordAccount) {
+        await UserService.writePreseedTransactions({
+          userId,
+          discordAccount,
+        });
+      }
+
+      const updatedUser = (await UserService.getUser(userId)) as IUserDoc;
+
       return res.json(updatedUser);
     } catch (error: any) {
+      console.error("Error updating user:", error);
       return res
         .status(500)
         .json({ message: `Error updating user: ${error.message}` });
