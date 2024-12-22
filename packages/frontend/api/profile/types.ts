@@ -42,4 +42,6 @@ export interface PurchaseHistoryRecordApiResponse {
   createdAt?: string;
   txHash?: string;
   withdrawTxHash?: string;
+  __v: number;
+  _id: string;
 }
