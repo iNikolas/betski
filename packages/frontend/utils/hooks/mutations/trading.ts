@@ -105,12 +105,11 @@ export function useBuyTokensMutation() {
           }
         } catch (error) {
           const msg = extractErrorMessage(error);
-
-          if (msg?.toLowerCase()?.includes("blockhash not found")) {
-            toast.error("Transaction expired. Try again");
-          } else {
-            showErrorMessage(error);
-          }
+          showErrorMessage(
+            msg?.toLowerCase()?.includes("blockhash not found")
+              ? "Transaction expired. Try again"
+              : msg
+          );
         }
       }
     },
