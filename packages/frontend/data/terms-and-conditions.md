@@ -46,9 +46,13 @@ $BETSKI tokens will be airdropped directly to the wallets of investors. Particip
 
 ## 6. No Guarantees or Expectations of Profit
 
-### 6.1. There are no guarantees regarding the future value of $BETSKI tokens.
+### 6.1.
 
-### 6.2. Participation in the $BETSKI token sale should not be construed as an investment or an opportunity to profit.
+There are no guarantees regarding the future value of $BETSKI tokens.
+
+### 6.2.
+
+Participation in the $BETSKI token sale should not be construed as an investment or an opportunity to profit.
 
 ## 7. Token Sale Risks
 

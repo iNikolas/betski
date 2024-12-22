@@ -1,4 +1,3 @@
-import { toast } from "react-toastify";
 import { usePrivy } from "@privy-io/react-auth";
 import { useMutation } from "@tanstack/react-query";
 
