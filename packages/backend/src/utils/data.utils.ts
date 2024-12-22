@@ -1,8 +1,37 @@
+import { ClientSession } from "mongoose";
 import path from "path";
 import fs from "fs";
 import csv from "csv-parser";
 import { CoinModel, IUserDoc, LeaderboardModel, UserModel } from "../models";
 import { leaderboardService, paymentService } from "../services";
+import { InvestorData } from "../@types";
+
+export async function updateUserInitialBalance(
+  investorData: InvestorData,
+  user: IUserDoc,
+  session?: ClientSession
+) {
+  const coin = await CoinModel.findOne({ symbol: "ADA" });
+  if (!coin) {
+    throw new Error("coin not found");
+  }
+  const payment = await paymentService.createIntialPayment(
+    coin,
+    user,
+    investorData.usdAmount,
+    investorData.offPlatformCoins,
+    investorData.address,
+    investorData.txHash,
+    session
+  );
+
+  await leaderboardService.updateLeaderboard(
+    investorData.address,
+    payment.betskiAmount,
+    payment.usdAmount,
+    session
+  );
+}
 
 export async function initializeFunders() {
   const count = await LeaderboardModel.countDocuments();
@@ -10,55 +39,51 @@ export async function initializeFunders() {
 
   const filePath = path.join(__dirname, "../..", "data/fun.csv");
 
-  const results: any[] = [];
+  const results = await parseInvestorCsv(filePath);
 
-  await new Promise((resolve, reject) => {
+  const wallets = results.map((r) => r.address);
+  const uniqueWallets = [...new Set(wallets)];
+  const users = uniqueWallets.map((address) => {
+    const newUser = new UserModel({
+      address,
+      email: "",
+      name: "",
+      refreshToken: "",
+    });
+
+    return newUser;
+  });
+
+  await UserModel.create(users);
+
+  for (const r of results) {
+    const user = users.find((u) => u.address === r.address) as IUserDoc;
+    await updateUserInitialBalance(r, user);
+  }
+
+  console.log(`Funders initialized.`);
+}
+
+export async function parseInvestorCsv(
+  filePath: string
+): Promise<InvestorData[]> {
+  const investors: InvestorData[] = [];
+  return new Promise((resolve, reject) => {
     fs.createReadStream(filePath)
       .pipe(csv())
-      .on("data", (data: any) => results.push(data))
-      .on("end", async () => {
-        const wallets = results.map((r) => r.Wallet);
-        const uniqueWallets = [...new Set(wallets)];
-        const users = uniqueWallets.map((address) => {
-          const newUser = new UserModel({
-            address,
-            email: "",
-            name: "",
-            refreshToken: "",
-          });
-
-          return newUser;
+      .on("data", (row) => {
+        investors.push({
+          ...(row.discord && { discordAccount: row.discord }),
+          offPlatformCoins: Number.parseFloat(row.TOKENS.replace(/,/g, "")),
+          address: row.Wallet,
+          usdAmount: Number.parseFloat(row.USD.replace(/,/g, "")),
+          txHash: row.TXID,
         });
-
-        await UserModel.create(users);
-
-        for (const r of results) {
-          const user = users.find((u) => u.address === r.Wallet) as IUserDoc;
-          const coin = await CoinModel.findOne({ symbol: "ADA" });
-          if (!coin) {
-            throw new Error("coin not found");
-          }
-          const payment = await paymentService.createIntialPayment(
-            coin,
-            user,
-            Number(r.USD.replace(/,/g, "")),
-            Number(r.TOKENS.replace(/,/g, "")),
-            r.Wallet,
-            r.TXID
-          );
-
-          await leaderboardService.updateLeaderboard(
-            r.Wallet,
-            payment.betskiAmount,
-            payment.usdAmount
-          );
-        }
-
-        console.log(`Funders initialized.`);
-        resolve(true);
       })
-      .on("error", (err: Error) => {
-        reject(err);
+      .on("end", () => resolve(investors))
+      .on("error", (error) => {
+        console.error("Error parsing CSV file:", error);
+        reject(error);
       });
   });
 }

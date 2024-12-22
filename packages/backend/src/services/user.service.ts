@@ -1,4 +1,4 @@
-import { Types } from "mongoose";
+import { ClientSession, Types } from "mongoose";
 import { UserModel } from "../models/User";
 import { HttpError } from "../utils";
 import { StatusCodes } from "http-status-codes";
@@ -30,7 +30,8 @@ class UserService {
 
   async updateUser(
     userId: string,
-    updates: { name?: string; email?: string; discordAccount?: string }
+    updates: { name?: string; email?: string; discordAccount?: string },
+    session?: ClientSession
   ) {
     try {
       const user = await UserModel.findById(userId);
@@ -42,7 +43,7 @@ class UserService {
       if (updates.email) user.email = updates.email;
       if (updates.discordAccount) user.discordAccount = updates.discordAccount;
 
-      await user.save();
+      await user.save({ session });
 
       const { refreshToken, ...userWithoutSensitiveFields } = user.toObject();
       return userWithoutSensitiveFields;

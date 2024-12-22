@@ -2,6 +2,14 @@ import { Request } from "express";
 import { Types, Document } from "mongoose";
 // import { Chain } from "../constants";
 
+export interface InvestorData {
+  discordAccount?: string;
+  offPlatformCoins: number;
+  address: string;
+  usdAmount: number;
+  txHash: string;
+}
+
 export interface IBaseDoc extends Document {
   _id: Types.ObjectId;
   createdAt: Date;
