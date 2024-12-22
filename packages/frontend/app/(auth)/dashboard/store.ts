@@ -28,3 +28,26 @@ export const useAmountValueStore = create(
     { name: "amount-value-storage" }
   )
 );
+
+export const useAgreeTermsCheckedStore = create<{
+  value: boolean;
+  valueChanged: (val: boolean) => void;
+}>((set) => ({
+  value: false,
+  valueChanged: (value) => set({ value }),
+}));
+
+export const useShowAgreeTermsCheckboxStore = create(
+  persist<{
+    value: boolean;
+    userId: string;
+    valueChanged: (data: { value: boolean; userId: string }) => void;
+  }>(
+    (set) => ({
+      value: true,
+      userId: "",
+      valueChanged: ({ value, userId }) => set({ value, userId }),
+    }),
+    { name: "show-agree-terms-checkbox-storage" }
+  )
+);

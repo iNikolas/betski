@@ -3,7 +3,7 @@ import React from "react";
 import BottomLeftSvg from "@/assets/backgrounds/bottom-left.svg";
 import TopRightSvg from "@/assets/backgrounds/top-right.svg";
 
-export default function RootLayout({
+export default function Layout({
   children,
 }: Readonly<{
   children: React.ReactNode;

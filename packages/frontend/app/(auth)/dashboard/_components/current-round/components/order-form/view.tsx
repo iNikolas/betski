@@ -10,6 +10,7 @@ import { TotalWorth } from "./components/total-worth";
 import { AmountInput } from "./components/amount-input";
 import { CurrencyType } from "./components/currency-type";
 import { SubmitButton } from "./components/submit-button";
+import { AgreeCheckbox } from "./components/agree-checkbox";
 
 export function OrderForm({
   className,
@@ -33,6 +34,7 @@ export function OrderForm({
         Total worth <TotalWorth />
       </p>
       <SubmitButton isLoading={isPending} />
+      <AgreeCheckbox className="mt-1 mx-auto max-w-max" />
     </form>
   );
 }

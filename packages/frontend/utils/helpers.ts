@@ -19,7 +19,7 @@ export function sanitizeNumericInput(value: string) {
   return value.replace(/[^0-9.]/g, "").replace(/(\..*?)\..*/g, "$1");
 }
 
-export function extractErrorMessage(e: unknown) {
+export function extractErrorMessage(e: unknown): string {
   if (e instanceof AxiosError) {
     return e.response?.data.error ?? e.response?.data.message ?? e.message;
   }
@@ -31,6 +31,8 @@ export function extractErrorMessage(e: unknown) {
   if (typeof e === "string") {
     return e;
   }
+
+  return "Unknown error";
 }
 
 export function showErrorMessage(e: unknown) {
