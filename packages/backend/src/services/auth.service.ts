@@ -23,6 +23,11 @@ class AuthService {
     email?: string
   ) {
     try {
+      jwtService.verify(signature, process.env.OAUTH_PUBLIC_KEY ?? "", {
+        issuer: "privy.io",
+        audience: process.env.OAUTH_APP_ID,
+      });
+
       let user = await UserModel.findOne({ address });
       if (!user) {
         if (email) {
