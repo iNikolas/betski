@@ -61,7 +61,7 @@ export function useCompletedOrderEffect() {
 
   React.useEffect(() => {
     if (isCompletedOrder) {
-      queryClient.refetchQueries({
+      queryClient.invalidateQueries({
         queryKey: [
           "leaderboard",
           "balance-details",

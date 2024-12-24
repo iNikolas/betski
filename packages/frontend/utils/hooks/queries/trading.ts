@@ -1,8 +1,5 @@
-import { usePrivy } from "@privy-io/react-auth";
 import { useQuery } from "@tanstack/react-query";
 
-import { getApiAccessToken } from "@/api/auth";
-import { pollingIntervalMs, shortPollingIntervalMs } from "@/config/constants";
 import {
   getCurrenciesList,
   getCurrentSeedRound,
@@ -10,6 +7,8 @@ import {
   getRecentTransactions,
   getTokenPurchaseData,
 } from "@/api/trading";
+import { getAccessToken } from "@/utils/helpers";
+import { pollingIntervalMs, shortPollingIntervalMs } from "@/config/constants";
 import { useActiveOrderStore } from "@/components/containers/order-modal/store";
 
 export function useCurrentSeedRoundQueryData() {
@@ -27,19 +26,10 @@ export function useCurrentSeedRoundQueryData() {
 }
 
 export function useCurrenciesListDataQuery() {
-  const { user, getAccessToken } = usePrivy();
-  const address = user?.wallet?.address;
-
   const query = useQuery({
-    queryKey: ["currencies-list", address],
+    queryKey: ["currencies-list"],
     queryFn: async () => {
-      const signature = await getAccessToken();
-
-      if (!address || !signature) {
-        throw new Error("Access token is required");
-      }
-
-      const accessToken = await getApiAccessToken({ address, signature });
+      const accessToken = getAccessToken();
 
       const data = await getCurrenciesList({
         accessToken,
@@ -53,19 +43,10 @@ export function useCurrenciesListDataQuery() {
 }
 
 export function useRecentTransactionsQueryData() {
-  const { user, getAccessToken } = usePrivy();
-  const address = user?.wallet?.address;
-
   const query = useQuery({
-    queryKey: ["recent-transactions", address],
+    queryKey: ["recent-transactions"],
     queryFn: async () => {
-      const signature = await getAccessToken();
-
-      if (!address || !signature) {
-        throw new Error("Access token is required");
-      }
-
-      const accessToken = await getApiAccessToken({ address, signature });
+      const accessToken = getAccessToken();
 
       const data = await getRecentTransactions({
         accessToken,
@@ -94,25 +75,20 @@ export function useTokenPurchaseQueryData() {
 }
 
 export function useOrderDetailsQueryData() {
-  const { user, getAccessToken } = usePrivy();
   const { order } = useActiveOrderStore();
-
-  const address = user?.wallet?.address;
   const orderId = order?.paymentId;
 
   const query = useQuery({
-    queryKey: ["order-details-data", address, orderId],
+    queryKey: ["order-details-data", orderId],
 
     queryFn: async () => {
-      const signature = await getAccessToken();
-
-      if (!address || !signature || !orderId) {
+      if (!orderId) {
         throw new Error(
           "Required data for order-details-data query is missing"
         );
       }
 
-      const accessToken = await getApiAccessToken({ address, signature });
+      const accessToken = getAccessToken();
 
       const data = await getOrderDetails({ accessToken, orderId });
       return data;

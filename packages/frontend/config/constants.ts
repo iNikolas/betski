@@ -20,6 +20,8 @@ export const maxTokensAmountInputValue = 99999999;
 
 export const accessTokenCookieName = "betski_accessToken";
 
+export const oauthIdentityTokenCookieKey = "privy-id-token";
+
 export const sortOptions = {
   asc: "Ascending",
   desc: "Descending",
