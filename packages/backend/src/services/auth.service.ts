@@ -53,8 +53,6 @@ class AuthService {
           },
         });
 
-        const tokens = await this.getTokens(newUser.id, address);
-        newUser.refreshToken = tokens.refreshToken;
         await newUser.save();
 
         user = newUser;
@@ -64,26 +62,6 @@ class AuthService {
     } catch (error) {
       console.error(error);
       throw new Error(`Auth User Error`);
-    }
-  }
-
-  private async getTokens(userId: string, address: string) {
-    try {
-      const accessToken = jwtService.sign(
-        { id: userId, address },
-        process.env.AT_SECRET as string,
-        { expiresIn: "15m" }
-      );
-
-      const refreshToken = jwtService.sign(
-        { id: userId, address },
-        process.env.RT_SECRET as string,
-        { expiresIn: "7d" }
-      );
-
-      return { accessToken, refreshToken };
-    } catch (error) {
-      throw new Error(`Token Generation Error`);
     }
   }
 }
