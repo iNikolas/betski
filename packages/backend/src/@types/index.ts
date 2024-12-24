@@ -2,6 +2,23 @@ import { Request } from "express";
 import { Types, Document } from "mongoose";
 // import { Chain } from "../constants";
 
+export interface ILinkedAccount {
+  type: string;
+  lv: number;
+  username?: string;
+  address: string;
+}
+
+export interface IOAuthJwtPayload {
+  cr: string;
+  linked_accounts: string;
+  iss: string;
+  iat: number;
+  aud: string;
+  sub: string;
+  exp: number;
+}
+
 export interface InvestorData {
   discordAccount?: string;
   offPlatformCoins: number;
@@ -33,13 +50,13 @@ export interface ICreatePaymentDto {
   coinId: string;
 }
 
-export interface IJwtPayload {
+export interface IJwtPayload extends IOAuthJwtPayload {
   id: string;
   address: string;
 }
 
 export interface IAuthenticatedRequest extends Request {
-  user: IJwtPayload;
+  user: IJwtPayload & { linkedAccounts: ILinkedAccount[] };
 }
 
 export interface IPaginatedResult<T> {
