@@ -19,6 +19,7 @@ class UserController {
   }
 
   async updateUser(req: any, res: Response) {
+    const authenticatedRequest: IAuthenticatedRequest = req;
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -29,7 +30,7 @@ class UserController {
     }
 
     try {
-      const userId = req.user.id;
+      const userId = authenticatedRequest.user.id;
       const { name, email, discordAccount } = req.body;
 
       const user = (await UserService.getUser(userId)) as IUserDoc;
@@ -38,6 +39,22 @@ class UserController {
         return res
           .status(400)
           .json({ success: false, message: "Discord account already exists" });
+      }
+
+      if (discordAccount) {
+        const signedDiscordAccountAddress =
+          authenticatedRequest.user.linkedAccounts.find(
+            (account) => account.type === "discord_oauth"
+          )?.username;
+
+        if (
+          !signedDiscordAccountAddress ||
+          signedDiscordAccountAddress !== discordAccount
+        ) {
+          return res
+            .status(400)
+            .json({ success: false, message: "Invalid discord account" });
+        }
       }
 
       await UserService.updateUser(userId, {
@@ -49,7 +66,7 @@ class UserController {
       if (discordAccount) {
         await UserService.writePreseedTransactions({
           userId,
-          discordAccount,
+          discordAccount: discordAccount.split("#")[0],
         });
       }
 

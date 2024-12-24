@@ -3,6 +3,7 @@ import { useMutation } from "@tanstack/react-query";
 
 import {
   extractErrorMessage,
+  getAccessToken,
   showErrorMessage,
   showSuccessMessage,
 } from "@/utils/helpers";
@@ -12,13 +13,12 @@ import {
   useCurrencyTypeStore,
   useShowAgreeTermsCheckboxStore,
 } from "@/app/(auth)/dashboard/store";
-import { getApiAccessToken } from "@/api/auth";
 import { signExistingTransaction } from "@/utils/onchain";
 import { buyTokens, getWaitingOrders, sendSignedTx } from "@/api/trading";
 import { useActiveOrderStore } from "@/components/containers/order-modal/store";
 
 export function useBuyTokensMutation() {
-  const { user, getAccessToken } = usePrivy();
+  const { user } = usePrivy();
   const { orderCreated } = useActiveOrderStore();
   const { value: amount, valueChanged: amountChanged } = useAmountValueStore();
   const { value: isAgreeWithTerms } = useAgreeTermsCheckedStore();
@@ -35,10 +35,9 @@ export function useBuyTokensMutation() {
       skipWaitingOrders,
     }: Partial<{ skipWaitingOrders: boolean }> = {}) => {
       const address = user?.wallet?.address;
-      const signature = await getAccessToken();
 
-      if (!address || !signature) {
-        throw new Error("Can't proceed without actual access token");
+      if (!address) {
+        throw new Error("Can't proceed without actual user wallet address");
       }
 
       if (
@@ -49,7 +48,7 @@ export function useBuyTokensMutation() {
         throw new Error("Please agree with terms and conditions");
       }
 
-      const accessToken = await getApiAccessToken({ address, signature });
+      const accessToken = getAccessToken();
 
       showAgreeTermsCheckboxChanged({ value: false, userId: address });
 
@@ -81,16 +80,7 @@ export function useBuyTokensMutation() {
         try {
           const signedTx = await signExistingTransaction(order.tx);
           if (signedTx) {
-            const address = user?.wallet?.address;
-            const signature = await getAccessToken();
-
-            if (!address || !signature) {
-              throw new Error(
-                "Can't update balance without actual access token"
-              );
-            }
-
-            const accessToken = await getApiAccessToken({ address, signature });
+            const accessToken = getAccessToken();
 
             const result = await sendSignedTx({
               accessToken,

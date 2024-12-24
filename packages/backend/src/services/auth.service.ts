@@ -1,6 +1,3 @@
-import { Response } from "express";
-import bcrypt from "bcrypt";
-import { Mutex } from "async-mutex";
 import { UserModel } from "../models/User";
 import jwtService from "../services/jwt.service";
 import {
@@ -14,14 +11,7 @@ import { Chain } from "../constants";
 import { StatusCodes } from "http-status-codes";
 
 class AuthService {
-  private refreshMutex = new Mutex();
-
-  async authUser(
-    response: Response,
-    address: string,
-    signature: string,
-    email?: string
-  ) {
+  async authUser(address: string, email?: string) {
     try {
       let user = await UserModel.findOne({ address });
       if (!user) {
@@ -70,47 +60,10 @@ class AuthService {
         user = newUser;
       }
 
-      const tokens = await this.getTokens(user.id, user.address);
-      await this.updateRefreshToken(user.id, tokens.refreshToken);
-      this.setCookies(response, tokens.refreshToken);
-
-      return { tokens };
+      return user;
     } catch (error) {
       console.error(error);
       throw new Error(`Auth User Error`);
-    }
-  }
-
-  async refreshTokens(userId: string, key: string, response: Response) {
-    const release = await this.refreshMutex.acquire();
-    try {
-      const user = await UserModel.findById(userId);
-      if (!user || !user.refreshToken) {
-        throw new Error("Access denied");
-      }
-
-      const isMatch = await bcrypt.compare(key, user.refreshToken);
-      if (!isMatch) {
-        throw new Error("Invalid refresh token");
-      }
-
-      const tokens = await this.getTokens(user.id, user.address);
-
-      await this.updateRefreshToken(user.id, tokens.refreshToken);
-      this.setCookies(response, tokens.refreshToken);
-      return tokens;
-    } catch (error) {
-      throw error;
-    } finally {
-      release();
-    }
-  }
-
-  async logout(userId: string) {
-    try {
-      await UserModel.findByIdAndUpdate(userId, { refreshToken: "" });
-    } catch (error) {
-      throw new Error(`Logout Error`);
     }
   }
 
@@ -131,30 +84,6 @@ class AuthService {
       return { accessToken, refreshToken };
     } catch (error) {
       throw new Error(`Token Generation Error`);
-    }
-  }
-
-  private async updateRefreshToken(userId: string, refreshTokenKey: string) {
-    try {
-      const hash = await bcrypt.hash(refreshTokenKey, 10);
-      await UserModel.findByIdAndUpdate(userId, {
-        refreshToken: hash,
-      });
-    } catch (error) {
-      throw new Error(`Update Refresh Token Error`);
-    }
-  }
-
-  private setCookies(response: Response, refreshToken: string) {
-    try {
-      response.cookie("refreshToken", refreshToken, {
-        expires: new Date(Date.now() + 60 * 60 * 24 * 7 * 1000),
-        httpOnly: true,
-        sameSite: "none",
-        secure: true,
-      });
-    } catch (error) {
-      throw new Error(`Set Cookies Error`);
     }
   }
 }

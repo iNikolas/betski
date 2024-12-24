@@ -9,10 +9,11 @@ class JwtService {
     }
   }
 
-  verify(token: string, secret: string) {
+  verify(token: string, secret: string, options?: jwt.VerifyOptions) {
     try {
-      return jwt.verify(token, secret);
+      return jwt.verify(token, secret.replace(/\\n/g, "\n"), options);
     } catch (error) {
+      console.error(error);
       throw new Error("Token verification failed");
     }
   }

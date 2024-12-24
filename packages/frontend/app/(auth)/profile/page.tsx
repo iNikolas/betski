@@ -15,12 +15,15 @@ export default function Page() {
   return (
     <div className="pt-[49px] xs:pt-[42px] pb-[103px] xs:pb-[99px] lg:pb-[112px] max-w-[810px] mx-auto">
       <div className="flex flex-col xs:flex-row xs:justify-between gap-3 items-center">
-        <WalletAddress />
+        <div>
+          <WalletAddress />
+          <LinkDiscordButton className="btn-ghost p-0 min-h-0 hover:bg-transparent ml-auto flex mx-auto xs:hidden" />
+        </div>
         <h3 className="xs:order-1">Your profile</h3>
         <LogoutButton className="max-xs:hidden order-2" />
       </div>
       <div className="mb-[26px]">
-        <LinkDiscordButton className="btn-ghost p-0 min-h-0 hover:bg-transparent ml-auto" />
+        <LinkDiscordButton className="btn-ghost p-0 min-h-0 hover:bg-transparent ml-auto max-xs:hidden" />
       </div>
       <ProfileStats className="mb-3" />
       <BlurCard className="p-6 mb-[22px]">

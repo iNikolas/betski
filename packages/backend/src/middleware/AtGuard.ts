@@ -1,6 +1,6 @@
 import { Response, NextFunction } from "express";
-import jwt from "jsonwebtoken";
-import { UserModel } from "../models/User";
+import authSevice from "../services/auth.service";
+import { verifyOAuthToken } from "../utils/auth.utils";
 
 const AtGuard = async (req: any, res: Response, next: NextFunction) => {
   if (req.method === "OPTIONS") {
@@ -14,13 +14,23 @@ const AtGuard = async (req: any, res: Response, next: NextFunction) => {
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.AT_SECRET as string);
-    req.user = decoded;
+    const decoded = verifyOAuthToken(token);
 
-    const user = await UserModel.findOne({ address: req.user.address });
+    const address = decoded.linkedAccounts.find(
+      (account) => account.type === "wallet" && !!account.address
+    )?.address;
+
+    if (!address) {
+      throw new Error("Invalid user credentials. Wallet address not found");
+    }
+
+    const user = await authSevice.authUser(address);
+
     if (!user) {
       return res.status(404).json({ message: "User not found" });
     }
+
+    req.user = { ...decoded, id: user.id, address: user.address };
 
     return next();
   } catch (err) {

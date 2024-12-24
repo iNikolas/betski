@@ -1,11 +1,15 @@
 import { AxiosError } from "axios";
+import cookie from "js-cookie";
 import { toast } from "react-toastify";
 import clsx, { ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
 import { format, isThisYear, parseISO } from "date-fns";
 
 import { colors, palette } from "@/theme";
-import { maxUsdAmountInputValue } from "@/config/constants";
+import {
+  maxUsdAmountInputValue,
+  oauthIdentityTokenCookieKey,
+} from "@/config/constants";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -86,4 +90,16 @@ export function limitNumericInput(
 ) {
   const max = options?.maxValue ?? maxUsdAmountInputValue;
   return Number(sanitizeNumericInput(input)) > max ? String(max) : input;
+}
+
+export function getAccessToken(): string {
+  const result = cookie.get(oauthIdentityTokenCookieKey);
+
+  if (!result) {
+    throw new Error(
+      "User is not authenticated or identity token is not checked in the OAuth dashboard"
+    );
+  }
+
+  return result;
 }

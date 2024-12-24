@@ -1,19 +1,22 @@
 import isEmail from "validator/lib/isEmail";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import {
+  getAccessToken,
+  showErrorMessage,
+  showSuccessMessage,
+} from "@/utils/helpers";
 import { updateProfile } from "@/api/profile";
+import { usePrivy } from "@privy-io/react-auth";
 import {
   useEmailValueStore,
   useFirstShowStore,
   useNameValueStore,
 } from "@/components/containers/intro-modal/store";
-import { showErrorMessage, showSuccessMessage } from "@/utils/helpers";
-import { getApiAccessToken } from "@/api/auth";
-import { usePrivy } from "@privy-io/react-auth";
 
 export function useUpdateProfileMutation() {
   const client = useQueryClient();
-  const { user, getAccessToken } = usePrivy();
+  const { user } = usePrivy();
   const { value: email } = useEmailValueStore();
   const { value: name } = useNameValueStore();
   const { firstShow } = useFirstShowStore();
@@ -21,16 +24,11 @@ export function useUpdateProfileMutation() {
   const mutation = useMutation({
     mutationKey: ["update-profile-tokens"],
     mutationFn: async () => {
-      const address = user?.wallet?.address;
-      const signature = await getAccessToken();
-
-      if (!address || !signature) {
-        throw new Error(
-          "Can't update user details without actual access token"
-        );
+      if (!user) {
+        throw new Error("Can't update user without User data");
       }
 
-      const accessToken = await getApiAccessToken({ address, signature });
+      const accessToken = getAccessToken();
 
       if (firstShow && !isEmail(email)) {
         throw new Error("Email is not valid");
@@ -48,9 +46,17 @@ export function useUpdateProfileMutation() {
       return response;
     },
 
-    onSuccess: (data) => {
+    onSuccess: () => {
       showSuccessMessage("Your profile updated successfully");
-      client.setQueryData(["balance-details"], data);
+      client.invalidateQueries({
+        queryKey: [
+          "leaderboard",
+          "balance-details",
+          "purchase-history",
+          "current-seed",
+          "recent-transactions",
+        ],
+      });
     },
     onError: showErrorMessage,
   });

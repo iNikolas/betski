@@ -5,11 +5,11 @@ import Link from "next/link";
 import { usePrivy } from "@privy-io/react-auth";
 
 import { cn } from "@/utils/helpers";
-import { routes } from "@/config/navigation";
 import {
   useAgreeTermsCheckedStore,
   useShowAgreeTermsCheckboxStore,
 } from "@/app/(auth)/dashboard/store";
+import { routes } from "@/config/navigation";
 
 export function AgreeCheckbox({
   className,

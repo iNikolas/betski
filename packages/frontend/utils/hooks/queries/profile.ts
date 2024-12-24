@@ -1,25 +1,15 @@
-import { usePrivy } from "@privy-io/react-auth";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 
+import { getAccessToken } from "@/utils/helpers";
 import { pollingIntervalMs } from "@/config/constants";
 import { useSortTypeStore } from "@/app/(auth)/profile/store";
 import { getProfileDetails, getPurchaseHistory } from "@/api/profile";
-import { getApiAccessToken } from "@/api/auth";
 
 export function useProfileQueryData() {
-  const { user, getAccessToken } = usePrivy();
-  const address = user?.wallet?.address;
-
   const query = useQuery({
-    queryKey: ["balance-details", address],
+    queryKey: ["balance-details"],
     queryFn: async () => {
-      const signature = await getAccessToken();
-
-      if (!address || !signature) {
-        throw new Error("Access token is required");
-      }
-
-      const accessToken = await getApiAccessToken({ address, signature });
+      const accessToken = getAccessToken();
 
       const data = await getProfileDetails({ accessToken });
       return data;
@@ -33,20 +23,11 @@ export function useProfileQueryData() {
 
 export function usePurchaseHistoryInfiniteQueryData() {
   const { type: order } = useSortTypeStore();
-  const { user, getAccessToken } = usePrivy();
-
-  const address = user?.wallet?.address;
 
   const query = useInfiniteQuery({
-    queryKey: ["purchase-history", order, address],
+    queryKey: ["purchase-history", order],
     queryFn: async ({ pageParam }) => {
-      const signature = await getAccessToken();
-
-      if (!signature || !address) {
-        throw new Error("Access token is required");
-      }
-
-      const accessToken = await getApiAccessToken({ address, signature });
+      const accessToken = getAccessToken();
 
       return await getPurchaseHistory({ page: pageParam, accessToken, order });
     },
