@@ -46,7 +46,7 @@ export function IntroModal({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          mutate();
+          mutate({ name, email });
         }}
         className="flex flex-col gap-3"
       >

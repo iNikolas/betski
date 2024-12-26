@@ -2,9 +2,12 @@ export interface BalanceDetails {
   tokens: number;
 }
 
-export interface UserDetails {
+export interface ProfileDetails {
   name: string;
   email: string;
-  address: string;
   discordAccount: string;
+}
+
+export interface UserDetails extends ProfileDetails {
+  address: string;
 }

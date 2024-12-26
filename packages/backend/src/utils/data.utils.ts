@@ -3,7 +3,7 @@ import path from "path";
 import fs from "fs";
 import csv from "csv-parser";
 import { CoinModel, IUserDoc, LeaderboardModel, UserModel } from "../models";
-import { leaderboardService, paymentService } from "../services";
+import { paymentService } from "../services";
 import { InvestorData } from "../@types";
 import { handlePaymentResult } from "./monitor.utils";
 

@@ -24,7 +24,7 @@ export function useProfileDataSync() {
       !isFetching &&
       !data.discordAccount
     ) {
-      mutate();
+      mutate({ discordAccount: user.discord.username });
     }
   }, [
     data,
