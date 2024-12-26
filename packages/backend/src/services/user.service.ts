@@ -36,7 +36,12 @@ class UserService {
 
   async updateUser(
     userId: string,
-    updates: { name?: string; email?: string; discordAccount?: string },
+    updates: {
+      name?: string;
+      email?: string;
+      discordAccount?: string;
+      balanceIncrement?: number;
+    },
     session?: ClientSession
   ) {
     try {
@@ -48,6 +53,7 @@ class UserService {
       if (updates.name) user.name = updates.name;
       if (updates.email) user.email = updates.email;
       if (updates.discordAccount) user.discordAccount = updates.discordAccount;
+      if (updates.balanceIncrement) user.balance += updates.balanceIncrement;
 
       await user.save({ session });
 
@@ -78,18 +84,17 @@ class UserService {
       const investors: InvestorData[] = await parseInvestorCsv(
         path.join(__dirname, "../..", "data/funding_rounds_data_pre_seed.csv")
       );
-      const matchedInvestorTransactions = investors.filter(
-        (investor) => investor.discordAccount === discordAccount
-      );
-
-      for (const investorDataRecord of matchedInvestorTransactions) {
-        await updateUserInitialBalance(
-          investorDataRecord,
-          user,
-          user.address,
-          session
+      const balanceIncrement = investors
+        .filter((investor) => investor.discordAccount === discordAccount)
+        .reduce<number>(
+          (acc, val) =>
+            !Number.isNaN(val.offPlatformCoins)
+              ? acc + val.offPlatformCoins
+              : acc,
+          0
         );
-      }
+
+      await this.updateUser(userId, { balanceIncrement }, session);
     } catch (error) {
       console.error(error);
       throw new Error(`Error updating user`);
