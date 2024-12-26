@@ -2,11 +2,15 @@ import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 import { ValueOf } from "next/dist/shared/lib/constants";
 
+import {
+  BalanceDetails,
+  ProfileDetails,
+  UserDetails,
+} from "@/entities/profile";
 import { UserCredentials } from "@/entities/auth";
 import { PurchaseRecord } from "@/entities/trading";
 import { PaginatedResult } from "@/entities/generic";
 import { sortOptions, tablePageSize } from "@/config/constants";
-import { BalanceDetails, UserDetails } from "@/entities/profile";
 
 import { PaginatedApiData } from "../types";
 import { apiUrl } from "../config/constants";
@@ -32,8 +36,7 @@ export async function updateProfile({
   name,
   email,
   discordAccount,
-}: UserCredentials &
-  Partial<{ name: string; email: string; discordAccount: string }>): Promise<
+}: UserCredentials & Partial<ProfileDetails>): Promise<
   BalanceDetails & UserDetails
 > {
   const { data } = await axios.patch<ProfileApiResponse>(
