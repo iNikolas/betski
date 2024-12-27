@@ -51,13 +51,13 @@ export const tronWeb = new TronWeb({
 
 export const betskiTokenPrice = 0.035;
 export const minPurchaseAmountInUsd = 10;
-export const totalTokensSold = 9514557;
-export const totalTokenSales = 421446;
+export const totalTokensSold = 10088951.1;
+export const totalTokenSales = 441518.83;
 export const totalAvailableTokensInUsd = 568750;
 export const totalAvailableTokens = 16250000;
 export const availableTokensInUsdNow = 491678;
-export const availableTokensNow = 14047943;
-export const seedRoundTokenSold = 2202057;
+export const availableTokensNow = 13474462.06;
+export const seedRoundTokenSold = 2775537.94;
 export const seedRoundTokenSales = 77072;
 export const soldTokensInPercentage =
-  (seedRoundTokenSales * 100) / totalAvailableTokensInUsd;
+  (seedRoundTokenSold / totalAvailableTokens) * 100;

@@ -55,7 +55,7 @@ class StatsService {
     stats.availableTokensInUsdNow -= usdAmount;
     stats.availableTokensNow -= betskiAmount;
     stats.soldTokensInPercentage =
-      (stats.seedRoundTokenSales * 100) / stats.totalAvailableTokensInUsd;
+      (stats.seedRoundTokenSold / stats.totalAvailableTokens) * 100;
 
     await stats.save();
   }
