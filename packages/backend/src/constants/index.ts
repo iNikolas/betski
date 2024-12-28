@@ -50,7 +50,7 @@ export const tronWeb = new TronWeb({
 });
 
 export const betskiTokenPrice = 0.035;
-export const minPurchaseAmountInUsd = 50;
+export const minPurchaseAmountInUsd = 30;
 export const totalTokensSold = 10088038;
 export const totalTokenSales = 441518.83;
 export const totalAvailableTokensInUsd = 568750;
