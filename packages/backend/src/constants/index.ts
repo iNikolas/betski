@@ -55,9 +55,9 @@ export const totalTokensSold = 10088038;
 export const totalTokenSales = 441518.83;
 export const totalAvailableTokensInUsd = 568750;
 export const totalAvailableTokens = 16250000;
-export const availableTokensInUsdNow = 491678;
+export const availableTokensInUsdNow = 471606.17;
 export const availableTokensNow = 13474462.06;
 export const seedRoundTokenSold = 2775537.94;
-export const seedRoundTokenSales = 77072;
+export const seedRoundTokenSales = 97143.83;
 export const soldTokensInPercentage =
   (seedRoundTokenSold / totalAvailableTokens) * 100;
