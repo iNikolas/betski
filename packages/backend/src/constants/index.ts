@@ -61,3 +61,5 @@ export const seedRoundTokenSold = 2775537.94;
 export const seedRoundTokenSales = 97143.83;
 export const soldTokensInPercentage =
   (seedRoundTokenSold / totalAvailableTokens) * 100;
+export const referralReward =
+  Number.parseFloat(process.env.REFERRAL_REWARD_PERCENRAGE ?? "3") / 100;

@@ -1,11 +1,7 @@
 import path from "path";
 import { ClientSession, Types } from "mongoose";
-import { IUserDoc, UserModel } from "../models/User";
-import {
-  HttpError,
-  parseInvestorCsv,
-  updateUserInitialBalance,
-} from "../utils";
+import { UserModel } from "../models/User";
+import { HttpError, parseInvestorCsv } from "../utils";
 import { StatusCodes } from "http-status-codes";
 import { InvestorData } from "../@types";
 
@@ -17,8 +13,7 @@ class UserService {
         throw new Error("User not found");
       }
 
-      const { refreshToken, wallets, ...userWithoutSensitiveFields } =
-        user.toObject();
+      const { wallets, ...userWithoutSensitiveFields } = user.toObject();
       return userWithoutSensitiveFields;
     } catch (error) {
       throw new Error(`Error retrieving user`);
@@ -57,8 +52,7 @@ class UserService {
 
       await user.save({ session });
 
-      const { refreshToken, ...userWithoutSensitiveFields } = user.toObject();
-      return userWithoutSensitiveFields;
+      return user.toObject();
     } catch (error) {
       console.error(error);
       throw new Error(`Error updating user`);

@@ -1,5 +1,6 @@
 export interface BalanceDetails {
   tokens: number;
+  referralTokens: number;
 }
 
 export interface ProfileDetails {
@@ -10,4 +11,6 @@ export interface ProfileDetails {
 
 export interface UserDetails extends ProfileDetails {
   address: string;
+  referralCode: string;
+  referredBy: string;
 }

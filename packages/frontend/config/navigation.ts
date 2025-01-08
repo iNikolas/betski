@@ -14,6 +14,7 @@ export const routes = {
   home: "/",
   leaderboard: "/leaderboard",
   profile: "/profile",
+  referral: "/referral",
   whitepaper: "https://betski.gitbook.io/betski-whitepaper",
   betskiWebsite: "https://betski.com/",
   termsAndConditions: "/terms-and-conditions",
@@ -22,15 +23,17 @@ export const routes = {
 export const guestRoutesList = [routes.login] as const;
 
 export const navigation = [
-  { name: "Home", route: routes.dashboard },
-  { name: "Leaderboard", route: routes.leaderboard },
-  { name: "Profile", route: routes.profile },
+  { name: "Home", route: routes.dashboard, desktopHidden: false },
+  { name: "Leaderboard", route: routes.leaderboard, desktopHidden: false },
+  { name: "Profile", route: routes.profile, desktopHidden: false },
+  { name: "Referral", route: routes.referral, desktopHidden: false },
   {
     name: "ROI calculator",
     route: `${routes.dashboard}?view=${roiCalculatorElementId}#${roiCalculatorElementId}`,
+    desktopHidden: true,
   },
-  { name: "Whitepaper", route: routes.whitepaper },
-  { name: "Betski website", route: routes.betskiWebsite },
+  { name: "Whitepaper", route: routes.whitepaper, desktopHidden: false },
+  { name: "Betski website", route: routes.betskiWebsite, desktopHidden: false },
 ] as const;
 
 export const socials = [

@@ -2,6 +2,7 @@ import React from "react";
 
 import { cn } from "@/utils/helpers";
 import { navigation } from "@/config/navigation";
+
 import { Item } from "./components/item";
 
 export function Navigation({
@@ -17,7 +18,11 @@ export function Navigation({
       {...props}
     >
       {navigation.map((record) => (
-        <Item key={record.route} href={record.route}>
+        <Item
+          className={cn(record.desktopHidden && "xl:hidden")}
+          key={record.route}
+          href={record.route}
+        >
           {record.name}
         </Item>
       ))}

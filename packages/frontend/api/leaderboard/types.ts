@@ -1,10 +1,8 @@
-import { ApiRecordIdentifier, PaginatedApiData } from "../types";
-
-export interface LadderboardApiRecord {
-  totalSales: number;
-  totalTokens: number;
-  walletAddress: string;
-}
+import {
+  ApiRecordIdentifier,
+  LadderboardApiRecord,
+  PaginatedApiData,
+} from "../types";
 
 export interface LeaderboardApiResponse {
   topUsers: PaginatedApiData<LadderboardApiRecord & ApiRecordIdentifier>;

@@ -11,5 +11,8 @@ export function parseApiProfileData(
     email: data.email ?? "",
     address: data.address,
     discordAccount: data.discordAccount ?? "",
+    referralCode: data.referralCode ?? "",
+    referredBy: data.referredBy ?? "",
+    referralTokens: data.referralsBalance,
   };
 }
