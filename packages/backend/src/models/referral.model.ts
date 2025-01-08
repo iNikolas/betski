@@ -11,12 +11,17 @@ export interface IReferralPayment {
 
 export interface IReferralPaymentDoc extends IReferralPayment, IBaseDoc {}
 
-const referralPaymentSchema = new Schema<IReferralPaymentDoc>({
-  orderId: { type: Number },
-  amount: { type: Number, required: true },
-  referralId: { type: String, required: true },
-  userAddress: { type: String, required: true },
-});
+const referralPaymentSchema = new Schema<IReferralPaymentDoc>(
+  {
+    orderId: { type: Number },
+    amount: { type: Number, required: true },
+    referralId: { type: String, required: true },
+    userAddress: { type: String, required: true },
+  },
+  {
+    timestamps: true,
+  }
+);
 
 export const ReferralPaymentModel = model<IReferralPaymentDoc>(
   "ReferralPayment",

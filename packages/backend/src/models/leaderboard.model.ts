@@ -7,20 +7,15 @@ export interface ILeaderboardDoc extends IBaseDoc {
   totalSales: number;
 }
 
-const LeaderboardSchema = new Schema<ILeaderboardDoc>(
-  {
-    walletAddress: {
-      type: String,
-      required: true,
-      unique: true,
-    },
-    totalTokens: { type: Number, required: true, default: 0 },
-    totalSales: { type: Number, required: true, default: 0 },
+const LeaderboardSchema = new Schema<ILeaderboardDoc>({
+  walletAddress: {
+    type: String,
+    required: true,
+    unique: true,
   },
-  {
-    timestamps: true,
-  }
-);
+  totalTokens: { type: Number, required: true, default: 0 },
+  totalSales: { type: Number, required: true, default: 0 },
+});
 
 export const LeaderboardModel = model<ILeaderboardDoc>(
   "Leaderboard",
