@@ -6,7 +6,7 @@ import { cn } from "@/utils/helpers";
 import { ProfileStatsProps } from "./types";
 import backdropBlurImage from "@/assets/backgrounds/backdrop-blur.svg?url";
 
-export function MainContent({
+export function CardContent({
   className,
   children,
   Icon,

@@ -6,7 +6,7 @@ import { ContentCard } from "@/components/ui/content-card";
 import GaugeIcon from "@/assets/icons/gauge.svg";
 import WalletIcon from "@/assets/icons/wallet.svg";
 
-import { MainContent } from "./components/main-content";
+import { CardContent } from "../card-content";
 import { TokensValue } from "./components/tokens-value";
 import { TokenPriceDollarsValue } from "./components/token-price-dollars-value";
 
@@ -20,14 +20,14 @@ export function ProfileStats({
       {...props}
     >
       <ContentCard contentTitle={<h5>Total BETSKI balance</h5>}>
-        <MainContent Icon={WalletIcon}>
+        <CardContent Icon={WalletIcon}>
           <TokensValue />
-        </MainContent>
+        </CardContent>
       </ContentCard>
       <ContentCard contentTitle={<h5>Your Betski token worth at launch</h5>}>
-        <MainContent Icon={GaugeIcon}>
+        <CardContent Icon={GaugeIcon}>
           <TokenPriceDollarsValue />
-        </MainContent>
+        </CardContent>
       </ContentCard>
     </section>
   );

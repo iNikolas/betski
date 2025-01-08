@@ -7,9 +7,12 @@ export interface WalletApiResponse {
 export interface ProfileApiResponse {
   address: string;
   balance: number;
+  referralsBalance: number;
   name: string;
   email?: string;
   discordAccount?: string;
+  referralCode: string;
+  referredBy: string;
   wallets: {
     EVM: WalletApiResponse;
     BTC: WalletApiResponse;

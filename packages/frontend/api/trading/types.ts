@@ -1,7 +1,7 @@
 import { ValueOf } from "next/dist/shared/lib/constants";
 
 import { apiPaymentStatuses } from "../config/constants";
-import { LadderboardApiRecord } from "../leaderboard/types";
+import { LadderboardApiRecord } from "../types";
 
 export interface CurrencyApiResponse {
   coinGeckoId: string;

@@ -50,8 +50,25 @@ export function showSuccessMessage(message: string) {
   toast.success(message);
 }
 
-export function formatNumber(num: number, decimals = 2) {
-  return Number.parseFloat(num.toFixed(decimals)).toLocaleString();
+export function formatNumber(
+  num: number,
+  decimals = 2,
+  trailingZeros = false
+): string {
+  const formatted = num.toFixed(decimals);
+
+  if (!trailingZeros) {
+    return Number.parseFloat(formatted).toLocaleString();
+  }
+
+  const [integerPart, decimalPart] = formatted.split(".");
+  const withSeparators = Number.parseInt(integerPart).toLocaleString();
+
+  if (!decimals) {
+    return withSeparators;
+  }
+
+  return `${withSeparators}.${decimalPart}`;
 }
 
 export function getRankColor(rank: number) {
@@ -67,10 +84,13 @@ export function getRankColor(rank: number) {
   }
 }
 
-export function formatDateString(dateString: string) {
+export function formatDateString(dateString: string, formatter?: string) {
   const date = parseISO(dateString);
 
-  return format(date, `dd MMM / HH:mm${isThisYear(date) ? "" : " yyyy"}`);
+  return format(
+    date,
+    formatter ?? `dd MMM / HH:mm${isThisYear(date) ? "" : " yyyy"}`
+  );
 }
 
 export function transformToSentenceCase(input: string) {
