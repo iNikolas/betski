@@ -1,5 +1,4 @@
 import { UserModel } from "../models/User";
-import jwtService from "../services/jwt.service";
 import {
   encrypt,
   generateBitcoinWallet,
@@ -9,6 +8,7 @@ import {
 } from "../utils";
 import { Chain } from "../constants";
 import { StatusCodes } from "http-status-codes";
+import { generateUniqueReferralCode } from "../utils/auth.utils";
 
 class AuthService {
   async authUser(address: string, email?: string) {
@@ -29,11 +29,13 @@ class AuthService {
         const bitcoinWallet = await generateBitcoinWallet();
         const tronWallet = await generateTronWallet();
 
+        const referralCode = await generateUniqueReferralCode();
+
         const newUser = new UserModel({
           address,
           email,
           name: "",
-          refreshToken: "",
+          referralCode,
           wallets: {
             EVM: {
               ...evmWallet,
@@ -56,6 +58,11 @@ class AuthService {
         await newUser.save();
 
         user = newUser;
+      }
+
+      if (!user.referralCode) {
+        user.referralCode = await generateUniqueReferralCode();
+        await user.save();
       }
 
       return user;

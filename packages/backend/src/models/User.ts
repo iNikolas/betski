@@ -1,4 +1,5 @@
 import { Document, Schema, model, Types } from "mongoose";
+
 import { Chain } from "../constants";
 export interface IUserWallets {
   EVM: {
@@ -23,9 +24,11 @@ export interface IUser {
   email: string;
   name: string;
   discordAccount: string;
-  refreshToken: string;
   wallets?: IUserWallets;
   balance: number;
+  referralsBalance: number;
+  referralCode: string;
+  referredBy: string;
 }
 
 export interface IUserDoc extends IUser, Document {
@@ -42,7 +45,8 @@ export const userSchema = new Schema<IUserDoc>(
     },
     name: { type: String, required: false },
     discordAccount: { type: String, required: false },
-    refreshToken: { type: String, default: "" },
+    referralCode: { type: String, unique: true },
+    referredBy: { type: String, default: "" },
     wallets: {
       EVM: {
         address: { type: String },
@@ -61,6 +65,7 @@ export const userSchema = new Schema<IUserDoc>(
       },
     },
     balance: { type: Number, default: 0 },
+    referralsBalance: { type: Number, default: 0 },
   },
   { timestamps: false }
 );

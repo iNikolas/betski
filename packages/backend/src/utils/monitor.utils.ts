@@ -1,13 +1,19 @@
 import {
   EVMMonitor,
-  SolanaWebSocketMonitor,
   TronMonitor,
   BtcMonitor,
   statsService,
   leaderboardService,
 } from "../services";
-import { Chain, envs } from "../constants";
-import { ICoinDoc, IPaymentDoc, IUserDoc, IUserWallets } from "../models";
+import { Chain, envs, referralReward } from "../constants";
+import {
+  ICoinDoc,
+  IPaymentDoc,
+  IUserDoc,
+  IUserWallets,
+  ReferralPaymentModel,
+  UserModel,
+} from "../models";
 import { PaymentStatus } from "../models";
 import {
   sendAllFundsBitcoin,
@@ -18,6 +24,7 @@ import {
 import { decrypt } from "./encrypt.utils";
 import { Types } from "mongoose";
 import { retry } from "./common.utils";
+import referralService from "../services/referral.service";
 
 export function createMonitor(
   payment: IPaymentDoc,
@@ -55,6 +62,14 @@ export async function handlePaymentResult(
   payment.expireAt = null;
 
   user.balance += payment.betskiAmount;
+
+  const referralCode = user.referredBy;
+  referralService.calculateReward({
+    referralCode,
+    paymentAmount: payment.betskiAmount,
+    orderId: payment.orderId,
+    userAddress: user.address,
+  });
 
   await statsService.updateStatistics(payment.betskiAmount, payment.usdAmount);
   await leaderboardService.updateLeaderboard(

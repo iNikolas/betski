@@ -1,3 +1,6 @@
+import { nanoid } from "nanoid";
+
+import { UserModel } from "../models/User";
 import { ILinkedAccount, IOAuthJwtPayload } from "../@types";
 
 import jwtService from "../services/jwt.service";
@@ -18,4 +21,18 @@ export function verifyOAuthToken(
     ...result,
     linkedAccounts: JSON.parse(result.linked_accounts),
   };
+}
+
+export async function generateUniqueReferralCode(): Promise<string> {
+  let referralCode = "";
+  let exists = true;
+
+  while (exists) {
+    referralCode = nanoid(12);
+
+    const user = await UserModel.findOne({ referralCode });
+    exists = !!user;
+  }
+
+  return referralCode;
 }

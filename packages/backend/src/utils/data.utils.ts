@@ -49,7 +49,6 @@ export async function initializeFunders() {
       address,
       email: "",
       name: "",
-      refreshToken: "",
     });
 
     return newUser;

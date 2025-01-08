@@ -5,6 +5,7 @@ import paymentRoutes from "./payment.routes";
 import configRoutes from "./config.routes";
 import statsRoutes from "./stats.routes";
 import leaderboardRoutes from "./leaderboard.routes";
+import referralRoutes from "./referral.routes";
 
 const routes = express.Router();
 
@@ -14,5 +15,6 @@ routes.use("/payments", paymentRoutes);
 routes.use("/config", configRoutes);
 routes.use("/stats", statsRoutes);
 routes.use("/leaderboard", leaderboardRoutes);
+routes.use("/referral", referralRoutes);
 
 export default routes;
