@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@next/third-parties": "^15.1.4",
     "@privy-io/react-auth": "^1.98.4",
     "@react-hook/resize-observer": "^2.0.2",
     "@solana/web3.js": "^1.95.8",
