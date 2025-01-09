@@ -36,12 +36,13 @@ export async function updateProfile({
   name,
   email,
   discordAccount,
+  referredBy,
 }: UserCredentials & Partial<ProfileDetails>): Promise<
   BalanceDetails & UserDetails
 > {
   const { data } = await axios.patch<ProfileApiResponse>(
     `${apiUrl}/user`,
-    { name, email, discordAccount },
+    { name, email, discordAccount, referralCode: referredBy },
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     }
