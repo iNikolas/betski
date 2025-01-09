@@ -1,5 +1,5 @@
 import { usePrivy } from "@privy-io/react-auth";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
   extractErrorMessage,
@@ -11,13 +11,19 @@ import {
   useAgreeTermsCheckedStore,
   useAmountValueStore,
   useCurrencyTypeStore,
+  useReferralCodeStore,
   useShowAgreeTermsCheckboxStore,
 } from "@/app/(auth)/dashboard/store";
+import { updateProfile } from "@/api/profile";
 import { signExistingTransaction } from "@/utils/onchain";
 import { buyTokens, getWaitingOrders, sendSignedTx } from "@/api/trading";
 import { useActiveOrderStore } from "@/components/containers/order-modal/store";
+import { useProfileQueryData } from "../queries";
+import { BalanceDetails, UserDetails } from "@/entities/profile";
 
 export function useBuyTokensMutation() {
+  const queryClient = useQueryClient();
+
   const { user } = usePrivy();
   const { orderCreated } = useActiveOrderStore();
   const { value: amount, valueChanged: amountChanged } = useAmountValueStore();
@@ -28,6 +34,9 @@ export function useBuyTokensMutation() {
     valueChanged: showAgreeTermsCheckboxChanged,
   } = useShowAgreeTermsCheckboxStore();
   const { id: currency } = useCurrencyTypeStore();
+
+  const { data } = useProfileQueryData();
+  const referralCode = useReferralCodeStore((state) => state.value);
 
   const mutation = useMutation({
     mutationKey: ["buy-tokens"],
@@ -51,6 +60,19 @@ export function useBuyTokensMutation() {
       const accessToken = getAccessToken();
 
       showAgreeTermsCheckboxChanged({ value: false, userId: address });
+
+      if (referralCode && !data?.referredBy) {
+        await updateProfile({ accessToken, referredBy: referralCode });
+        queryClient.setQueryData(
+          ["balance-details"],
+          (old: BalanceDetails & UserDetails) => {
+            return {
+              ...old,
+              referredBy: referralCode,
+            };
+          }
+        );
+      }
 
       try {
         if (!skipWaitingOrders) {

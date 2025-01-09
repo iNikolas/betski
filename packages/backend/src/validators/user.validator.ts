@@ -7,6 +7,10 @@ export const updateUserValidator = [
     .optional()
     .matches(/^.+#\d+$/)
     .withMessage("Discord account must be in the format nickname#numbers"),
+  body("referralCode")
+    .optional()
+    .isString()
+    .withMessage("referralCode must be a string"),
 ];
 
 export const validateGetUserPayments = [

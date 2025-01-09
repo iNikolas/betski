@@ -11,6 +11,7 @@ import { AmountInput } from "./components/amount-input";
 import { CurrencyType } from "./components/currency-type";
 import { SubmitButton } from "./components/submit-button";
 import { AgreeCheckbox } from "./components/agree-checkbox";
+import { ReferralInput } from "./components/referral-input";
 
 export function OrderForm({
   className,
@@ -29,7 +30,8 @@ export function OrderForm({
       {...props}
     >
       <CurrencyType />
-      <AmountInput className="mb-8" />
+      <AmountInput className="mb-6 mt-4" />
+      <ReferralInput className="mb-8" />
       <p className="leading-[1.25] text-[14px] text-primary/80 mb-3">
         Total worth <TotalWorth />
       </p>

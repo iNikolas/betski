@@ -31,7 +31,7 @@ class UserController {
 
     try {
       const userId = authenticatedRequest.user.id;
-      const { name, email, discordAccount } = req.body;
+      const { name, email, discordAccount, referralCode } = req.body;
 
       const user = (await UserService.getUser(userId)) as IUserDoc;
 
@@ -61,6 +61,7 @@ class UserController {
         name,
         email,
         discordAccount,
+        referredBy: referralCode,
       });
 
       if (discordAccount) {

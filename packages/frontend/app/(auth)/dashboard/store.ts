@@ -16,6 +16,14 @@ export const useCurrencyTypeStore = create(
   )
 );
 
+export const useReferralCodeStore = create<{
+  value: string;
+  valueChanged: (val: string) => void;
+}>((set) => ({
+  value: "",
+  valueChanged: (value) => set({ value }),
+}));
+
 export const useAmountValueStore = create(
   persist<{
     value: string;

@@ -36,6 +36,7 @@ class UserService {
       email?: string;
       discordAccount?: string;
       balanceIncrement?: number;
+      referredBy?: string;
     },
     session?: ClientSession
   ) {
@@ -49,13 +50,40 @@ class UserService {
       if (updates.email) user.email = updates.email;
       if (updates.discordAccount) user.discordAccount = updates.discordAccount;
       if (updates.balanceIncrement) user.balance += updates.balanceIncrement;
+      if (updates.referredBy) {
+        const referralUser = await UserModel.findOne({
+          referralCode: updates.referredBy,
+        });
+
+        if (!referralUser) {
+          throw new Error("Referral user not found");
+        }
+
+        if (referralUser.id === user.id) {
+          throw new Error("You cannot refer yourself");
+        }
+
+        if (user.referredBy && user.referredBy !== updates.referredBy) {
+          throw new Error("Cannot change the referral source");
+        }
+
+        if (user.referralCode === referralUser.referredBy) {
+          throw new Error("Cannot refer a user who referred you");
+        }
+
+        user.referredBy = updates.referredBy;
+      }
 
       await user.save({ session });
 
       return user.toObject();
     } catch (error) {
       console.error(error);
-      throw new Error(`Error updating user`);
+      if (error instanceof Error) {
+        throw new Error(error.message);
+      }
+
+      throw new Error(`Unknown Error`);
     }
   }
 
