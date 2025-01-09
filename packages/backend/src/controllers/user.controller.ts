@@ -31,7 +31,7 @@ class UserController {
 
     try {
       const userId = authenticatedRequest.user.id;
-      const { name, email, discordAccount } = req.body;
+      const { name, email, discordAccount, referralCode } = req.body;
 
       const user = (await UserService.getUser(userId)) as IUserDoc;
 
@@ -57,10 +57,17 @@ class UserController {
         }
       }
 
+      if (referralCode && !!user.referredBy) {
+        return res
+          .status(400)
+          .json({ success: false, message: "Referral code already exists" });
+      }
+
       await UserService.updateUser(userId, {
         name,
         email,
         discordAccount,
+        referredBy: referralCode,
       });
 
       if (discordAccount) {
