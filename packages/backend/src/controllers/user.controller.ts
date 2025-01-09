@@ -57,12 +57,6 @@ class UserController {
         }
       }
 
-      if (referralCode && !!user.referredBy) {
-        return res
-          .status(400)
-          .json({ success: false, message: "Referral code already exists" });
-      }
-
       await UserService.updateUser(userId, {
         name,
         email,
