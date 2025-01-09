@@ -117,7 +117,7 @@ class PaymentService {
     if (!network) {
       throw new HttpError("Chain not found", StatusCodes.NOT_FOUND);
     }
-    const durationMinutes = coin.symbol === "BTC" ? 60 : 20;
+    const durationMinutes = coin.symbol === "BTC" ? 120 : 20;
     const expireAt = null;
     const amount = 0;
 

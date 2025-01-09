@@ -153,8 +153,7 @@ export class EVMMonitor {
           resolve({ success: false, txHash: "" });
         }, this.payment.expireAt.getTime() - Date.now());
 
-        activeTimers[getTimeoutKey(this.payment._id)] =
-          this.monitoringIntervalId;
+        activeTimers[getTimeoutKey(this.payment._id)] = this.timeoutId;
       }
     }).finally(() => {
       this.stopMonitoring();

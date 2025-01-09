@@ -64,11 +64,14 @@ export class BtcMonitor {
   }
 
   private isValidTransaction(formattedTx: IFormattedTransaction): boolean {
-    return formattedTx.amount >= this.payment.amount;
+    return (
+      formattedTx.amount >= this.payment.amount &&
+      formattedTx.time > this.fromDate
+    );
   }
 
   private formatTransaction(tx: any): IFormattedTransaction {
-    const time = new Date(tx.time * 1000);
+    const time = new Date(tx.time); // new Date(tx.time * 1000);
     const txHash = tx.hash;
     const amount = tx.balance_change / this.coin.decimals;
 
@@ -117,8 +120,7 @@ export class BtcMonitor {
           resolve({ success: false, txHash: "" });
         }, this.payment.expireAt.getTime() - Date.now());
 
-        activeTimers[getTimeoutKey(this.payment._id)] =
-          this.monitoringIntervalId;
+        activeTimers[getTimeoutKey(this.payment._id)] = this.timeoutId;
       }
     }).finally(() => {
       this.stopMonitoring();
@@ -128,7 +130,6 @@ export class BtcMonitor {
   private stopMonitoring(): void {
     if (this.monitoringIntervalId) {
       clearInterval(this.monitoringIntervalId);
-      this.monitoringIntervalId = null;
       delete activeTimers[getIntevalKey(this.payment._id)];
     }
 
