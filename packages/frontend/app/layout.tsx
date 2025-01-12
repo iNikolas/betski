@@ -6,7 +6,7 @@ import { cn } from "@/utils/helpers";
 import { AuthGuard } from "@/components/containers/auth-guard";
 import { ReactQueryProvider } from "@/utils/providers/react-query-provider";
 import { AuthWalletProvider } from "@/utils/providers/auth-wallet-provider";
-import { GoogleAnalytics } from '@next/third-parties/google';
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
@@ -33,7 +33,7 @@ export default function RootLayout({
           </AuthWalletProvider>
         </ReactQueryProvider>
       </body>
-      <GoogleAnalytics gaId={'G-M3HRW79HT2'}/>
+      <GoogleAnalytics gaId="G-M3HRW79HT2" />
     </html>
   );
 }
