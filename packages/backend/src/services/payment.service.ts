@@ -166,7 +166,7 @@ class PaymentService {
       .lean();
 
     const result = await Promise.all(
-      payments.map(async (p) => {
+      payments.filter(p => !!p.userId).map(async (p) => {
         const leaderboard = await leaderboardService.getUserPosition(
           (p.userId as IUser).address
         );
