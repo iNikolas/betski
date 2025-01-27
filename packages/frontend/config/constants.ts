@@ -4,7 +4,7 @@ export const shortPollingIntervalMs = pollingIntervalMs / 4;
 
 export const prefetchToketTimeMs = 10 * 1000;
 
-export const recentTransactionsAmount = 30;
+export const recentTransactionsAmount = 50;
 
 export const showIntroModalDelayMs = 10 * 1000;
 
