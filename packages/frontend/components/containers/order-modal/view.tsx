@@ -105,7 +105,10 @@ export function OrderModal({
         value={order ? order?.amount : ""}
         clipboardContent={order?.amount.toString() ?? ""}
       >
-        {`Payment Amount (${order?.coin.symbol})`}
+        {`Payment Amount (${order?.coin.symbol}) `}
+        <span className="text-error text-[12px]">
+          Strictly<span className="max-xs:hidden"> this amount</span> ⚠️
+        </span>
       </CopyInput>
       <div className="flex gap-3 h-[59px]">
         <div
