@@ -145,7 +145,7 @@ export async function sendAllNativeTokensEVM(
   return tx.hash;
 }
 
-const ERC20_ABI = [
+export const ERC20_ABI = [
   "function balanceOf(address owner) view returns (uint256)",
   "function transfer(address to, uint256 amount) returns (bool)",
 ];
@@ -164,7 +164,10 @@ export async function sendAllERC20(
     senderWallet
   );
 
-  const balance: bigint = await contract.balanceOf(senderWallet.address);
+  const balance: bigint = await retry(
+    async () => await contract.balanceOf(senderWallet.address),
+    "getERC20Balance"
+  );
   if (balance === 0n) {
     throw new Error("Insufficient token balance to send any tokens.");
   }
