@@ -132,15 +132,19 @@ export async function sendAllNativeTokensEVM(
 
   const amountToSend = amount ? amount : balance - fee;
 
-  const tx = await senderWallet.sendTransaction({
-    to: recipientAddress,
-    value: amountToSend,
-    gasPrice: gasPrice,
-    gasLimit: gasLimit,
-  });
+  const tx = await retry(
+    async () =>
+      await senderWallet.sendTransaction({
+        to: recipientAddress,
+        value: amountToSend,
+        gasPrice: gasPrice,
+        gasLimit: gasLimit,
+      }),
+    "send native EVM token"
+  );
 
-  await tx.wait();
-  console.log(`Transaction confirmed: ${tx.hash}`);
+  await tx.wait(); // TODO: add custom tx checker (there may be an RPC error or a wait freeze)
+  console.log(`Transaction confirmed(sending EVM native token): ${tx.hash}`);
 
   return tx.hash;
 }
@@ -195,15 +199,11 @@ export async function sendAllERC20(
     "getBalance"
   );
   if (nativeBalance < fee) {
-    await retry(
-      async () =>
-        await sendAllNativeTokensEVM(
-          envs.EMV_FEE_PAYER_PK,
-          senderWallet.address,
-          chain,
-          fee
-        ),
-      `send ${formatUnits(fee, 18)} to the commission`
+    await sendAllNativeTokensEVM(
+      envs.EMV_FEE_PAYER_PK,
+      senderWallet.address,
+      chain,
+      fee
     );
   }
 
