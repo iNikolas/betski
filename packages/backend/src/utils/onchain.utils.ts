@@ -143,7 +143,7 @@ export async function sendAllNativeTokensEVM(
     "send native EVM token"
   );
 
-  await tx.wait(); // TODO: add custom tx checker (there may be an RPC error or a wait freeze)
+  await retry(async () => await tx.wait(), "waiting for tx"); // TODO: add custom tx checker (there may be an RPC error or a wait freeze)
   console.log(`Transaction confirmed(sending EVM native token): ${tx.hash}`);
 
   return tx.hash;
@@ -212,7 +212,7 @@ export async function sendAllERC20(
     "transfer ERC20"
   );
 
-  await tx.wait(); // TODO: add custom tx checker (there may be an RPC error or a wait freeze)
+  await retry(async () => await tx.wait(), "waiting for tx"); // TODO: add custom tx checker (there may be an RPC error or a wait freeze)
 
   console.log(`Withdrawal transaction confirmed: ${tx.hash}`);
 
