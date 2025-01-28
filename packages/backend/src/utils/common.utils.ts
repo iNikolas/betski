@@ -19,7 +19,7 @@ export async function retry(
   action: () => Promise<any>,
   actionName: string,
   maxRetries = 5,
-  ms = 1000
+  ms = 3000
 ) {
   let attempts = 0;
   while (attempts < maxRetries) {

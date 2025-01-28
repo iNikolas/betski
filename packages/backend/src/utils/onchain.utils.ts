@@ -132,20 +132,24 @@ export async function sendAllNativeTokensEVM(
 
   const amountToSend = amount ? amount : balance - fee;
 
-  const tx = await senderWallet.sendTransaction({
-    to: recipientAddress,
-    value: amountToSend,
-    gasPrice: gasPrice,
-    gasLimit: gasLimit,
-  });
+  const tx = await retry(
+    async () =>
+      await senderWallet.sendTransaction({
+        to: recipientAddress,
+        value: amountToSend,
+        gasPrice: gasPrice,
+        gasLimit: gasLimit,
+      }),
+    "send native EVM token"
+  );
 
-  await tx.wait();
-  console.log(`Transaction confirmed: ${tx.hash}`);
+  await retry(async () => await tx.wait(), "waiting for tx"); // TODO: add custom tx checker (there may be an RPC error or a wait freeze)
+  console.log(`Transaction confirmed(sending EVM native token): ${tx.hash}`);
 
   return tx.hash;
 }
 
-const ERC20_ABI = [
+export const ERC20_ABI = [
   "function balanceOf(address owner) view returns (uint256)",
   "function transfer(address to, uint256 amount) returns (bool)",
 ];
@@ -164,42 +168,52 @@ export async function sendAllERC20(
     senderWallet
   );
 
-  const balance: bigint = await contract.balanceOf(senderWallet.address);
+  const balance: bigint = await retry(
+    async () => await contract.balanceOf(senderWallet.address),
+    "getERC20Balance"
+  );
   if (balance === 0n) {
     throw new Error("Insufficient token balance to send any tokens.");
   }
 
-  const { gasPrice } = await retry(
-    async () => await provider.getFeeData(),
-    "getFeeData"
-  );
-  if (!gasPrice) {
-    throw new Error("Cannot get gasPrice");
-  }
-  const gasLimit = BigInt(60000);
-  const fee = gasPrice * gasLimit;
+  let gasPrice: bigint;
+  if (chain === Chain.BinanceSmartChain) {
+    gasPrice = BigInt(1e9); // TODO: get gasPrice in BSC (RPC may return incorrect value)
+  } else {
+    const feeData = await retry(
+      async () => await provider.getFeeData(),
+      "getFeeData"
+    );
+    if (!feeData || !feeData.gasPrice) {
+      throw new Error("Cannot get gasPrice");
+    }
 
-  await retry(
-    async () =>
-      await sendAllNativeTokensEVM(
-        envs.EMV_FEE_PAYER_PK,
-        senderWallet.address,
-        chain,
-        fee
-      ),
-    `send ${formatUnits(fee, 18)} to the commission`
-  );
+    gasPrice = feeData.gasPrice;
+  }
+
+  const gasLimit = BigInt(60000);
+  const fee = (gasPrice * gasLimit * BigInt(115)) / BigInt(100);
 
   const nativeBalance: bigint = await retry(
     async () => await provider.getBalance(senderWallet.address),
     "getBalance"
   );
   if (nativeBalance < fee) {
-    throw new Error("Insufficient balance to cover gas fees.");
+    await sendAllNativeTokensEVM(
+      envs.EMV_FEE_PAYER_PK,
+      senderWallet.address,
+      chain,
+      fee
+    );
   }
 
-  const tx = await contract.transfer(recipientAddress, balance);
-  await tx.wait();
+  const tx = await retry(
+    async () => await contract.transfer(recipientAddress, balance),
+    "transfer ERC20"
+  );
+
+  await retry(async () => await tx.wait(), "waiting for tx"); // TODO: add custom tx checker (there may be an RPC error or a wait freeze)
+
   console.log(`Withdrawal transaction confirmed: ${tx.hash}`);
 
   return tx.hash;
