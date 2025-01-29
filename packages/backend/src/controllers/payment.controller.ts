@@ -6,6 +6,7 @@ import userService from "../services/user.service";
 import {
   createMonitor,
   handlePaymentResult,
+  retry,
   sendSignedSolTx,
   withdrawFundsToMasterWallet,
 } from "../utils";
@@ -61,7 +62,10 @@ class PaymentController {
     const payment = await paymentService.getPaymentById(paymentId);
     const user = await userService.getUserById(userId);
 
-    const txHash = await sendSignedSolTx(signedTx);
+    const txHash = await retry(
+      async () => await sendSignedSolTx(signedTx),
+      "sendSignedSolTx"
+    );
 
     await handlePaymentResult(
       {

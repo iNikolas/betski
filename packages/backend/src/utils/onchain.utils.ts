@@ -522,10 +522,13 @@ export async function sendSignedSolTx(signedTransaction: string) {
       preflightCommitment: "confirmed",
     }
   );
+  console.log({ signature });
 
   let lastValidBlockHeight = transaction.lastValidBlockHeight;
   if (!lastValidBlockHeight) {
     const res = await solConnection.getLatestBlockhash();
+    console.log({ res });
+
     lastValidBlockHeight = res.lastValidBlockHeight;
   }
 
@@ -541,6 +544,7 @@ export async function sendSignedSolTx(signedTransaction: string) {
     },
     "confirmed"
   );
+  console.log(`transactione confirmed`);
 
   if (confirmation.value.err) {
     throw new Error(

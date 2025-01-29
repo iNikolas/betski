@@ -64,7 +64,7 @@ export async function handlePaymentResult(
   user.balance += payment.betskiAmount;
 
   const referralCode = user.referredBy;
-  referralService.calculateReward({
+  await referralService.calculateReward({
     referralCode,
     paymentAmount: payment.betskiAmount,
     orderId: payment.orderId,
