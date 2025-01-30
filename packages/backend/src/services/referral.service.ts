@@ -86,7 +86,7 @@ class ReferralService {
     const skip = (currPage - 1) * currLimit;
 
     const data = await this.model
-      .find()
+      .find({ referralId: userId })
       .sort({
         [currSortBy]: currSortOrder,
       })
