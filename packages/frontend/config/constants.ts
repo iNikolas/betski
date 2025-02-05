@@ -27,4 +27,6 @@ export const sortOptions = {
   desc: "Descending",
 } as const;
 
+export const userRoles = { admin: "admin", user: "user" } as const;
+
 export const orderWarningThresholdSec = 300;
