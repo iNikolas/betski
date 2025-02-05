@@ -49,6 +49,7 @@ export async function getCurrentSeedRound(): Promise<SeedRound> {
     soldTokens: data.totalTokensSold,
     roundProgressPercentage: data.soldTokensInPercentage,
     poolAvailableUsd: data.availableTokensInUsdNow,
+    poolAvailable: data.availableTokensNow,
   };
 }
 

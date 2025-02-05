@@ -16,7 +16,7 @@ export function TotalSoldTokenValue({
       className={cn(!data && "flex items-center gap-2.5", className)}
       {...props}
     >
-      <span className={cn(!data && "skeleton h-6 w-[126px]")}>
+      <span className={cn(!data && "skeleton h-6 w-[146px]")}>
         {data && formatNumber(data.soldTokens)}
       </span>{" "}
       BETSKI
