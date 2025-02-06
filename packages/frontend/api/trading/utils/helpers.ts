@@ -1,6 +1,7 @@
 import { Order } from "@/entities/trading";
 
-import { OrderApiResponse } from "../types";
+import { OrderApiResponse, StatsApiResponse } from "../types";
+import { SeedRound } from "@/entities/stats";
 
 export function parseApiOrderData(data: OrderApiResponse): Order {
   return {
@@ -12,5 +13,20 @@ export function parseApiOrderData(data: OrderApiResponse): Order {
     validUntill: data.expireAt,
     network: data.network,
     coin: data.coinId,
+  };
+}
+
+export function parseApiCurrentSeedRoundData(
+  data: StatsApiResponse
+): SeedRound {
+  return {
+    id: data._id,
+    roundNumber: 1,
+    phaseNumber: 1,
+    totalTokens: data.totalTokenSales,
+    soldTokens: data.totalTokensSold,
+    roundProgressPercentage: data.soldTokensInPercentage,
+    poolAvailableUsd: data.availableTokensInUsdNow,
+    poolAvailable: data.availableTokensNow,
   };
 }

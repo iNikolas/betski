@@ -1,14 +1,15 @@
 import React from "react";
-import { usePathname, useRouter } from "next/navigation";
 import { usePrivy } from "@privy-io/react-auth";
+import { usePathname, useRouter } from "next/navigation";
 
+import { userRoles } from "@/config/constants";
 import { guestRoutesList, routes } from "@/config/navigation";
 
 export function useAuthRedirect() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const { ready, authenticated } = usePrivy();
+  const { ready, authenticated, user } = usePrivy();
 
   React.useLayoutEffect(() => {
     if (!ready) {
@@ -20,10 +21,12 @@ export function useAuthRedirect() {
     }
 
     if (
-      authenticated &&
-      guestRoutesList.some((route) => pathname.includes(route))
+      (authenticated &&
+        guestRoutesList.some((route) => pathname.includes(route))) ||
+      (pathname.startsWith(routes.admin) &&
+        user?.customMetadata?.role !== userRoles.admin)
     ) {
       router.push(routes.dashboard);
     }
-  }, [authenticated, pathname, ready, router]);
+  }, [authenticated, pathname, ready, router, user]);
 }

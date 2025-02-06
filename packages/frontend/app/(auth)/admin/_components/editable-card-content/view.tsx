@@ -1,13 +1,14 @@
 import React from "react";
 
 import { cn } from "@/utils/helpers";
-import SolidEditIcon from "@/assets/icons/solid-edit.svg";
 
 import { EditableCardContentProps } from "./types";
+import { EditButton } from "./components/edit-button";
 
 export function EditableCardContent({
   className,
   children,
+  view,
   ...props
 }: EditableCardContentProps) {
   return (
@@ -19,13 +20,7 @@ export function EditableCardContent({
       {...props}
     >
       {children}
-      <button
-        type="button"
-        className="btn bg-base-150 min-h-[37px] px-[14px] font-normal text-secondary-content/60 gap-1.5 rounded-md"
-      >
-        <SolidEditIcon />
-        Edit
-      </button>
+      <EditButton view={view} />
     </div>
   );
 }

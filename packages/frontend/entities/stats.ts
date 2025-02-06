@@ -8,3 +8,8 @@ export interface SeedRound {
   poolAvailableUsd: number;
   poolAvailable: number;
 }
+
+export type SeedRoundUpdateProperties = keyof Omit<
+  SeedRound,
+  "id" | "roundNumber" | "phaseNumber"
+>;
