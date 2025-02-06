@@ -2,6 +2,12 @@ import { usePrivy } from "@privy-io/react-auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
+  buyTokens,
+  getWaitingOrders,
+  sendSignedTx,
+  updateCurrentSeedRound,
+} from "@/api/trading";
+import {
   extractErrorMessage,
   getAccessToken,
   showErrorMessage,
@@ -16,10 +22,11 @@ import {
 } from "@/app/(auth)/dashboard/store";
 import { updateProfile } from "@/api/profile";
 import { signExistingTransaction } from "@/utils/onchain";
-import { buyTokens, getWaitingOrders, sendSignedTx } from "@/api/trading";
-import { useActiveOrderStore } from "@/components/containers/order-modal/store";
-import { useProfileQueryData } from "../queries";
+import { SeedRoundUpdateProperties } from "@/entities/stats";
 import { BalanceDetails, UserDetails } from "@/entities/profile";
+import { useActiveOrderStore } from "@/components/containers/order-modal/store";
+
+import { useProfileQueryData } from "../queries";
 
 export function useBuyTokensMutation() {
   const queryClient = useQueryClient();
@@ -123,6 +130,39 @@ export function useBuyTokensMutation() {
           );
         }
       }
+    },
+    onError: showErrorMessage,
+  });
+
+  return mutation;
+}
+
+export function useCurrentSeedRoundMutation() {
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationKey: ["current-seed-mutation"],
+    mutationFn: async ({
+      field,
+      value,
+    }: {
+      field: SeedRoundUpdateProperties;
+      value: number;
+    }) => {
+      const accessToken = getAccessToken();
+
+      const response = await updateCurrentSeedRound({
+        accessToken,
+        field,
+        value,
+      });
+
+      return response;
+    },
+
+    onSuccess: async (seedRound) => {
+      queryClient.setQueryData(["current-seed"], seedRound);
+      showSuccessMessage("Updated successfully");
     },
     onError: showErrorMessage,
   });

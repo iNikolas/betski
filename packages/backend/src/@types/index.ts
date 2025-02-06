@@ -9,9 +9,19 @@ export interface ILinkedAccount {
   address: string;
 }
 
+export enum UserRole {
+  Admin = "admin",
+  User = "user",
+}
+
+export interface IUserMetadata {
+  role: UserRole;
+}
+
 export interface IOAuthJwtPayload {
   cr: string;
   linked_accounts: string;
+  custom_metadata?: string;
   iss: string;
   iat: number;
   aud: string;

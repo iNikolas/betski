@@ -1,9 +1,6 @@
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 
-import { SeedRound } from "@/entities/stats";
-import { UserCredentials } from "@/entities/auth";
-import { recentTransactionsAmount } from "@/config/constants";
 import {
   BuyTokensOrder,
   Currency,
@@ -11,8 +8,10 @@ import {
   TokenPurchaseData,
   Transaction,
 } from "@/entities/trading";
+import { UserCredentials } from "@/entities/auth";
+import { recentTransactionsAmount } from "@/config/constants";
+import { SeedRound, SeedRoundUpdateProperties } from "@/entities/stats";
 
-import { apiUrl } from "../config/constants";
 import {
   BuyTokenApiResponse,
   BuyTokenDataApiResponse,
@@ -21,8 +20,12 @@ import {
   StatsApiResponse,
   TransactionApiResponse,
 } from "./types";
+import {
+  parseApiCurrentSeedRoundData,
+  parseApiOrderData,
+} from "./utils/helpers";
 import { JwtApiPayload } from "../profile/types";
-import { parseApiOrderData } from "./utils/helpers";
+import { apiUrl, currentSeedRoundPropertiesMapper } from "../config/constants";
 
 export async function getCurrenciesList({
   accessToken,
@@ -41,15 +44,30 @@ export async function getCurrenciesList({
 export async function getCurrentSeedRound(): Promise<SeedRound> {
   const { data } = await axios.get<StatsApiResponse>(`${apiUrl}/stats`);
 
-  return {
-    id: data._id,
-    roundNumber: 1,
-    phaseNumber: 1,
-    totalTokens: data.totalTokenSales,
-    soldTokens: data.totalTokensSold,
-    roundProgressPercentage: data.soldTokensInPercentage,
-    poolAvailableUsd: data.availableTokensInUsdNow,
-  };
+  return parseApiCurrentSeedRoundData(data);
+}
+
+export async function updateCurrentSeedRound({
+  accessToken,
+  field,
+  value,
+}: {
+  field: SeedRoundUpdateProperties;
+  value: number;
+} & UserCredentials): Promise<SeedRound> {
+  const apiField = currentSeedRoundPropertiesMapper[field];
+
+  const { data } = await axios.patch<StatsApiResponse>(
+    `${apiUrl}/stats`,
+    { field: apiField, value },
+    {
+      headers: {
+        Authorization: `Bearer ${accessToken}`,
+      },
+    }
+  );
+
+  return parseApiCurrentSeedRoundData(data);
 }
 
 export async function buyTokens({
