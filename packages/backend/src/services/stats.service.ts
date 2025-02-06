@@ -60,6 +60,36 @@ class StatsService {
     await stats.save();
   }
 
+  async updateStatistic(field: keyof IStatsDoc, value: number) {
+    const stats = await this.model.findOne();
+    if (!stats) {
+      throw new HttpError(
+        "Statistics not initialized.",
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
+    }
+
+    if (!(field in stats)) {
+      throw new HttpError(`Invalid field: ${field}`, StatusCodes.BAD_REQUEST);
+    }
+
+    (stats as any)[field] = value;
+
+    if (field === "totalTokensSold") {
+      stats.seedRoundTokenSold = value;
+    }
+
+    if (field === "totalTokenSales") {
+      stats.seedRoundTokenSales = value;
+    }
+
+    stats.soldTokensInPercentage =
+      (stats.seedRoundTokenSold / stats.totalAvailableTokens) * 100;
+    await stats.save();
+
+    return stats.toObject();
+  }
+
   async getStatistics() {
     const stats = await this.model.findOne();
     if (!stats) {
