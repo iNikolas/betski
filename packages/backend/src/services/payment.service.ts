@@ -18,10 +18,13 @@ import {
   generateTransferSolTx,
   getIntevalKey,
   getTimeoutKey,
+  handlePaymentResult,
   HttpError,
 } from "../utils";
 import { StatusCodes } from "http-status-codes";
 import { leaderboardService } from "./leaderboard.service";
+import { coinService } from "./coin.service";
+import userService from "./user.service";
 
 class PaymentService {
   private model: Model<IPaymentDoc>;
@@ -104,6 +107,45 @@ class PaymentService {
     return res;
   }
 
+  async applyPayment({
+    coinId,
+    address,
+    usdAmount,
+    tokenPriceUsd,
+    txHash,
+    handlePayment,
+  }: {
+    coinId: string;
+    address: string;
+    usdAmount: number;
+    tokenPriceUsd: number;
+    txHash: string;
+    handlePayment: boolean;
+  }) {
+    const coin = await coinService.getCoinById(coinId);
+    const user = await userService.getUserByWalletAddress(address);
+
+    const betskiAmount = usdAmount / tokenPriceUsd;
+
+    const payment = await this.createIntialPayment(
+      coin,
+      user,
+      usdAmount,
+      betskiAmount,
+      address,
+      txHash
+    );
+
+    if (handlePayment) {
+      handlePaymentResult({ success: true, txHash }, payment, user);
+    } else {
+      user.balance += payment.betskiAmount;
+      await user.save();
+    }
+
+    return payment;
+  }
+
   async createIntialPayment(
     coin: ICoinDoc,
     user: IUserDoc,
@@ -166,17 +208,19 @@ class PaymentService {
       .lean();
 
     const result = await Promise.all(
-      payments.filter(p => !!p.userId).map(async (p) => {
-        const leaderboard = await leaderboardService.getUserPosition(
-          (p.userId as IUser).address
-        );
-        return {
-          account: (p.userId as IUser).address,
-          amountReised: p.usdAmount,
-          leaderboard,
-          recentPurchases: p.betskiAmount,
-        };
-      })
+      payments
+        .filter((p) => !!p.userId)
+        .map(async (p) => {
+          const leaderboard = await leaderboardService.getUserPosition(
+            (p.userId as IUser).address
+          );
+          return {
+            account: (p.userId as IUser).address,
+            amountReised: p.usdAmount,
+            leaderboard,
+            recentPurchases: p.betskiAmount,
+          };
+        })
     );
 
     return result;

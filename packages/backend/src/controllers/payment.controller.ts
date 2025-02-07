@@ -1,6 +1,10 @@
 import { Request, Response } from "express";
 import { paymentService, coinService } from "../services";
-import { IAuthenticatedRequest, ICreatePaymentDto } from "../@types";
+import {
+  IApplyPaymentDto,
+  IAuthenticatedRequest,
+  ICreatePaymentDto,
+} from "../@types";
 import { StatusCodes } from "http-status-codes";
 import userService from "../services/user.service";
 import {
@@ -50,6 +54,21 @@ class PaymentController {
         }
       }
     }
+  }
+
+  async applyPayment(req: Request, res: Response) {
+    const dto = req.body as IApplyPaymentDto;
+
+    const result = await paymentService.applyPayment({
+      coinId: dto.coinId,
+      address: dto.walletAddress,
+      usdAmount: dto.usdAmount,
+      tokenPriceUsd: dto.tokenPriceUsd,
+      txHash: dto.transactionHash,
+      handlePayment: dto.handlePaymentResult,
+    });
+
+    res.status(StatusCodes.CREATED).json(result);
   }
 
   async submitSignedSolTx(req: Request, res: Response) {

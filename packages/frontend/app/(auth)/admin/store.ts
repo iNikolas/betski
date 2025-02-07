@@ -1,7 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { EditView } from "./types";
+import { AddTransactionFormValues, EditView } from "./types";
+import { addTransactionDefaulsFormValues } from "./_config/constants";
 
 export const useEditViewModalStore = create<{
   view: EditView | null;
@@ -23,3 +24,19 @@ export const useSearchStore = create(
     { name: "search-wallet-storage" }
   )
 );
+
+export const usePaymentMethodStore = create<{
+  value: string;
+  valueChanged: (id: string) => void;
+}>((set) => ({
+  value: "",
+  valueChanged: (value) => set({ value }),
+}));
+
+export const useAddTransactionFormValues = create<{
+  values: AddTransactionFormValues;
+  valuesChanged: (values: Partial<AddTransactionFormValues>) => void;
+}>((set, get) => ({
+  values: addTransactionDefaulsFormValues,
+  valuesChanged: (values) => set({ values: { ...get().values, ...values } }),
+}));

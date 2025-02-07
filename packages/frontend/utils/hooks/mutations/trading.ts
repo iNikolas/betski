@@ -1,8 +1,12 @@
 import { usePrivy } from "@privy-io/react-auth";
-import { useEditViewModalStore } from "@/app/(auth)/admin/store";
+import {
+  useAddTransactionFormValues,
+  useEditViewModalStore,
+} from "@/app/(auth)/admin/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
+  applyPayment,
   buyTokens,
   getWaitingOrders,
   sendSignedTx,
@@ -22,10 +26,12 @@ import {
   useShowAgreeTermsCheckboxStore,
 } from "@/app/(auth)/dashboard/store";
 import { updateProfile } from "@/api/profile";
+import { ApplyPaymentData } from "@/entities/trading";
 import { signExistingTransaction } from "@/utils/onchain";
 import { SeedRoundUpdateProperties } from "@/entities/stats";
 import { BalanceDetails, UserDetails } from "@/entities/profile";
 import { useActiveOrderStore } from "@/components/containers/order-modal/store";
+import { addTransactionDefaulsFormValues } from "@/app/(auth)/admin/_config/constants";
 
 import { useProfileQueryData } from "../queries";
 
@@ -167,6 +173,37 @@ export function useCurrentSeedRoundMutation() {
       queryClient.setQueryData(["current-seed"], seedRound);
       showSuccessMessage("Updated successfully");
       viewChanged(null);
+    },
+    onError: showErrorMessage,
+  });
+
+  return mutation;
+}
+
+export function useApplyPaymentMutation() {
+  const queryClient = useQueryClient();
+
+  const { valuesChanged } = useAddTransactionFormValues();
+
+  const mutation = useMutation({
+    mutationKey: ["apply-payment-mutation"],
+    mutationFn: async (data: ApplyPaymentData) => {
+      const accessToken = getAccessToken();
+
+      const response = await applyPayment({
+        accessToken,
+        ...data,
+      });
+
+      return response;
+    },
+
+    onSuccess: async () => {
+      queryClient.invalidateQueries({
+        queryKey: ["user-orders-by-wallet-address"],
+      });
+      showSuccessMessage("Transaction created successfully");
+      valuesChanged(addTransactionDefaulsFormValues);
     },
     onError: showErrorMessage,
   });

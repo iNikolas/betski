@@ -1,6 +1,6 @@
 import dotenv from "dotenv";
 import cors from "cors";
-import express, { Request, Response } from "express";
+import express from "express";
 import mongoose from "mongoose";
 import cookieParser from "cookie-parser";
 import routes from "./routes";

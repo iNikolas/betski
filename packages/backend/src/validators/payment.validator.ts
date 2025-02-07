@@ -1,17 +1,31 @@
 import { body } from "express-validator";
 import { minPurchaseAmountInUsd } from "../constants";
-// import { Chain } from "../constants";
 
 export const createPaymentValidator = [
   body("usdAmount")
     .isFloat({ min: minPurchaseAmountInUsd })
     .withMessage(
-      `usdAmount must be a number gte ${minPurchaseAmountInUsd}`
+      `USD Amount must be a number greater then ${minPurchaseAmountInUsd}`
     ),
-  body("coinId").isMongoId().withMessage("coinId must be a mongoId"),
-  // body("network")
-  //   .custom((value) => Object.values(Chain).includes(value))
-  //   .withMessage("network must be a valid chain"),
+  body("coinId").isMongoId().withMessage("Incorrect payment method"),
+];
+
+export const applyPaymentValidator = [
+  ...createPaymentValidator,
+  body("walletAddress")
+    .isString()
+    .notEmpty()
+    .withMessage("Wallet Address must be a non-empty string"),
+  body("transactionHash")
+    .isString()
+    .notEmpty()
+    .withMessage("Transaction Hash must be a non-empty string"),
+  body("tokenPriceUsd")
+    .isFloat({ min: 0 })
+    .withMessage("Token Price (Usd) must be a positive number"),
+  body("handlePaymentResult")
+    .isBoolean()
+    .withMessage("handlePaymentResult must be a boolean"),
 ];
 
 export const submitSolTxValidator = [

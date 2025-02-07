@@ -2,9 +2,9 @@
 
 import React from "react";
 
-import { cn } from "@/utils/helpers";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
+import { cn, isValidNumericInput } from "@/utils/helpers";
 import { useCurrentSeedRoundMutation } from "@/utils/hooks/mutations";
 
 import { useValue } from "./utils/hooks";
@@ -50,7 +50,7 @@ export function EditDataModal({
             value={value}
             onChange={(e) => {
               const input = e.target.value;
-              if (/^\d*\.?\d*$/.test(input)) {
+              if (isValidNumericInput(input)) {
                 setValue(input);
               }
             }}
