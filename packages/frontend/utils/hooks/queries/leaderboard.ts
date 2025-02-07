@@ -1,9 +1,13 @@
 import { usePrivy } from "@privy-io/react-auth";
 
+import {
+  getLeaderboard,
+  getLeaderboardPositionByWalletAddress,
+} from "@/api/leaderboard";
 import { getAccessToken } from "@/utils/helpers";
-import { getLeaderboard } from "@/api/leaderboard";
-import { pollingIntervalMs } from "@/config/constants";
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useSearchStore } from "@/app/(auth)/admin/store";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { pollingIntervalMs, solanaAddressLength } from "@/config/constants";
 
 export function useLeaderboardInfiniteQueryData() {
   const { user } = usePrivy();
@@ -29,6 +33,27 @@ export function useLeaderboardInfiniteQueryData() {
     },
     initialPageParam: 1,
     refetchInterval: pollingIntervalMs,
+    staleTime: Infinity,
+  });
+
+  return query;
+}
+
+export function useLeaderboardPositionByWalletAddressQueryData() {
+  const address = useSearchStore((store) => store.value);
+
+  const query = useQuery({
+    queryKey: ["leaderboard-position-by-wallet-address", address],
+    queryFn: async () => {
+      const accessToken = getAccessToken();
+
+      const data = await getLeaderboardPositionByWalletAddress({
+        accessToken,
+        address,
+      });
+      return data;
+    },
+    enabled: address.length >= solanaAddressLength.min,
     staleTime: Infinity,
   });
 

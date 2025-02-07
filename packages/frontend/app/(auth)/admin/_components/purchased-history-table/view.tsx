@@ -6,6 +6,7 @@ import { cn } from "@/utils/helpers";
 import { Table } from "@/components/ui/table";
 import { PurchaseRecord } from "@/entities/trading";
 import {
+  useLeaderboardPositionByWalletAddressQueryData,
   useReferralStatsByWalletAddressQueryData,
   useUserOrdersByWalletAddressInfiniteQueryData,
 } from "@/utils/hooks/queries";
@@ -23,6 +24,9 @@ export function PurchasedHistoryTable({
 
   const { data: referrals } = useReferralStatsByWalletAddressQueryData();
 
+  const { data: leaderboard } =
+    useLeaderboardPositionByWalletAddressQueryData();
+
   const address = useSearchStore((store) => store.value);
 
   const purchaseHistoryData = React.useMemo(
@@ -32,9 +36,13 @@ export function PurchasedHistoryTable({
           (acc, val) => [...acc, ...val.data],
           []
         ) ?? [],
-        { address, referrals: referrals ?? null }
+        {
+          address,
+          referrals: referrals ?? null,
+          leaderboard: leaderboard ?? null,
+        }
       ),
-    [data, address, referrals]
+    [data, address, referrals, leaderboard]
   );
 
   const rows = [

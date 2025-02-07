@@ -2,6 +2,7 @@ import {
   cn,
   formatDateString,
   formatNumber,
+  getRankColor,
   shortenWalletAddress,
   showSuccessMessage,
 } from "@/utils/helpers";
@@ -12,18 +13,36 @@ import { TableProps } from "@/components/ui/table/types";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 
 import { headerKeysMap } from "../config/constants";
+import { LeaderboardPosition } from "@/entities/leaderboard";
 
 export function mapTableData(
   data: PurchaseRecord[],
-  { address, referrals }: { address: string; referrals: Referrals | null }
+  {
+    address,
+    referrals,
+    leaderboard,
+  }: {
+    address: string;
+    referrals: Referrals | null;
+    leaderboard: LeaderboardPosition | null;
+  }
 ): TableProps["rows"] {
   return data.map((item) => {
     return {
       key: item.id,
       [headerKeysMap.address]: (
-        <p className="text-base-525 text-start min-w-[112px]">
+        <div className="flex gap-1.5 items-center text-base-525 min-w-[112px]">
+          <div
+            className={cn(
+              "size-1.5 rounded-full bg-base-250/20",
+              !leaderboard && "skeleton"
+            )}
+            {...(leaderboard && {
+              style: { backgroundColor: getRankColor(leaderboard.rank) },
+            })}
+          />
           {shortenWalletAddress(address)}
-        </p>
+        </div>
       ),
       [headerKeysMap.date]: (
         <div className="text-base-525 text-nowrap text-start min-w-[102px]">
@@ -81,7 +100,8 @@ export function createSkeletonData(): TableProps["rows"] {
     return {
       key: `skeleton-${index}`,
       [headerKeysMap.address]: (
-        <div className="min-w-[112px]">
+        <div className="flex gap-1.5 items-center min-w-[112px]">
+          <div className="size-1.5 rounded-full skeleton" />
           <TableSkeleton className="w-[74px]" />
         </div>
       ),
