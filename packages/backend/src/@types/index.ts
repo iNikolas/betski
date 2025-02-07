@@ -56,8 +56,14 @@ export interface IDefaultCoin {
 
 export interface ICreatePaymentDto {
   usdAmount: number;
-  // network: Chain;
   coinId: string;
+}
+
+export interface IApplyPaymentDto extends ICreatePaymentDto {
+  walletAddress: string;
+  transactionHash: string;
+  tokenPriceUsd: number;
+  handlePaymentResult: boolean;
 }
 
 export interface IJwtPayload extends IOAuthJwtPayload {

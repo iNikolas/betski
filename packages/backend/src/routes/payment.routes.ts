@@ -3,6 +3,7 @@ import AtGuard from "../middleware/AtGuard";
 import { paymentController } from "../controllers";
 import { catchAsyncErrors } from "../middleware";
 import {
+  applyPaymentValidator,
   createPaymentValidator,
   submitSolTxValidator,
   validatePaginatedQueryParams,
@@ -16,6 +17,13 @@ router.post(
   AtGuard,
   createPaymentValidator,
   catchAsyncErrors(paymentController.createPayment)
+);
+router.post(
+  "/apply",
+  AtGuard,
+  AdminGuard,
+  applyPaymentValidator,
+  catchAsyncErrors(paymentController.applyPayment)
 );
 router.get(
   "/last-activities",
