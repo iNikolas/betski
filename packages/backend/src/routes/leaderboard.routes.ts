@@ -12,5 +12,12 @@ router.get(
   validateGetTopUsers,
   catchAsyncErrors(leaderboardController.getTopUsers)
 );
+router.get(
+  "/:walletAddress",
+  AtGuard,
+  catchAsyncErrors(
+    leaderboardController.getUserLeaderboardPositionByWalletAddress
+  )
+);
 
 export default router;

@@ -2,7 +2,12 @@ import express from "express";
 import AtGuard from "../middleware/AtGuard";
 import { paymentController } from "../controllers";
 import { catchAsyncErrors } from "../middleware";
-import { createPaymentValidator, submitSolTxValidator } from "../validators";
+import {
+  createPaymentValidator,
+  submitSolTxValidator,
+  validatePaginatedQueryParams,
+} from "../validators";
+import AdminGuard from "../middleware/AdminGuard";
 
 const router = express.Router();
 
@@ -22,6 +27,13 @@ router.post(
   AtGuard,
   submitSolTxValidator,
   catchAsyncErrors(paymentController.submitSignedSolTx)
+);
+router.get(
+  "/transactions/:walletAddress",
+  AtGuard,
+  AdminGuard,
+  validatePaginatedQueryParams,
+  catchAsyncErrors(paymentController.getPaymentsByWalletAddress)
 );
 router.get("/:id", AtGuard, catchAsyncErrors(paymentController.getPaymentById));
 router.get(

@@ -18,6 +18,14 @@ class LeaderboardController {
       thisUserPosition,
     });
   }
+
+  async getUserLeaderboardPositionByWalletAddress(req: Request, res: Response) {
+    const address = req.params.walletAddress;
+
+    const result = await leaderboardService.getUserPosition(address);
+
+    res.json(result);
+  }
 }
 
 export const leaderboardController = new LeaderboardController();

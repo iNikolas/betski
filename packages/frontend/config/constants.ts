@@ -22,6 +22,8 @@ export const accessTokenCookieName = "betski_accessToken";
 
 export const oauthIdentityTokenCookieKey = "privy-id-token";
 
+export const solanaAddressLength = { min: 43, max: 44 };
+
 export const sortOptions = {
   asc: "Ascending",
   desc: "Descending",

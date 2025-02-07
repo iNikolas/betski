@@ -29,6 +29,16 @@ class UserService {
     return user;
   }
 
+  async getUserByWalletAddress(address: string) {
+    const user = await UserModel.findOne({ address });
+
+    if (!user) {
+      throw new HttpError("User not found", StatusCodes.NOT_FOUND);
+    }
+
+    return user;
+  }
+
   async updateUser(
     userId: string,
     updates: {

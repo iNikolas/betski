@@ -29,7 +29,11 @@ export function usePurchaseHistoryInfiniteQueryData() {
     queryFn: async ({ pageParam }) => {
       const accessToken = getAccessToken();
 
-      return await getPurchaseHistory({ page: pageParam, accessToken, order });
+      return await getPurchaseHistory({
+        page: pageParam,
+        accessToken,
+        order,
+      });
     },
     getNextPageParam: (lastPage) => {
       if (lastPage.hasNextPage) {

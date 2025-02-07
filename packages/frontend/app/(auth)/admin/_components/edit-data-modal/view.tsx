@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/ui/modal";
 import { useCurrentSeedRoundMutation } from "@/utils/hooks/mutations";
 
+import { useValue } from "./utils/hooks";
 import { viewDetails } from "./config/data";
 import { useEditViewModalStore } from "../../store";
 
@@ -14,18 +15,12 @@ export function EditDataModal({
   className,
   ...props
 }: React.DialogHTMLAttributes<HTMLDialogElement>) {
-  const [value, setValue] = React.useState("");
+  const [value, setValue] = useValue();
 
   const { view, viewChanged } = useEditViewModalStore();
   const { mutate, isPending } = useCurrentSeedRoundMutation();
 
   const data = view ? viewDetails[view] : null;
-
-  React.useEffect(() => {
-    if (!view) {
-      setValue("");
-    }
-  }, [view]);
 
   return (
     <Modal

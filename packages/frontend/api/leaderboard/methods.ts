@@ -7,6 +7,7 @@ import { LeaderboardPosition } from "@/entities/leaderboard";
 
 import { apiUrl } from "../config/constants";
 import { LeaderboardApiResponse } from "./types";
+import { parseApiLeaderboardPosition } from "./utils/helpers";
 
 export async function getLeaderboard({
   page = 1,
@@ -36,11 +37,22 @@ export async function getLeaderboard({
       hasNextPage: data.topUsers.hasNextPage,
       hasPreviousPage: data.topUsers.hasPreviousPage,
     },
-    user: {
-      rank: data.thisUserPosition.position,
-      walletAddress: data.thisUserPosition.walletAddress,
-      transactionValueUSD: data.thisUserPosition.totalSales,
-      tokenHoldingsUSD: data.thisUserPosition.totalTokens,
-    },
+    user: parseApiLeaderboardPosition(data.thisUserPosition),
   };
+}
+
+export async function getLeaderboardPositionByWalletAddress({
+  accessToken,
+  address,
+}: { address: string } & UserCredentials & {
+    page?: number;
+  }): Promise<LeaderboardPosition> {
+  const { data } = await axios.get<LeaderboardApiResponse["thisUserPosition"]>(
+    `${apiUrl}/leaderboard/${address}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+
+  return parseApiLeaderboardPosition(data);
 }
