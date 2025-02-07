@@ -1,4 +1,5 @@
 import { usePrivy } from "@privy-io/react-auth";
+import { useEditViewModalStore } from "@/app/(auth)/admin/store";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -140,6 +141,8 @@ export function useBuyTokensMutation() {
 export function useCurrentSeedRoundMutation() {
   const queryClient = useQueryClient();
 
+  const { viewChanged } = useEditViewModalStore();
+
   const mutation = useMutation({
     mutationKey: ["current-seed-mutation"],
     mutationFn: async ({
@@ -163,6 +166,7 @@ export function useCurrentSeedRoundMutation() {
     onSuccess: async (seedRound) => {
       queryClient.setQueryData(["current-seed"], seedRound);
       showSuccessMessage("Updated successfully");
+      viewChanged(null);
     },
     onError: showErrorMessage,
   });
