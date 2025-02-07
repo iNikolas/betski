@@ -38,12 +38,20 @@ export default function Page() {
           </EditableCardContent>
         </ContentCard>
       </section>
-      <section className="border border-secondary-content/10 rounded-lg overflow-hidden">
-        <div className="bg-base-150 px-[18px] py-6">
-          <SearchTransactionsInput />
-        </div>
-        <PurchasedHistoryTable />
-      </section>
+      <div className="flex flex-col gap-[18px] md:flex-row">
+        <ContentCard
+          className="md:max-w-[279px]"
+          contentTitle={<h5>Add Transaction</h5>}
+        >
+          <div className="px-[18px] pt-[28px] pb-6"></div>
+        </ContentCard>
+        <section className="border border-secondary-content/10 rounded-lg overflow-hidden">
+          <div className="bg-base-150 px-[18px] py-6">
+            <SearchTransactionsInput />
+          </div>
+          <PurchasedHistoryTable />
+        </section>
+      </div>
     </div>
   );
 }
