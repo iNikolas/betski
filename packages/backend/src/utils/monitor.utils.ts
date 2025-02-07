@@ -49,8 +49,12 @@ export function createMonitor(
 export async function handlePaymentResult(
   result: { success: boolean; txHash: string },
   payment: IPaymentDoc,
-  user: IUserDoc
+  user: IUserDoc,
+  options?: { calculateStatistic?: boolean; applyReferralReward?: boolean }
 ) {
+  const { calculateStatistic = true, applyReferralReward = true } =
+    options ?? {};
+
   if (!result.success) {
     payment.status = PaymentStatus.Expired;
     await payment.save();
@@ -63,15 +67,23 @@ export async function handlePaymentResult(
 
   user.balance += payment.betskiAmount;
 
-  const referralCode = user.referredBy;
-  await referralService.calculateReward({
-    referralCode,
-    paymentAmount: payment.betskiAmount,
-    orderId: payment.orderId,
-    userAddress: user.address,
-  });
+  if (applyReferralReward) {
+    const referralCode = user.referredBy;
+    await referralService.calculateReward({
+      referralCode,
+      paymentAmount: payment.betskiAmount,
+      orderId: payment.orderId,
+      userAddress: user.address,
+    });
+  }
 
-  await statsService.updateStatistics(payment.betskiAmount, payment.usdAmount);
+  if (calculateStatistic) {
+    await statsService.updateStatistics(
+      payment.betskiAmount,
+      payment.usdAmount
+    );
+  }
+
   await leaderboardService.updateLeaderboard(
     user.address,
     payment.betskiAmount,

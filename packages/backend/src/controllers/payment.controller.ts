@@ -65,7 +65,8 @@ class PaymentController {
       usdAmount: dto.usdAmount,
       tokenPriceUsd: dto.tokenPriceUsd,
       txHash: dto.transactionHash,
-      handlePayment: dto.handlePaymentResult,
+      calculateStatistic: dto.calculateStatistic,
+      applyReferralReward: dto.applyReferralReward,
     });
 
     res.status(StatusCodes.CREATED).json(result);

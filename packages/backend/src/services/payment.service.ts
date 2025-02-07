@@ -113,14 +113,16 @@ class PaymentService {
     usdAmount,
     tokenPriceUsd,
     txHash,
-    handlePayment,
+    calculateStatistic,
+    applyReferralReward,
   }: {
     coinId: string;
     address: string;
     usdAmount: number;
     tokenPriceUsd: number;
     txHash: string;
-    handlePayment: boolean;
+    calculateStatistic: boolean;
+    applyReferralReward: boolean;
   }) {
     const coin = await coinService.getCoinById(coinId);
     const user = await userService.getUserByWalletAddress(address);
@@ -136,12 +138,10 @@ class PaymentService {
       txHash
     );
 
-    if (handlePayment) {
-      handlePaymentResult({ success: true, txHash }, payment, user);
-    } else {
-      user.balance += payment.betskiAmount;
-      await user.save();
-    }
+    handlePaymentResult({ success: true, txHash }, payment, user, {
+      calculateStatistic,
+      applyReferralReward,
+    });
 
     return payment;
   }
