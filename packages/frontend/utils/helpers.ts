@@ -123,3 +123,7 @@ export function getAccessToken(): string {
 
   return result;
 }
+
+export function isValidNumericInput(input: string) {
+  return /^\d*\.?\d*$/.test(input);
+}

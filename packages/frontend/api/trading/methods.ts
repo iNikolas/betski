@@ -2,6 +2,7 @@ import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 
 import {
+  ApplyPaymentData,
   BuyTokensOrder,
   Currency,
   Order,
@@ -35,7 +36,6 @@ import {
 } from "../profile/types";
 import { PaginatedApiData } from "../types";
 import { apiUrl, currentSeedRoundPropertiesMapper } from "../config/constants";
-import { parse } from "path";
 import { parseApiPurchaseHistoryData } from "../profile/utils/helpers";
 import { ValueOf } from "next/dist/shared/lib/constants";
 import { PaginatedResult } from "@/entities/generic";
@@ -100,6 +100,35 @@ export async function buyTokens({
     ...parseApiOrderData(data.payment),
     qrCode: data.qr,
     tx: data.tx,
+  };
+}
+
+export async function applyPayment({
+  accessToken,
+  amount,
+  currency,
+  wallet,
+  transactionHash,
+  tokenPriceUsd,
+  handlePaymentResult,
+}: ApplyPaymentData & UserCredentials): Promise<Order> {
+  const { data } = await axios.post<OrderApiResponse>(
+    `${apiUrl}/payments/apply`,
+    {
+      usdAmount: amount,
+      coinId: currency,
+      walletAddress: wallet,
+      transactionHash,
+      tokenPriceUsd,
+      handlePaymentResult,
+    },
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+
+  return {
+    ...parseApiOrderData(data),
   };
 }
 

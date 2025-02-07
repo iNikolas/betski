@@ -5,6 +5,7 @@ import { ContentCard } from "@/components/ui/content-card";
 import { editView } from "./_config/constants";
 import { EditDataModal } from "./_components/edit-data-modal";
 import { TotalSoldUsdValue } from "./_components/total-sold-usd-value";
+import { AddTransactionForm } from "./_components/add-transaction-form";
 import { EditableCardContent } from "./_components/editable-card-content";
 import { TotalSoldTokenValue } from "./_components/total-sold-token-value";
 import { PurchasedHistoryTable } from "./_components/purchased-history-table";
@@ -43,7 +44,7 @@ export default function Page() {
           className="md:max-w-[279px]"
           contentTitle={<h5>Add Transaction</h5>}
         >
-          <div className="px-[18px] pt-[28px] pb-6"></div>
+          <AddTransactionForm className="px-[18px] pt-[28px] pb-6" />
         </ContentCard>
         <section className="border border-secondary-content/10 rounded-lg overflow-hidden">
           <div className="bg-base-150 px-[18px] py-6">
