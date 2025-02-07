@@ -26,6 +26,20 @@ export async function getReferralStats({
   return { amount: data.amount };
 }
 
+export async function getReferralStatsByWalletAddress({
+  accessToken,
+  address,
+}: { address: string } & UserCredentials): Promise<Referrals> {
+  const { data } = await axios.get<ReferralStatsApiResponse>(
+    `${apiUrl}/referral/${address}`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+
+  return { amount: data.amount };
+}
+
 export async function getActivities({
   page = 1,
   pageSize = tablePageSize,
@@ -39,7 +53,9 @@ export async function getActivities({
   const { data } = await axios.get<
     PaginatedApiData<ReferralPaymentActivityRecordApiResponse>
   >(
-    `${apiUrl}/referral/activities?currentPage=${page}&limit=${pageSize}&sortOrder=${order === sortOptions.asc ? "asc" : "desc"}`,
+    `${apiUrl}/referral/activities?currentPage=${page}&limit=${pageSize}&sortOrder=${
+      order === sortOptions.asc ? "asc" : "desc"
+    }`,
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     }

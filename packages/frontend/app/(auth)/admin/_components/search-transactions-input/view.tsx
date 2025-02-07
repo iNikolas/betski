@@ -5,9 +5,9 @@ import React from "react";
 import { cn } from "@/utils/helpers";
 import { Input } from "@/components/ui/input";
 import SearchIcon from "@/assets/icons/search.svg";
+import { solanaAddressLength } from "@/config/constants";
 
 import { useSearchStore } from "../../store";
-import { maxInputLength } from "./config/constants";
 
 export function SearchTransactionsInput({
   className,
@@ -20,7 +20,9 @@ export function SearchTransactionsInput({
       <p className="text-base-525 text-start mb-2">Search wallet (user)</p>
       <Input
         value={value}
-        onChange={(e) => valueChanged(e.target.value.slice(0, maxInputLength))}
+        onChange={(e) =>
+          valueChanged(e.target.value.slice(0, solanaAddressLength.max))
+        }
         className="placeholder:text-secondary-content/30"
         placeholder="Search"
         elementEnd={<SearchIcon />}

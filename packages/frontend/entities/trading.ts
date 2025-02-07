@@ -24,6 +24,8 @@ export interface PurchaseRecord {
   amountUSD: number;
   amountTokens: number;
   createdAt: string;
+  transactionHash: string;
+  destinationWalletAddress: string;
 }
 
 export interface Order {

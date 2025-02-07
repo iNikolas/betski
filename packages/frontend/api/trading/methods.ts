@@ -5,11 +5,16 @@ import {
   BuyTokensOrder,
   Currency,
   Order,
+  PurchaseRecord,
   TokenPurchaseData,
   Transaction,
 } from "@/entities/trading";
 import { UserCredentials } from "@/entities/auth";
-import { recentTransactionsAmount } from "@/config/constants";
+import {
+  recentTransactionsAmount,
+  sortOptions,
+  tablePageSize,
+} from "@/config/constants";
 import { SeedRound, SeedRoundUpdateProperties } from "@/entities/stats";
 
 import {
@@ -24,8 +29,16 @@ import {
   parseApiCurrentSeedRoundData,
   parseApiOrderData,
 } from "./utils/helpers";
-import { JwtApiPayload } from "../profile/types";
+import {
+  JwtApiPayload,
+  PurchaseHistoryRecordApiResponse,
+} from "../profile/types";
+import { PaginatedApiData } from "../types";
 import { apiUrl, currentSeedRoundPropertiesMapper } from "../config/constants";
+import { parse } from "path";
+import { parseApiPurchaseHistoryData } from "../profile/utils/helpers";
+import { ValueOf } from "next/dist/shared/lib/constants";
+import { PaginatedResult } from "@/entities/generic";
 
 export async function getCurrenciesList({
   accessToken,
@@ -117,6 +130,32 @@ export async function getWaitingOrders({
   );
 
   return parseApiOrderData(data);
+}
+
+export async function getUserOrdersByWalletAddress({
+  page,
+  pageSize = tablePageSize,
+  order = sortOptions.desc,
+  address,
+  accessToken,
+}: {
+  page: number;
+  pageSize?: number;
+  order?: ValueOf<typeof sortOptions>;
+  address: string;
+} & UserCredentials): Promise<PaginatedResult<PurchaseRecord>> {
+  const { data } = await axios.get<
+    PaginatedApiData<PurchaseHistoryRecordApiResponse>
+  >(
+    `${apiUrl}/payments/transactions/${address}?currentPage=${page}&limit=${pageSize}&sortBy=updatedAt&sortOrder=${
+      order === sortOptions.asc ? "asc" : "desc"
+    }`,
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
+
+  return parseApiPurchaseHistoryData(data);
 }
 
 export async function sendSignedTx({

@@ -1,6 +1,9 @@
+import { PaginatedApiData } from "@/api/types";
+import { PurchaseRecord } from "@/entities/trading";
+import { PaginatedResult } from "@/entities/generic";
 import { BalanceDetails, UserDetails } from "@/entities/profile";
 
-import { ProfileApiResponse } from "../types";
+import { ProfileApiResponse, PurchaseHistoryRecordApiResponse } from "../types";
 
 export function parseApiProfileData(
   data: ProfileApiResponse
@@ -14,5 +17,25 @@ export function parseApiProfileData(
     referralCode: data.referralCode ?? "",
     referredBy: data.referredBy ?? "",
     referralTokens: data.referralsBalance,
+  };
+}
+
+export function parseApiPurchaseHistoryData(
+  data: PaginatedApiData<PurchaseHistoryRecordApiResponse>
+): PaginatedResult<PurchaseRecord> {
+  return {
+    data: data.data.map((record) => ({
+      id: `${record.orderId}-${record._id}-page:${data.currentPage}`,
+      amountUSD: record.usdAmount,
+      amountTokens: record.betskiAmount,
+      createdAt: record.updatedAt ?? new Date().toISOString(),
+      transactionHash: record.txHash ?? "",
+      destinationWalletAddress: record.walletAddress,
+    })),
+    currentPage: data.currentPage,
+    totalPages: data.totalPages,
+    totalRecords: data.totalRecords,
+    hasNextPage: data.hasNextPage,
+    hasPreviousPage: data.hasPreviousPage,
   };
 }

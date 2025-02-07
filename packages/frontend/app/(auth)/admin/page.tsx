@@ -7,6 +7,7 @@ import { EditDataModal } from "./_components/edit-data-modal";
 import { TotalSoldUsdValue } from "./_components/total-sold-usd-value";
 import { EditableCardContent } from "./_components/editable-card-content";
 import { TotalSoldTokenValue } from "./_components/total-sold-token-value";
+import { PurchasedHistoryTable } from "./_components/purchased-history-table";
 import { SearchTransactionsInput } from "./_components/search-transactions-input";
 import { TotalAvailableTokensValue } from "./_components/total-available-tokens-value";
 import { TotalAvailableTokensUsdValue } from "./_components/total-available-tokens-usd-value";
@@ -41,6 +42,7 @@ export default function Page() {
         <div className="bg-base-150 px-[18px] py-6">
           <SearchTransactionsInput />
         </div>
+        <PurchasedHistoryTable />
       </section>
     </div>
   );
