@@ -46,7 +46,7 @@ export default function Page() {
         >
           <AddTransactionForm className="px-[18px] pt-[28px] pb-6" />
         </ContentCard>
-        <section className="border border-secondary-content/10 rounded-lg overflow-hidden">
+        <section className="border border-secondary-content/10 rounded-lg overflow-hidden max-h-max">
           <div className="bg-base-150 px-[18px] py-6">
             <SearchTransactionsInput />
           </div>

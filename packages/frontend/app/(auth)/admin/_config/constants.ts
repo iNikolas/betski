@@ -15,4 +15,5 @@ export const addTransactionDefaulsFormValues: AddTransactionFormValues = {
   transactionHash: "",
   tokenPriceUsd: "",
   handlePaymentResult: false,
+  applyReferralReward: false,
 };

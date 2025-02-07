@@ -33,6 +33,6 @@ export const header = [
   {
     key: headerKeysMap.destinationAddress,
     label: "Destination Wallet Address",
-    className: "text-end",
+    className: "text-end text-primary/60",
   },
 ];
