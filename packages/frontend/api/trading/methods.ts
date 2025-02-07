@@ -111,6 +111,7 @@ export async function applyPayment({
   transactionHash,
   tokenPriceUsd,
   handlePaymentResult,
+  handleReferralReward,
 }: ApplyPaymentData & UserCredentials): Promise<Order> {
   const { data } = await axios.post<OrderApiResponse>(
     `${apiUrl}/payments/apply`,
@@ -120,7 +121,8 @@ export async function applyPayment({
       walletAddress: wallet,
       transactionHash,
       tokenPriceUsd,
-      handlePaymentResult,
+      calculateStatistic: handlePaymentResult,
+      applyReferralReward: handleReferralReward,
     },
     {
       headers: { Authorization: `Bearer ${accessToken}` },

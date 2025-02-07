@@ -10,6 +10,7 @@ export interface ApplyPaymentData extends BuyTokensOrder {
   transactionHash: string;
   tokenPriceUsd: number;
   handlePaymentResult: boolean;
+  handleReferralReward: boolean;
 }
 
 export interface Currency {

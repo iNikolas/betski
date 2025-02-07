@@ -38,6 +38,7 @@ export function AddTransactionForm({
           transactionHash: values.transactionHash,
           tokenPriceUsd: Number.parseFloat(values.tokenPriceUsd),
           handlePaymentResult: values.handlePaymentResult,
+          handleReferralReward: values.applyReferralReward,
           amount: Number.parseFloat(values.amount),
         });
       }}
@@ -76,15 +77,24 @@ export function AddTransactionForm({
       >
         $
       </Input>
-      <CheckboxInput
-        checked={values.handlePaymentResult}
-        onChange={(e) =>
-          valuesChanged({ handlePaymentResult: e.target.checked })
-        }
-        className="mt-2 mb-3"
-      >
-        Include in general statistics
-      </CheckboxInput>
+      <div className="mt-2 mb-3 flex flex-wrap gap-y-1 gap-x-5 [&>*]:max-w-max [&>*]:text-nowrap">
+        <CheckboxInput
+          checked={values.handlePaymentResult}
+          onChange={(e) =>
+            valuesChanged({ handlePaymentResult: e.target.checked })
+          }
+        >
+          Include in general statistics
+        </CheckboxInput>
+        <CheckboxInput
+          checked={values.applyReferralReward}
+          onChange={(e) =>
+            valuesChanged({ applyReferralReward: e.target.checked })
+          }
+        >
+          Calculate referral reward
+        </CheckboxInput>
+      </div>
       <button type="submit" className="btn btn-accent min-h-11">
         {isPending ? (
           <span className="flex items-center gap-2">

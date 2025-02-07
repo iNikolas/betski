@@ -23,9 +23,12 @@ export const applyPaymentValidator = [
   body("tokenPriceUsd")
     .isFloat({ min: 0 })
     .withMessage("Token Price (Usd) must be a positive number"),
-  body("handlePaymentResult")
+  body("calculateStatistic")
     .isBoolean()
-    .withMessage("handlePaymentResult must be a boolean"),
+    .withMessage("calculateStatistic must be a boolean"),
+  body("applyReferralReward")
+    .isBoolean()
+    .withMessage("applyReferralReward must be a boolean"),
 ];
 
 export const submitSolTxValidator = [

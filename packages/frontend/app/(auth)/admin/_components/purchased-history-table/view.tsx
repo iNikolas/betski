@@ -52,7 +52,10 @@ export function PurchasedHistoryTable({
 
   return (
     <Table
-      className={cn("[&_tbody_tr_td:nth-child(2)]:w-full h-[554px]", className)}
+      className={cn(
+        "[&_tbody_tr_td:nth-child(2)]:w-full max-h-[396px]",
+        className
+      )}
       onScrollEnd={() => {
         if (hasNextPage && !isFetchingNextPage) {
           fetchNextPage();

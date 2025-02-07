@@ -10,4 +10,5 @@ export interface AddTransactionFormValues {
   transactionHash: string;
   tokenPriceUsd: string;
   handlePaymentResult: boolean;
+  applyReferralReward: boolean;
 }

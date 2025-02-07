@@ -63,7 +63,8 @@ export interface IApplyPaymentDto extends ICreatePaymentDto {
   walletAddress: string;
   transactionHash: string;
   tokenPriceUsd: number;
-  handlePaymentResult: boolean;
+  calculateStatistic: boolean;
+  applyReferralReward: boolean;
 }
 
 export interface IJwtPayload extends IOAuthJwtPayload {
