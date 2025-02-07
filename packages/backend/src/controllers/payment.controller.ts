@@ -93,12 +93,33 @@ class PaymentController {
     res.json(payment);
   }
 
+  async getPaymentsByWalletAddress(req: Request, res: Response) {
+    const address = req.params.walletAddress;
+
+    const user = await userService.getUserByWalletAddress(address);
+
+    const result = await paymentService.getUserPayments(user.id, req.query);
+
+    res.json(result);
+  }
+
   async getWaitingOrder(req: Request, res: Response) {
     const userId = (req as IAuthenticatedRequest).user.id;
 
     const payment = await paymentService.getWaitingOrder(userId);
 
     res.json(payment);
+  }
+
+  async getUserPayments(req: Request, res: Response) {
+    const userId = (req as IAuthenticatedRequest).user.id;
+
+    const result = await paymentService.getUserPayments(
+      userId,
+      req.query as any
+    );
+
+    res.json(result);
   }
 }
 
