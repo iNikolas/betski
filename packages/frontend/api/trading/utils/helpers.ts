@@ -28,5 +28,7 @@ export function parseApiCurrentSeedRoundData(
     roundProgressPercentage: data.soldTokensInPercentage,
     poolAvailableUsd: data.availableTokensInUsdNow,
     poolAvailable: data.availableTokensNow,
+    totalSupply: data.totalAvailableTokens,
+    totalSupplyUsd: data.totalAvailableTokensInUsd,
   };
 }

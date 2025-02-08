@@ -7,6 +7,8 @@ export interface SeedRound {
   roundProgressPercentage: number;
   poolAvailableUsd: number;
   poolAvailable: number;
+  totalSupply: number;
+  totalSupplyUsd: number;
 }
 
 export type SeedRoundUpdateProperties = keyof Omit<

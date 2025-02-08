@@ -26,4 +26,6 @@ export const currentSeedRoundPropertiesMapper: Record<
   roundProgressPercentage: "soldTokensInPercentage",
   poolAvailableUsd: "availableTokensInUsdNow",
   poolAvailable: "availableTokensNow",
+  totalSupply: "totalAvailableTokens",
+  totalSupplyUsd: "totalAvailableTokensInUsd",
 } as const;

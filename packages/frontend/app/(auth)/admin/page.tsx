@@ -4,10 +4,12 @@ import { ContentCard } from "@/components/ui/content-card";
 
 import { editView } from "./_config/constants";
 import { EditDataModal } from "./_components/edit-data-modal";
+import { TotalSupplyValue } from "./_components/total-supply-value";
 import { TotalSoldUsdValue } from "./_components/total-sold-usd-value";
 import { AddTransactionForm } from "./_components/add-transaction-form";
 import { EditableCardContent } from "./_components/editable-card-content";
 import { TotalSoldTokenValue } from "./_components/total-sold-token-value";
+import { TotalSupplyUsdValue } from "./_components/total-supply-usd-value";
 import { PurchasedHistoryTable } from "./_components/purchased-history-table";
 import { SearchTransactionsInput } from "./_components/search-transactions-input";
 import { TotalAvailableTokensValue } from "./_components/total-available-tokens-value";
@@ -36,6 +38,16 @@ export default function Page() {
         <ContentCard contentTitle={<h5>Total Available Tokens in USD</h5>}>
           <EditableCardContent view={editView.totalAvailableTokensUsd}>
             <TotalAvailableTokensUsdValue />
+          </EditableCardContent>
+        </ContentCard>
+        <ContentCard contentTitle={<h5>Total Supply</h5>}>
+          <EditableCardContent view={editView.totalSupply}>
+            <TotalSupplyValue />
+          </EditableCardContent>
+        </ContentCard>
+        <ContentCard contentTitle={<h5>Total Supply in USD</h5>}>
+          <EditableCardContent view={editView.totalSupplyUsd}>
+            <TotalSupplyUsdValue />
           </EditableCardContent>
         </ContentCard>
       </section>
