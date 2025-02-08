@@ -124,6 +124,14 @@ class PaymentService {
     calculateStatistic: boolean;
     applyReferralReward: boolean;
   }) {
+    const existingPayment = await paymentService.getPaymentByTxHash(txHash);
+
+    if (existingPayment) {
+      throw new Error(
+        `Transaction with hash ${txHash} has already been processed.`
+      );
+    }
+
     const coin = await coinService.getCoinById(coinId);
     const user = await userService.getUserByWalletAddress(address);
 
@@ -187,6 +195,19 @@ class PaymentService {
     if (!payment) {
       throw new HttpError("Payment not found", StatusCodes.NOT_FOUND);
     }
+
+    return payment;
+  }
+
+  async getPaymentByTxHash(txHash: string): Promise<IPaymentDoc | null> {
+    if (!txHash) {
+      throw new HttpError(
+        "Transaction hash is required",
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
+    const payment = await this.model.findOne({ txHash }).populate("coinId");
 
     return payment;
   }
