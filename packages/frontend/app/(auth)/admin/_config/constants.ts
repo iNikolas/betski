@@ -7,6 +7,8 @@ export const editView: Record<string, SeedRoundUpdateProperties> = {
   totalSoldToken: "soldTokens",
   totalAvailableTokens: "poolAvailable",
   totalAvailableTokensUsd: "poolAvailableUsd",
+  totalSupply: "totalSupply",
+  totalSupplyUsd: "totalSupplyUsd",
 } as const;
 
 export const addTransactionDefaulsFormValues: AddTransactionFormValues = {
