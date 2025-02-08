@@ -7,4 +7,6 @@ export const viewDetails = {
   },
   [editView.totalSoldUsd]: { title: "Total Sold USD" },
   [editView.totalSoldToken]: { title: "Total Sold Token" },
+  [editView.totalSupply]: { title: "Total Supply" },
+  [editView.totalSupplyUsd]: { title: "Total Supply in USD" },
 } as const;
