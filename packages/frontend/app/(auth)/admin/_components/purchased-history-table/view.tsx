@@ -53,7 +53,7 @@ export function PurchasedHistoryTable({
   return (
     <Table
       className={cn(
-        "[&_tbody_tr_td:nth-child(2)]:w-full max-h-[396px]",
+        "[&_td]:px-[15px] [&_th]:px-[15px] max-h-[396px]",
         className
       )}
       onScrollEnd={() => {
