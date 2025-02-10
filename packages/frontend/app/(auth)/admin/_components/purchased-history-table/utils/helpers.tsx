@@ -31,7 +31,7 @@ export function mapTableData(
     return {
       key: item.id,
       [headerKeysMap.address]: (
-        <div className="flex gap-1.5 items-center text-base-525 min-w-[112px]">
+        <div className="flex gap-1.5 items-center text-base-525 min-w-[94px]">
           <div
             className={cn(
               "size-1.5 rounded-full bg-base-250/20",
@@ -45,7 +45,7 @@ export function mapTableData(
         </div>
       ),
       [headerKeysMap.date]: (
-        <div className="text-base-525 text-nowrap text-start min-w-[102px]">
+        <div className="text-base-525 text-nowrap text-start min-w-[74px]">
           <p className="text-start">
             {formatDateString(item.createdAt, "yyyy/MM/dd")}
           </p>
@@ -60,7 +60,7 @@ export function mapTableData(
             navigator.clipboard.writeText(item.transactionHash);
             showSuccessMessage("Transaction hash copied");
           }}
-          className="text-base-525/60 min-w-[132px] cursor-pointer"
+          className="text-base-525/60 min-w-[114px] cursor-pointer"
         >
           {shortenWalletAddress(item.transactionHash)}
         </span>
@@ -68,7 +68,7 @@ export function mapTableData(
       [headerKeysMap.referrals]: (
         <p
           className={cn(
-            "text-base-525/60 min-w-[70px] text-center",
+            "text-base-525/60 min-w-[60px] text-center",
             !referrals && "skeleton h-[14px] w-[35px]"
           )}
         >
@@ -76,7 +76,7 @@ export function mapTableData(
         </p>
       ),
       [headerKeysMap.amount]: (
-        <p className="text-end text-success min-w-[132px]">{`${formatNumber(
+        <p className="text-end text-success min-w-[114px]">{`${formatNumber(
           item.amountTokens
         )} BETSKI`}</p>
       ),
@@ -86,7 +86,7 @@ export function mapTableData(
             navigator.clipboard.writeText(item.destinationWalletAddress);
             showSuccessMessage("Destination wallet address copied");
           }}
-          className="text-base-525/60 text-end text-nowrap min-w-[198px] cursor-pointer"
+          className="text-base-525/60 text-end text-nowrap min-w-[180px] cursor-pointer"
         >
           {shortenWalletAddress(item.destinationWalletAddress)}
         </p>
@@ -100,35 +100,35 @@ export function createSkeletonData(): TableProps["rows"] {
     return {
       key: `skeleton-${index}`,
       [headerKeysMap.address]: (
-        <div className="flex gap-1.5 items-center min-w-[112px]">
+        <div className="flex gap-1.5 items-center min-w-[94px]">
           <div className="size-1.5 rounded-full skeleton" />
           <TableSkeleton className="w-[74px]" />
         </div>
       ),
       [headerKeysMap.date]: (
-        <div className="min-w-[102px]">
+        <div className="min-w-[74px]">
           <TableSkeleton className="w-[80px]" />
           <TableSkeleton className="w-[47px] h-3" />
         </div>
       ),
       [headerKeysMap.transactionHash]: (
-        <div className="min-w-[132px]">
+        <div className="min-w-[114px]">
           <TableSkeleton className="w-[74px]" />
         </div>
       ),
       [headerKeysMap.referrals]: (
-        <div className="flex justify-center min-w-[35px]">
+        <div className="flex justify-center min-w-[60px]">
           <TableSkeleton className="w-6" />
         </div>
       ),
       [headerKeysMap.amount]: (
-        <div className="flex justify-end items-center gap-2 text-success min-w-[132px]">
+        <div className="flex justify-end items-center gap-2 text-success min-w-[114px]">
           <TableSkeleton className="w-6" />
           BETSKI
         </div>
       ),
       [headerKeysMap.destinationAddress]: (
-        <div className="flex justify-end min-w-[198px]">
+        <div className="flex justify-end min-w-[180px]">
           <TableSkeleton className="w-[74px]" />
         </div>
       ),
