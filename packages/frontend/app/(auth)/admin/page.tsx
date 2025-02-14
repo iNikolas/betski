@@ -8,6 +8,7 @@ import { TotalSupplyValue } from "./_components/total-supply-value";
 import { TotalSoldUsdValue } from "./_components/total-sold-usd-value";
 import { AddTransactionForm } from "./_components/add-transaction-form";
 import { EditableCardContent } from "./_components/editable-card-content";
+import { AdminNavigation } from "@/components/containers/admin-navigaton";
 import { TotalSoldTokenValue } from "./_components/total-sold-token-value";
 import { TotalSupplyUsdValue } from "./_components/total-supply-usd-value";
 import { PurchasedHistoryTable } from "./_components/purchased-history-table";
@@ -19,6 +20,7 @@ export default function Page() {
   return (
     <div className="max-w-[1168px] mx-auto py-11">
       <EditDataModal />
+      <AdminNavigation />
       <section className="flex flex-wrap gap-[18px] sm:[&>*]:basis-[calc(50%_-_9px)] mb-8">
         <ContentCard contentTitle={<h5>Total Sold USD</h5>}>
           <EditableCardContent view={editView.totalSoldUsd}>

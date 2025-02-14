@@ -29,6 +29,17 @@ export async function getProfileDetails({
   return parseApiProfileData(data);
 }
 
+export async function getProfileDetailsById({
+  accessToken,
+  id,
+}: { id: string } & UserCredentials): Promise<BalanceDetails & UserDetails> {
+  const { data } = await axios.get<ProfileApiResponse>(`${apiUrl}/user/${id}`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+
+  return parseApiProfileData(data);
+}
+
 export async function updateProfile({
   accessToken,
   name,
