@@ -18,6 +18,13 @@ class UserController {
     }
   }
 
+  async getUserById(req: any, res: Response) {
+    const { id } = req.params;
+
+    const user = await UserService.getUser(id);
+    return res.json(user);
+  }
+
   async updateUser(req: any, res: Response) {
     const authenticatedRequest: IAuthenticatedRequest = req;
     const errors = validationResult(req);

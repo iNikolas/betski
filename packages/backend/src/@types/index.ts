@@ -1,5 +1,6 @@
 import { Request } from "express";
 import { Types, Document } from "mongoose";
+import { PromoType } from "../models/promo.model";
 // import { Chain } from "../constants";
 
 export interface ILinkedAccount {
@@ -65,6 +66,15 @@ export interface IApplyPaymentDto extends ICreatePaymentDto {
   tokenPriceUsd: number;
   calculateStatistic: boolean;
   applyReferralReward: boolean;
+}
+
+export interface ICreatePromoDto {
+  type: PromoType;
+  title: string;
+  description: string;
+  validUntill: string;
+  isActive: boolean;
+  data: Record<string, unknown>;
 }
 
 export interface IJwtPayload extends IOAuthJwtPayload {

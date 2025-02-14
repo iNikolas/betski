@@ -17,6 +17,7 @@ export function parseApiProfileData(
     referralCode: data.referralCode ?? "",
     referredBy: data.referredBy ?? "",
     referralTokens: data.referralsBalance,
+    id: data._id,
   };
 }
 

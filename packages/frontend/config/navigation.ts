@@ -19,6 +19,7 @@ export const routes = {
   betskiWebsite: "https://betski.com/",
   termsAndConditions: "/terms-and-conditions",
   admin: "/admin",
+  promo: "/admin/promo",
 } as const;
 
 export const guestRoutesList = [routes.login] as const;

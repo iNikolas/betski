@@ -13,4 +13,5 @@ export interface ProfileDetails {
 export interface UserDetails extends ProfileDetails {
   address: string;
   referralCode: string;
+  id: string;
 }
