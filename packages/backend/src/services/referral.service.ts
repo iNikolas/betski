@@ -1,5 +1,4 @@
 import { Model } from "mongoose";
-import { IPaginatedResult } from "../@types";
 import { referralReward } from "../constants";
 import { IReferralPaymentDoc, ReferralPaymentModel } from "../models";
 import { UserModel } from "../models/User";
@@ -26,6 +25,12 @@ class ReferralService {
     }
   }
 
+  async findReferralByCode(referralCode: string) {
+    return await UserModel.findOne({
+      referralCode,
+    });
+  }
+
   async calculateReward({
     referralCode,
     paymentAmount,
@@ -38,9 +43,7 @@ class ReferralService {
     userAddress: string;
   }) {
     if (referralCode) {
-      const referredUser = await UserModel.findOne({
-        referralCode,
-      });
+      const referredUser = await this.findReferralByCode(referralCode);
 
       if (referredUser) {
         const reward = paymentAmount * referralReward;

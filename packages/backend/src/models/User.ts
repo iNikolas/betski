@@ -27,6 +27,7 @@ export interface IUser {
   wallets?: IUserWallets;
   balance: number;
   referralsBalance: number;
+  promoBalance: number;
   referralCode: string;
   referredBy: string;
 }
@@ -66,6 +67,7 @@ export const userSchema = new Schema<IUserDoc>(
     },
     balance: { type: Number, default: 0 },
     referralsBalance: { type: Number, default: 0 },
+    promoBalance: { type: Number, default: 0 },
   },
   { timestamps: false }
 );

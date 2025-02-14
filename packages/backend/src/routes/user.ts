@@ -6,16 +6,23 @@ import {
   validateGetUserPayments,
 } from "../validators/user.validator";
 import { catchAsyncErrors } from "../middleware";
+import AdminGuard from "../middleware/AdminGuard";
 
 const router = express.Router();
 
 router.get("/", AtGuard, UserController.getUser);
-router.patch("/", AtGuard, updateUserValidator, UserController.updateUser);
 router.get(
   "/payments",
   AtGuard,
   validateGetUserPayments,
   catchAsyncErrors(UserController.getUserPayments)
 );
+router.get(
+  "/:id",
+  AtGuard,
+  AdminGuard,
+  catchAsyncErrors(UserController.getUserById)
+);
+router.patch("/", AtGuard, updateUserValidator, UserController.updateUser);
 
 export default router;

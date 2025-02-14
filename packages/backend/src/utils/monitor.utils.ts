@@ -5,15 +5,8 @@ import {
   statsService,
   leaderboardService,
 } from "../services";
-import { Chain, envs, referralReward } from "../constants";
-import {
-  ICoinDoc,
-  IPaymentDoc,
-  IUserDoc,
-  IUserWallets,
-  ReferralPaymentModel,
-  UserModel,
-} from "../models";
+import { Chain, envs } from "../constants";
+import { ICoinDoc, IPaymentDoc, IUserDoc, IUserWallets } from "../models";
 import { PaymentStatus } from "../models";
 import {
   sendAllFundsBitcoin,
@@ -25,6 +18,8 @@ import { decrypt } from "./encrypt.utils";
 import { Types } from "mongoose";
 import { retry } from "./common.utils";
 import referralService from "../services/referral.service";
+import promoService from "../services/promo.service";
+import { PromoType } from "../models/promo.model";
 
 export function createMonitor(
   payment: IPaymentDoc,
@@ -65,10 +60,33 @@ export async function handlePaymentResult(
   payment.status = PaymentStatus.Completed;
   payment.expireAt = null;
 
-  user.balance += payment.betskiAmount;
+  let betskiReward = payment.betskiAmount;
+
+  const referralCode = user.referredBy;
+
+  if (applyReferralReward && referralCode) {
+    const referredUser = await referralService.findReferralByCode(referralCode);
+
+    const promo = referredUser
+      ? await promoService.getPromoByType(
+          PromoType.ExtraPurchaseCreditsByReferralCode,
+          { userId: referredUser.id }
+        )
+      : null;
+
+    const multiplier =
+      !promo || Number.isNaN(Number(promo.data.multiplier))
+        ? 1
+        : Number(promo.data.multiplier);
+
+    betskiReward = payment.betskiAmount * multiplier;
+
+    user.promoBalance += betskiReward - payment.betskiAmount;
+  }
+
+  user.balance += betskiReward;
 
   if (applyReferralReward) {
-    const referralCode = user.referredBy;
     await referralService.calculateReward({
       referralCode,
       paymentAmount: payment.betskiAmount,
@@ -78,15 +96,12 @@ export async function handlePaymentResult(
   }
 
   if (calculateStatistic) {
-    await statsService.updateStatistics(
-      payment.betskiAmount,
-      payment.usdAmount
-    );
+    await statsService.updateStatistics(betskiReward, payment.usdAmount);
   }
 
   await leaderboardService.updateLeaderboard(
     user.address,
-    payment.betskiAmount,
+    betskiReward,
     payment.usdAmount
   );
 
