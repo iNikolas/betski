@@ -1,5 +1,3 @@
-import { usePrivy } from "@privy-io/react-auth";
-
 import {
   getLeaderboard,
   getLeaderboardPositionByWalletAddress,
@@ -9,10 +7,10 @@ import { useSearchStore } from "@/app/(auth)/admin/store";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { pollingIntervalMs, solanaAddressLength } from "@/config/constants";
 
-export function useLeaderboardInfiniteQueryData() {
-  const { user } = usePrivy();
+import { useUserWallertAddress } from "../common";
 
-  const address = user?.wallet?.address;
+export function useLeaderboardInfiniteQueryData() {
+  const address = useUserWallertAddress();
 
   const query = useInfiniteQuery({
     queryKey: ["leaderboard", address],
@@ -33,6 +31,7 @@ export function useLeaderboardInfiniteQueryData() {
     },
     initialPageParam: 1,
     refetchInterval: pollingIntervalMs,
+    enabled: !!address,
     staleTime: Infinity,
   });
 

@@ -1,4 +1,5 @@
 import React from "react";
+import { usePrivy } from "@privy-io/react-auth";
 import useResizeObserver from "@react-hook/resize-observer";
 
 export function useSize<T extends HTMLElement>(
@@ -21,4 +22,14 @@ export function useWidth(
   const size = useSize(target);
 
   return size?.width ?? 0;
+}
+
+export function useUserWallertAddress() {
+  const { user, ready } = usePrivy();
+
+  if (!ready || !user) {
+    return null;
+  }
+
+  return user.wallet?.address ?? null;
 }

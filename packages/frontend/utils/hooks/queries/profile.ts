@@ -5,9 +5,13 @@ import { pollingIntervalMs } from "@/config/constants";
 import { useSortTypeStore } from "@/app/(auth)/profile/store";
 import { getProfileDetails, getPurchaseHistory } from "@/api/profile";
 
+import { useUserWallertAddress } from "../common";
+
 export function useProfileQueryData() {
+  const address = useUserWallertAddress();
+
   const query = useQuery({
-    queryKey: ["balance-details"],
+    queryKey: ["balance-details", address],
     queryFn: async () => {
       const accessToken = getAccessToken();
 
@@ -15,6 +19,7 @@ export function useProfileQueryData() {
       return data;
     },
     staleTime: Infinity,
+    enabled: !!address,
     refetchInterval: pollingIntervalMs,
   });
 
@@ -23,9 +28,10 @@ export function useProfileQueryData() {
 
 export function usePurchaseHistoryInfiniteQueryData() {
   const { type: order } = useSortTypeStore();
+  const address = useUserWallertAddress();
 
   const query = useInfiniteQuery({
-    queryKey: ["purchase-history", order],
+    queryKey: ["purchase-history", order, address],
     queryFn: async ({ pageParam }) => {
       const accessToken = getAccessToken();
 
@@ -48,6 +54,7 @@ export function usePurchaseHistoryInfiniteQueryData() {
     initialPageParam: 1,
     refetchInterval: pollingIntervalMs,
     staleTime: Infinity,
+    enabled: !!address,
   });
 
   return query;

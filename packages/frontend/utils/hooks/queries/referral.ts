@@ -10,9 +10,13 @@ import { useSearchStore } from "@/app/(auth)/admin/store";
 import { useSortTypeStore } from "@/app/(auth)/referral/store";
 import { pollingIntervalMs, solanaAddressLength } from "@/config/constants";
 
+import { useUserWallertAddress } from "../common";
+
 export function useReferralStatsQueryData() {
+  const address = useUserWallertAddress();
+
   const query = useQuery({
-    queryKey: ["referral-stats"],
+    queryKey: ["referral-stats", address],
     queryFn: async () => {
       const accessToken = getAccessToken();
 
@@ -21,6 +25,7 @@ export function useReferralStatsQueryData() {
     },
     staleTime: Infinity,
     refetchInterval: pollingIntervalMs,
+    enabled: !!address,
   });
 
   return query;
@@ -49,9 +54,10 @@ export function useReferralStatsByWalletAddressQueryData() {
 
 export function useReferralActivitiesInfiniteQueryData() {
   const { type: order } = useSortTypeStore();
+  const address = useUserWallertAddress();
 
   const query = useInfiniteQuery({
-    queryKey: ["referral-activities", order],
+    queryKey: ["referral-activities", order, address],
     queryFn: async ({ pageParam }) => {
       const accessToken = getAccessToken();
 
@@ -70,6 +76,7 @@ export function useReferralActivitiesInfiniteQueryData() {
     initialPageParam: 1,
     refetchInterval: pollingIntervalMs,
     staleTime: Infinity,
+    enabled: !!address,
   });
 
   return query;

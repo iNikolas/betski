@@ -19,7 +19,7 @@ export default function Page() {
         >
           <AddPromoForm className="px-[18px] pt-[28px] pb-6" />
         </ContentCard>
-        <section className="border border-secondary-content/10 rounded-lg overflow-hidden max-h-max">
+        <section className="border border-secondary-content/10 rounded-lg overflow-hidden max-h-max w-full">
           <ActivePromosTable />
         </section>
       </div>
