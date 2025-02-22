@@ -1,8 +1,9 @@
-import { usePrivy } from "@privy-io/react-auth";
 import {
   useAddTransactionFormValues,
   useEditViewModalStore,
 } from "@/app/(auth)/admin/store";
+import { useRouter } from "next/navigation";
+import { usePrivy } from "@privy-io/react-auth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import {
@@ -25,6 +26,7 @@ import {
   useReferralCodeStore,
   useShowAgreeTermsCheckboxStore,
 } from "@/app/(auth)/dashboard/store";
+import { routes } from "@/config/navigation";
 import { updateProfile } from "@/api/profile";
 import { ApplyPaymentData } from "@/entities/trading";
 import { signExistingTransaction } from "@/utils/onchain";
@@ -37,6 +39,7 @@ import { useProfileQueryData } from "../queries";
 
 export function useBuyTokensMutation() {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const { user } = usePrivy();
   const { orderCreated } = useActiveOrderStore();
@@ -60,6 +63,7 @@ export function useBuyTokensMutation() {
       const address = user?.wallet?.address;
 
       if (!address) {
+        router.push(routes.login);
         throw new Error("Can't proceed without actual user wallet address");
       }
 

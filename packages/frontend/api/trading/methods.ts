@@ -40,12 +40,8 @@ import { parseApiPurchaseHistoryData } from "../profile/utils/helpers";
 import { ValueOf } from "next/dist/shared/lib/constants";
 import { PaginatedResult } from "@/entities/generic";
 
-export async function getCurrenciesList({
-  accessToken,
-}: UserCredentials): Promise<Currency[]> {
-  const { data } = await axios.get<CurrencyApiResponse[]>(`${apiUrl}/coins`, {
-    headers: { Authorization: `Bearer ${accessToken}` },
-  });
+export async function getCurrenciesList(): Promise<Currency[]> {
+  const { data } = await axios.get<CurrencyApiResponse[]>(`${apiUrl}/coins`);
 
   return data.map((currency) => ({
     id: currency._id,
@@ -211,14 +207,9 @@ export async function sendSignedTx({
   };
 }
 
-export async function getRecentTransactions({
-  accessToken,
-}: UserCredentials): Promise<Transaction[]> {
+export async function getRecentTransactions(): Promise<Transaction[]> {
   const { data } = await axios.get<TransactionApiResponse[]>(
-    `${apiUrl}/payments/last-activities`,
-    {
-      headers: { Authorization: `Bearer ${accessToken}` },
-    }
+    `${apiUrl}/payments/last-activities`
   );
 
   return data

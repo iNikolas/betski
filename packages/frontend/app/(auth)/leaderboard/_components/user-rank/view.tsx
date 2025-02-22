@@ -8,11 +8,14 @@ import {
   getRankColor,
   shortenWalletAddress,
 } from "@/utils/helpers";
-import { useLeaderboardInfiniteQueryData } from "@/utils/hooks/queries";
+import { useUserLeaderboardPositionQueryData } from "@/utils/hooks/queries";
+import { usePrivy } from "@privy-io/react-auth";
 
 export function UserRank() {
-  const { data } = useLeaderboardInfiniteQueryData();
-  const user = data?.pages[0].user;
+  const { ready, authenticated } = usePrivy();
+  const { data: user } = useUserLeaderboardPositionQueryData();
+
+  const isDummyData = ready && !authenticated;
 
   return (
     <>
@@ -22,7 +25,7 @@ export function UserRank() {
           <p
             className={cn(
               "min-w-[35px] px-1.5 h-6 font-medium text-14px flex items-center justify-center bg-base-350 text-base-525 rounded-sm",
-              !user && "skeleton"
+              !user && !isDummyData && "skeleton"
             )}
           >
             {user?.rank || "N/A"}
@@ -31,13 +34,17 @@ export function UserRank() {
             <span
               className={cn(
                 "bg-base-250 size-1.5 rounded-full",
-                !user && "skeleton"
+                !user && !isDummyData && "skeleton"
               )}
               {...(user && {
                 style: { backgroundColor: getRankColor(user.rank) },
               })}
             />
-            <span className={cn(!user && "skeleton w-[74px] h-[14px]")}>
+            <span
+              className={cn(
+                !user && !isDummyData && "skeleton w-[74px] h-[14px]"
+              )}
+            >
               {user && shortenWalletAddress(user.walletAddress)}
             </span>
           </p>
@@ -48,10 +55,11 @@ export function UserRank() {
         <span
           className={cn(
             "text-base-525/40",
-            !user && "h-[14px] skeleton w-[87px]"
+            !user && !isDummyData && "h-[14px] skeleton w-[87px]"
           )}
         >
-          {user && `$${formatNumber(user.transactionValueUSD)}`}
+          {(user || isDummyData) &&
+            `$${formatNumber(user?.transactionValueUSD ?? 0)}`}
         </span>
       </p>
     </>

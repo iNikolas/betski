@@ -2,8 +2,12 @@ import React from "react";
 import { usePrivy } from "@privy-io/react-auth";
 import { usePathname, useRouter } from "next/navigation";
 
+import {
+  guestRoutesList,
+  protectedRoutesList,
+  routes,
+} from "@/config/navigation";
 import { userRoles } from "@/config/constants";
-import { guestRoutesList, routes } from "@/config/navigation";
 
 export function useAuthRedirect() {
   const router = useRouter();
@@ -16,7 +20,10 @@ export function useAuthRedirect() {
       return;
     }
 
-    if (!authenticated) {
+    if (
+      !authenticated &&
+      protectedRoutesList.some((route) => pathname.includes(route))
+    ) {
       router.push(routes.login);
     }
 

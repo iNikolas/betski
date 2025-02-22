@@ -5,18 +5,18 @@ import userService from "../services/user.service";
 
 class LeaderboardController {
   async getTopUsers(req: Request, res: Response) {
+    const result = await leaderboardService.getTopUsers(req.query);
+
+    res.json(result);
+  }
+
+  async getUserPosition(req: Request, res: Response) {
     const userId = (req as IAuthenticatedRequest).user.id;
 
-    const topUsers = await leaderboardService.getTopUsers(req.query);
     const user = await userService.getUserById(userId);
-    const thisUserPosition = await leaderboardService.getUserPosition(
-      user.address
-    );
+    const result = await leaderboardService.getUserPosition(user.address);
 
-    res.json({
-      topUsers,
-      thisUserPosition,
-    });
+    res.json(result);
   }
 
   async getUserLeaderboardPositionByWalletAddress(req: Request, res: Response) {

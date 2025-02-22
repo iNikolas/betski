@@ -99,7 +99,7 @@ class PaymentController {
     res.json({ success: true, signature: txHash });
   }
 
-  async getLastActivities(req: Request, res: Response) {
+  async getLastActivities(_: Request, res: Response) {
     const result = await paymentService.getLastActivities();
 
     res.json(result);

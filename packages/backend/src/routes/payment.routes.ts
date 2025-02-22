@@ -27,7 +27,6 @@ router.post(
 );
 router.get(
   "/last-activities",
-  AtGuard,
   catchAsyncErrors(paymentController.getLastActivities)
 );
 router.post(

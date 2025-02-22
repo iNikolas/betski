@@ -35,11 +35,7 @@ export function useCurrenciesListDataQuery() {
   const query = useQuery({
     queryKey: ["currencies-list"],
     queryFn: async () => {
-      const accessToken = getAccessToken();
-
-      const data = await getCurrenciesList({
-        accessToken,
-      });
+      const data = await getCurrenciesList();
       return data;
     },
     staleTime: Infinity,
@@ -52,11 +48,7 @@ export function useRecentTransactionsQueryData() {
   const query = useQuery({
     queryKey: ["recent-transactions"],
     queryFn: async () => {
-      const accessToken = getAccessToken();
-
-      const data = await getRecentTransactions({
-        accessToken,
-      });
+      const data = await getRecentTransactions();
       return data;
     },
     staleTime: Infinity,

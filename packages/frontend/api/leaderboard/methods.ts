@@ -6,39 +6,44 @@ import { PaginatedResult } from "@/entities/generic";
 import { LeaderboardPosition } from "@/entities/leaderboard";
 
 import { apiUrl } from "../config/constants";
-import { LeaderboardApiResponse } from "./types";
+import { LeaderboardApiResponse, UserLeaderboardApiResponse } from "./types";
 import { parseApiLeaderboardPosition } from "./utils/helpers";
 
 export async function getLeaderboard({
   page = 1,
-  accessToken,
-}: UserCredentials & { page?: number }): Promise<{
-  top: PaginatedResult<LeaderboardPosition>;
-  user: LeaderboardPosition;
-}> {
+}: {
+  page?: number;
+}): Promise<PaginatedResult<LeaderboardPosition>> {
   const { data } = await axios.get<LeaderboardApiResponse>(
-    `${apiUrl}/leaderboard?currentPage=${page}&limit=${tablePageSize}`,
+    `${apiUrl}/leaderboard?currentPage=${page}&limit=${tablePageSize}`
+  );
+
+  return {
+    data: data.data.map((record, index) => ({
+      rank: index + 1 + (page - 1) * tablePageSize,
+      walletAddress: record.walletAddress,
+      transactionValueUSD: record.totalSales,
+      tokenHoldingsUSD: record.totalTokens,
+    })),
+    currentPage: data.currentPage,
+    totalPages: data.totalPages,
+    totalRecords: data.totalRecords,
+    hasNextPage: data.hasNextPage,
+    hasPreviousPage: data.hasPreviousPage,
+  };
+}
+
+export async function getUserLeaderboard({
+  accessToken,
+}: UserCredentials): Promise<LeaderboardPosition> {
+  const { data } = await axios.get<UserLeaderboardApiResponse>(
+    `${apiUrl}/leaderboard/user`,
     {
       headers: { Authorization: `Bearer ${accessToken}` },
     }
   );
 
-  return {
-    top: {
-      data: data.topUsers.data.map((record, index) => ({
-        rank: index + 1 + (page - 1) * tablePageSize,
-        walletAddress: record.walletAddress,
-        transactionValueUSD: record.totalSales,
-        tokenHoldingsUSD: record.totalTokens,
-      })),
-      currentPage: data.topUsers.currentPage,
-      totalPages: data.topUsers.totalPages,
-      totalRecords: data.topUsers.totalRecords,
-      hasNextPage: data.topUsers.hasNextPage,
-      hasPreviousPage: data.topUsers.hasPreviousPage,
-    },
-    user: parseApiLeaderboardPosition(data.thisUserPosition),
-  };
+  return parseApiLeaderboardPosition(data);
 }
 
 export async function getLeaderboardPositionByWalletAddress({
@@ -47,7 +52,7 @@ export async function getLeaderboardPositionByWalletAddress({
 }: { address: string } & UserCredentials & {
     page?: number;
   }): Promise<LeaderboardPosition> {
-  const { data } = await axios.get<LeaderboardApiResponse["thisUserPosition"]>(
+  const { data } = await axios.get<UserLeaderboardApiResponse>(
     `${apiUrl}/leaderboard/${address}`,
     {
       headers: { Authorization: `Bearer ${accessToken}` },
