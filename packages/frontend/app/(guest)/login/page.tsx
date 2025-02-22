@@ -4,6 +4,7 @@ import LogoSvg from "@/assets/logo.svg";
 import { Card } from "@/components/ui/card";
 import CheckmarkGreenBgIcon from "@/assets/icons/checkmark-green-bg.svg";
 
+import { HomeButton } from "./components/home-button";
 import { LoginButton } from "./components/login-button";
 
 export default function Page() {
@@ -19,9 +20,7 @@ export default function Page() {
       </p>
       <div className="flex flex-col xs:flex-row gap-[15px] w-full max-w-[331px] xs:[&>*]:basis-[calc(50%-7.5px)]">
         <LoginButton />
-        <button className="btn btn-secondary sm:-order-1" type="button">
-          Go home
-        </button>
+        <HomeButton />
       </div>
     </Card>
   );

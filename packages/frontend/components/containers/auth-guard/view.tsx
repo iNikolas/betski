@@ -21,7 +21,6 @@ export function AuthGuard({
 
   if (
     !ready ||
-    (ready && authenticated && !user) ||
     (pathname.startsWith(routes.login) && authenticated) ||
     (pathname.startsWith(routes.admin) && !authenticated) ||
     (pathname.startsWith(routes.admin) &&

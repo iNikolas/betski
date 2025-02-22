@@ -22,7 +22,7 @@ export function LeaderboardTable({
     () =>
       mapTableData(
         data?.pages.reduce<LeaderboardPosition[]>(
-          (acc, val) => [...acc, ...val.top.data],
+          (acc, val) => [...acc, ...val.data],
           []
         ) ?? []
       ),
@@ -50,7 +50,7 @@ export function LeaderboardTable({
       rows={rows}
       {...props}
     >
-      <LeaderRecord data={data?.pages[0].top.data[0]} />
+      <LeaderRecord data={data?.pages[0].data[0]} />
     </Table>
   );
 }

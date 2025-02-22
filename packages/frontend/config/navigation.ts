@@ -22,6 +22,8 @@ export const routes = {
   promo: "/admin/promo",
 } as const;
 
+export const protectedRoutesList = [routes.profile, routes.referral] as const;
+
 export const guestRoutesList = [routes.login] as const;
 
 export const navigation = [
