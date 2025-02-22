@@ -8,9 +8,14 @@ const router = express.Router();
 
 router.get(
   "/",
-  AtGuard,
   validateGetTopUsers,
   catchAsyncErrors(leaderboardController.getTopUsers)
+);
+router.get(
+  "/user",
+  AtGuard,
+  validateGetTopUsers,
+  catchAsyncErrors(leaderboardController.getUserPosition)
 );
 router.get(
   "/:walletAddress",
