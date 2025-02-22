@@ -1,8 +1,8 @@
 import { LeaderboardPosition } from "@/entities/leaderboard";
-import { LeaderboardApiResponse } from "../types";
+import { UserLeaderboardApiResponse } from "../types";
 
 export function parseApiLeaderboardPosition(
-  data: LeaderboardApiResponse["thisUserPosition"]
+  data: UserLeaderboardApiResponse
 ): LeaderboardPosition {
   return {
     rank: data.position,
