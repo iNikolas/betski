@@ -8,10 +8,12 @@ import {
   useFirstShowStore,
   useNameValueStore,
 } from "../store";
+import { usePrivy } from "@privy-io/react-auth";
 
 export function useShow({ isSuccess }: { isSuccess: boolean }) {
   const [show, setShow] = React.useState(false);
 
+  const { authenticated } = usePrivy();
   const { firstShow, firstShowChanged } = useFirstShowStore();
   const { valueChanged: emailChanged } = useEmailValueStore();
   const { valueChanged: nameChanged } = useNameValueStore();
@@ -23,9 +25,9 @@ export function useShow({ isSuccess }: { isSuccess: boolean }) {
   React.useEffect(() => {
     let timer: NodeJS.Timeout;
 
-    if (firstShow && !isLoading) {
+    if (firstShow && !isLoading && authenticated) {
       timer = setTimeout(() => {
-        if (!profileDataRef.current?.email || !profileDataRef.current.name) {
+        if (!profileDataRef.current?.email || !profileDataRef.current?.name) {
           setShow(true);
           return;
         }
@@ -39,7 +41,7 @@ export function useShow({ isSuccess }: { isSuccess: boolean }) {
         clearTimeout(timer);
       }
     };
-  }, [firstShow, firstShowChanged, isLoading]);
+  }, [authenticated, firstShow, firstShowChanged, isLoading]);
 
   React.useLayoutEffect(() => {
     profileDataRef.current = data;
