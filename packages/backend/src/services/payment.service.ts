@@ -146,12 +146,42 @@ class PaymentService {
       txHash
     );
 
-    handlePaymentResult({ success: true, txHash }, payment, user, {
+    await handlePaymentResult({ success: true, txHash }, payment, user, {
       calculateStatistic,
       applyReferralReward,
     });
 
     return payment;
+  }
+
+  async revertPayment({
+    txHash,
+    calculateStatistic,
+    applyReferralReward,
+  }: {
+    txHash: string;
+    calculateStatistic: boolean;
+    applyReferralReward: boolean;
+  }) {
+    const payment = await paymentService.getPaymentByTxHash(txHash);
+
+    if (!payment) {
+      throw new Error(
+        `Did not find payment with hash ${txHash}. Please try again.`
+      );
+    }
+
+    const user = await userService.getUserById(String(payment.userId));
+
+    payment.betskiAmount = -payment.betskiAmount;
+    payment.usdAmount = -payment.usdAmount;
+
+    await handlePaymentResult({ success: true, txHash }, payment, user, {
+      calculateStatistic,
+      applyReferralReward,
+    });
+
+    await payment.deleteOne();
   }
 
   async createIntialPayment(

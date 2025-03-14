@@ -5,6 +5,7 @@ import { catchAsyncErrors } from "../middleware";
 import {
   applyPaymentValidator,
   createPaymentValidator,
+  revertPaymentValidator,
   submitSolTxValidator,
   validatePaginatedQueryParams,
 } from "../validators";
@@ -24,6 +25,13 @@ router.post(
   AdminGuard,
   applyPaymentValidator,
   catchAsyncErrors(paymentController.applyPayment)
+);
+router.post(
+  "/revert",
+  AtGuard,
+  AdminGuard,
+  revertPaymentValidator,
+  catchAsyncErrors(paymentController.revertPayment)
 );
 router.get(
   "/last-activities",
