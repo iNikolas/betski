@@ -10,6 +10,7 @@ import {
   applyPayment,
   buyTokens,
   getWaitingOrders,
+  revertPayment,
   sendSignedTx,
   updateCurrentSeedRound,
 } from "@/api/trading";
@@ -28,7 +29,7 @@ import {
 } from "@/app/(auth)/dashboard/store";
 import { routes } from "@/config/navigation";
 import { updateProfile } from "@/api/profile";
-import { ApplyPaymentData } from "@/entities/trading";
+import { ApplyPaymentData, RevertPaymentData } from "@/entities/trading";
 import { signExistingTransaction } from "@/utils/onchain";
 import { SeedRoundUpdateProperties } from "@/entities/stats";
 import { BalanceDetails, UserDetails } from "@/entities/profile";
@@ -208,6 +209,32 @@ export function useApplyPaymentMutation() {
       });
       showSuccessMessage("Transaction created successfully");
       valuesChanged(addTransactionDefaulsFormValues);
+    },
+    onError: showErrorMessage,
+  });
+
+  return mutation;
+}
+
+export function useRevertPaymentMutation() {
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationKey: ["revert-payment-mutation"],
+    mutationFn: async (data: RevertPaymentData) => {
+      const accessToken = getAccessToken();
+
+      await revertPayment({
+        accessToken,
+        ...data,
+      });
+    },
+
+    onSuccess: async () => {
+      queryClient.invalidateQueries({
+        queryKey: ["user-orders-by-wallet-address"],
+      });
+      showSuccessMessage("Transaction deleted successfully");
     },
     onError: showErrorMessage,
   });

@@ -5,6 +5,7 @@ export const headerKeysMap = {
   referrals: "referrals",
   amount: "amount",
   destinationAddress: "destination-address",
+  delete: "delete",
 } as const;
 
 export const header = [
@@ -33,6 +34,11 @@ export const header = [
   {
     key: headerKeysMap.destinationAddress,
     label: "Destination Wallet Address",
+    className: "text-end",
+  },
+  {
+    key: headerKeysMap.delete,
+    label: "Delete",
     className: "text-end text-primary/60",
   },
 ];

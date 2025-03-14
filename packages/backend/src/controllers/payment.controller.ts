@@ -4,6 +4,7 @@ import {
   IApplyPaymentDto,
   IAuthenticatedRequest,
   ICreatePaymentDto,
+  IRevertPaymentDto,
 } from "../@types";
 import { StatusCodes } from "http-status-codes";
 import userService from "../services/user.service";
@@ -70,6 +71,18 @@ class PaymentController {
     });
 
     res.status(StatusCodes.CREATED).json(result);
+  }
+
+  async revertPayment(req: Request, res: Response) {
+    const dto = req.body as IRevertPaymentDto;
+
+    await paymentService.revertPayment({
+      txHash: dto.transactionHash,
+      calculateStatistic: dto.calculateStatistic,
+      applyReferralReward: dto.applyReferralReward,
+    });
+
+    res.status(StatusCodes.OK).json({ success: true });
   }
 
   async submitSignedSolTx(req: Request, res: Response) {

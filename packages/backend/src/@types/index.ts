@@ -68,6 +68,12 @@ export interface IApplyPaymentDto extends ICreatePaymentDto {
   applyReferralReward: boolean;
 }
 
+export interface IRevertPaymentDto {
+  transactionHash: string;
+  calculateStatistic: boolean;
+  applyReferralReward: boolean;
+}
+
 export interface ICreatePromoDto {
   type: PromoType;
   title: string;

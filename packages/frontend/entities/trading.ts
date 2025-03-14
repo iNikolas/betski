@@ -5,13 +5,17 @@ export interface BuyTokensOrder {
   currency: string;
 }
 
-export interface ApplyPaymentData extends BuyTokensOrder {
-  wallet: string;
+export interface RevertPaymentData {
   transactionHash: string;
-  tokenPriceUsd: number;
   handlePaymentResult: boolean;
   handleReferralReward: boolean;
 }
+
+export type ApplyPaymentData = BuyTokensOrder &
+  RevertPaymentData & {
+    wallet: string;
+    tokenPriceUsd: number;
+  };
 
 export interface Currency {
   id: string;

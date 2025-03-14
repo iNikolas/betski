@@ -10,25 +10,29 @@ export const createPaymentValidator = [
   body("coinId").isMongoId().withMessage("Incorrect payment method"),
 ];
 
-export const applyPaymentValidator = [
-  ...createPaymentValidator,
-  body("walletAddress")
-    .isString()
-    .notEmpty()
-    .withMessage("Wallet Address must be a non-empty string"),
+export const revertPaymentValidator = [
   body("transactionHash")
     .isString()
     .notEmpty()
     .withMessage("Transaction Hash must be a non-empty string"),
-  body("tokenPriceUsd")
-    .isFloat({ min: 0 })
-    .withMessage("Token Price (Usd) must be a positive number"),
   body("calculateStatistic")
     .isBoolean()
     .withMessage("calculateStatistic must be a boolean"),
   body("applyReferralReward")
     .isBoolean()
     .withMessage("applyReferralReward must be a boolean"),
+];
+
+export const applyPaymentValidator = [
+  ...createPaymentValidator,
+  ...revertPaymentValidator,
+  body("walletAddress")
+    .isString()
+    .notEmpty()
+    .withMessage("Wallet Address must be a non-empty string"),
+  body("tokenPriceUsd")
+    .isFloat({ min: 0 })
+    .withMessage("Token Price (Usd) must be a positive number"),
 ];
 
 export const submitSolTxValidator = [

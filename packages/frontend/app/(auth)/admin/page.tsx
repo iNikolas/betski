@@ -15,10 +15,12 @@ import { PurchasedHistoryTable } from "./_components/purchased-history-table";
 import { SearchTransactionsInput } from "./_components/search-transactions-input";
 import { TotalAvailableTokensValue } from "./_components/total-available-tokens-value";
 import { TotalAvailableTokensUsdValue } from "./_components/total-available-tokens-usd-value";
+import { DeleteDataModal } from "./_components/delete-data-modal";
 
 export default function Page() {
   return (
     <div className="max-w-[1168px] mx-auto py-11">
+      <DeleteDataModal />
       <EditDataModal />
       <AdminNavigation />
       <section className="flex flex-wrap gap-[18px] sm:[&>*]:basis-[calc(50%_-_9px)] mb-8">

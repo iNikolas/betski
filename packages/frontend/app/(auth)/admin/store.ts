@@ -1,8 +1,15 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-import { AddTransactionFormValues, EditView } from "./types";
-import { addTransactionDefaulsFormValues } from "./_config/constants";
+import {
+  AddTransactionFormValues,
+  EditView,
+  RevertTransactionFormValues,
+} from "./types";
+import {
+  addTransactionDefaulsFormValues,
+  revertTransactionDefaulsFormValues,
+} from "./_config/constants";
 
 export const useEditViewModalStore = create<{
   view: EditView | null;
@@ -39,4 +46,20 @@ export const useAddTransactionFormValues = create<{
 }>((set, get) => ({
   values: addTransactionDefaulsFormValues,
   valuesChanged: (values) => set({ values: { ...get().values, ...values } }),
+}));
+
+export const useRevertTransactionFormValues = create<{
+  values: RevertTransactionFormValues;
+  valuesChanged: (values: Partial<RevertTransactionFormValues>) => void;
+}>((set, get) => ({
+  values: revertTransactionDefaulsFormValues,
+  valuesChanged: (values) => set({ values: { ...get().values, ...values } }),
+}));
+
+export const useSelectedTransactionHashStore = create<{
+  value: string;
+  valueChanged: (id: string) => void;
+}>((set) => ({
+  value: "",
+  valueChanged: (value) => set({ value }),
 }));

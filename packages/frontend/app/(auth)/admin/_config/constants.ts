@@ -1,6 +1,9 @@
 import { SeedRoundUpdateProperties } from "@/entities/stats";
 
-import { AddTransactionFormValues } from "../types";
+import {
+  AddTransactionFormValues,
+  RevertTransactionFormValues,
+} from "../types";
 
 export const editView: Record<string, SeedRoundUpdateProperties> = {
   totalSoldUsd: "totalTokens",
@@ -11,11 +14,15 @@ export const editView: Record<string, SeedRoundUpdateProperties> = {
   totalSupplyUsd: "totalSupplyUsd",
 } as const;
 
+export const revertTransactionDefaulsFormValues: RevertTransactionFormValues = {
+  handlePaymentResult: false,
+  applyReferralReward: false,
+};
+
 export const addTransactionDefaulsFormValues: AddTransactionFormValues = {
   amount: "",
   wallet: "",
   transactionHash: "",
   tokenPriceUsd: "",
-  handlePaymentResult: false,
-  applyReferralReward: false,
+  ...revertTransactionDefaulsFormValues,
 };
