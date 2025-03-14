@@ -7,6 +7,7 @@ import {
   Currency,
   Order,
   PurchaseRecord,
+  RevertPaymentData,
   TokenPurchaseData,
   Transaction,
 } from "@/entities/trading";
@@ -128,6 +129,25 @@ export async function applyPayment({
   return {
     ...parseApiOrderData(data),
   };
+}
+
+export async function revertPayment({
+  accessToken,
+  transactionHash,
+  handlePaymentResult,
+  handleReferralReward,
+}: RevertPaymentData & UserCredentials) {
+  await axios.post(
+    `${apiUrl}/payments/revert`,
+    {
+      transactionHash,
+      calculateStatistic: handlePaymentResult,
+      applyReferralReward: handleReferralReward,
+    },
+    {
+      headers: { Authorization: `Bearer ${accessToken}` },
+    }
+  );
 }
 
 export async function getOrderDetails({

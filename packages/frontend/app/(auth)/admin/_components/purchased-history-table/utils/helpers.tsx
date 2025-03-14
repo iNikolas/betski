@@ -10,10 +10,11 @@ import { Referrals } from "@/entities/referral";
 import { tablePageSize } from "@/config/constants";
 import { PurchaseRecord } from "@/entities/trading";
 import { TableProps } from "@/components/ui/table/types";
+import { LeaderboardPosition } from "@/entities/leaderboard";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 
+import { DeleteButton } from "../../delete-button";
 import { headerKeysMap } from "../config/constants";
-import { LeaderboardPosition } from "@/entities/leaderboard";
 
 export function mapTableData(
   data: PurchaseRecord[],
@@ -91,6 +92,11 @@ export function mapTableData(
           {shortenWalletAddress(item.destinationWalletAddress)}
         </p>
       ),
+      [headerKeysMap.delete]: (
+        <div className="flex justify-end min-w-[110px]">
+          <DeleteButton selectedTransactionHash={item.transactionHash} />
+        </div>
+      ),
     };
   });
 }
@@ -130,6 +136,11 @@ export function createSkeletonData(): TableProps["rows"] {
       [headerKeysMap.destinationAddress]: (
         <div className="flex justify-end min-w-[180px]">
           <TableSkeleton className="w-[74px]" />
+        </div>
+      ),
+      [headerKeysMap.delete]: (
+        <div className="flex justify-end min-w-[110px]">
+          <DeleteButton />
         </div>
       ),
     };

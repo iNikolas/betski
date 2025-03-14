@@ -4,11 +4,14 @@ import { editView } from "./_config/constants";
 
 export type EditView = ValueOf<typeof editView>;
 
-export interface AddTransactionFormValues {
+export interface RevertTransactionFormValues {
+  handlePaymentResult: boolean;
+  applyReferralReward: boolean;
+}
+
+export interface AddTransactionFormValues extends RevertTransactionFormValues {
   amount: string;
   wallet: string;
   transactionHash: string;
   tokenPriceUsd: string;
-  handlePaymentResult: boolean;
-  applyReferralReward: boolean;
 }
