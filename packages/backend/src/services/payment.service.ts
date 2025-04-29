@@ -41,7 +41,9 @@ class PaymentService {
 
       delete activeTimers[getIntevalKey(waitingOrder._id)];
       delete activeTimers[getTimeoutKey(waitingOrder._id)];
-    } catch (error) {}
+    } catch (error) {
+      console.log("Err creating payment: ", error, dto);
+    }
 
     const network = coin.isNative ? coin.nativeChain : Chain.BinanceSmartChain;
     if (!network) {
