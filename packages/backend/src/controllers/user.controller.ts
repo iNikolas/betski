@@ -40,7 +40,7 @@ class UserController {
       const userId = authenticatedRequest.user.id;
       const { name, email, discordAccount, referralCode } = req.body;
 
-      const user = (await UserService.getUser(userId)) as IUserDoc;
+      const user = (await UserService.getUser(userId)) as unknown as IUserDoc;
 
       if (user.discordAccount && discordAccount) {
         return res
@@ -78,7 +78,9 @@ class UserController {
         });
       }
 
-      const updatedUser = (await UserService.getUser(userId)) as IUserDoc;
+      const updatedUser = (await UserService.getUser(
+        userId
+      )) as unknown as IUserDoc;
 
       return res.json(updatedUser);
     } catch (error: any) {

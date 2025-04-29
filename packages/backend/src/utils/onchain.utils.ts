@@ -3,7 +3,6 @@ import * as bitcoin from "bitcoinjs-lib";
 import * as bip39 from "bip39";
 import { BIP32Factory } from "bip32";
 import * as ecc from "tiny-secp256k1";
-import { Seed, WalletServer } from "cardano-wallet-js";
 import { TronWeb } from "tronweb";
 import { Chain, envs, EVMProviders, solConnection } from "../constants";
 import axios from "axios";
@@ -48,11 +47,11 @@ export async function generateADAWallet() {
   const adaServer = "https://cardano-mainnet.blockfrost.io/api/v0";
   const projectId = "mainnetjbMSm7usvHBPiScwLZOHFKFYJSS8yzPx";
 
-  const walletServer = WalletServer.init(adaServer);
-  const recoveryPhrase = Seed.generateRecoveryPhrase();
-  const mnemonic_sentence = Seed.toMnemonicList(recoveryPhrase);
-  const passphrase = "betski123456654";
-  const name = "betski-wallet";
+  // const walletServer = WalletServer.init(adaServer);
+  // const recoveryPhrase = Seed.generateRecoveryPhrase();
+  // const mnemonic_sentence = Seed.toMnemonicList(recoveryPhrase);
+  // const passphrase = "betski123456654";
+  // const name = "betski-wallet";
 
   //   const wallet = await walletServer.createOrRestoreShelleyWallet(
   //     name,
