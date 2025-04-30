@@ -20,12 +20,12 @@ export function ReferralInput({
         Referral code <span className="text-primary/40">(optional)</span>
       </p>
       <Input
-        disabled={!data || !!data.referredBy}
+        disabled={!data}
         className="mb-0"
-        value={data?.referredBy || value}
-        {...(!data?.referredBy && {
+        value={value}
+        {...{
           onChange: (e) => valueChanged(e.target.value),
-        })}
+        }}
         placeholder="Paste code here"
         elementEnd={<ArrowEnterIcon />}
         {...props}
