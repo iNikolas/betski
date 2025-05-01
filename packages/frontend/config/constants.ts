@@ -10,7 +10,7 @@ export const showIntroModalDelayMs = 10 * 1000;
 
 export const tablePageSize = 10;
 
-export const dividentTokenPrice = 0.38;
+export const dividentTokenPrice = 0.038;
 
 export const tokenLaunchPrice = 0.06;
 

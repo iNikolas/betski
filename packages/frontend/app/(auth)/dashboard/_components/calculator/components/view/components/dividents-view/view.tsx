@@ -35,12 +35,12 @@ export function DividentsView() {
       />
       <InfoText>
         Input the amount of $BETSKI tokens to calculate the amount of USD
-        Dividends you will get over the course of 5 years
+        Dividends you will get over the course of 2 years
       </InfoText>
       <Result
         extra={
           <span className="text-[10px] opacity-50">
-            Projected Revenue Dividends (5 Year Total)
+            Projected 2 year Revenue Dividends (5 Year Total)
           </span>
         }
         isLoading={!data}
