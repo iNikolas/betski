@@ -81,7 +81,11 @@ export async function handlePaymentResult(
 
     betskiReward = payment.betskiAmount * multiplier;
 
-    user.promoBalance += betskiReward - payment.betskiAmount;
+    const betskiBonus = betskiReward - payment.betskiAmount;
+    
+    payment.betskiBonus = betskiBonus;
+
+    user.promoBalance += betskiBonus;
   }
 
   user.balance += betskiReward;

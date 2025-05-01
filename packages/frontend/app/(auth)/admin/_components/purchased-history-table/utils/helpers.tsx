@@ -81,6 +81,11 @@ export function mapTableData(
           item.amountTokens
         )} BETSKI`}</p>
       ),
+      [headerKeysMap.bonus]: (
+        <p className="text-end text-success min-w-[114px]">{`${formatNumber(
+          item.bonusTokens ?? 0
+        )} BETSKI`}</p>
+      ),
       [headerKeysMap.destinationAddress]: (
         <p
           onClick={() => {

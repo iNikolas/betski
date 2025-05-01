@@ -34,6 +34,7 @@ export interface PurchaseHistoryRecordApiResponse {
   amount: number;
   usdAmount: number;
   betskiAmount: number;
+  betskiBonus?: number;
   walletAddress: string;
   network: string;
   coinId: string;

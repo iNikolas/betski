@@ -4,6 +4,7 @@ export const headerKeysMap = {
   transactionHash: "tx-hash",
   referrals: "referrals",
   amount: "amount",
+  bonus: "bonus",
   destinationAddress: "destination-address",
   delete: "delete",
 } as const;
@@ -29,6 +30,11 @@ export const header = [
   {
     key: headerKeysMap.amount,
     label: "Amount Invested",
+    className: "text-end",
+  },
+  {
+    key: headerKeysMap.bonus,
+    label: "Bonus",
     className: "text-end",
   },
   {
