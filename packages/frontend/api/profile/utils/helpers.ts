@@ -29,6 +29,7 @@ export function parseApiPurchaseHistoryData(
       id: `${record.orderId}-${record._id}-page:${data.currentPage}`,
       amountUSD: record.usdAmount,
       amountTokens: record.betskiAmount,
+      bonusTokens: record.betskiBonus,
       createdAt: record.updatedAt ?? new Date().toISOString(),
       transactionHash: record.txHash ?? "",
       destinationWalletAddress: record.walletAddress,

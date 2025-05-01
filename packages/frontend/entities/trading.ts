@@ -35,6 +35,7 @@ export interface PurchaseRecord {
   id: string;
   amountUSD: number;
   amountTokens: number;
+  bonusTokens?: number;
   createdAt: string;
   transactionHash: string;
   destinationWalletAddress: string;
