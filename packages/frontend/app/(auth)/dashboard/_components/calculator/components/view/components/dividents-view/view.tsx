@@ -40,7 +40,7 @@ export function DividentsView() {
       <Result
         extra={
           <span className="text-[10px] opacity-50">
-            Projected 2 year Revenue Dividends (5 Year Total)
+            Projected 2 year Revenue Dividends (2 Year Total)
           </span>
         }
         isLoading={!data}

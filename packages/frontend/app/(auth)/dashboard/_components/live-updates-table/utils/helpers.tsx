@@ -6,9 +6,12 @@ import {
   formatNumber,
   getRankColor,
   shortenWalletAddress,
+  showSuccessMessage,
 } from "@/utils/helpers";
 
 import { headerKeysMap } from "../config/constants";
+
+import CopyFillIcon from "@/assets/icons/copy-fill.svg";
 
 export function mapTableData(data: Transaction[]): TableProps["rows"] {
   return data.map((item) => {
@@ -21,6 +24,16 @@ export function mapTableData(data: Transaction[]): TableProps["rows"] {
             style={{ backgroundColor: getRankColor(item.leaderboardPos) }}
           />
           {shortenWalletAddress(item.wallet)}
+          <button
+            className="btn btn-ghost p-0 min-h-0"
+            type="button"
+            onClick={() => {
+              navigator.clipboard.writeText(item.wallet ?? "");
+              showSuccessMessage("Wallet address copied");
+            }}
+          >
+            <CopyFillIcon />
+          </button>
         </div>
       ),
       [headerKeysMap.amount]: (
