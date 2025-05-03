@@ -50,7 +50,7 @@ export const socials = [
   },
   {
     name: "Instagram",
-    link: "https://www.instagram.com/betskicasino",
+    link: "https://www.instagram.com/betski",
     Icon: InstagramIcon,
   },
   {
