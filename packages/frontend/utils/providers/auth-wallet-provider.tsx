@@ -26,7 +26,7 @@ export function AuthWalletProvider({
           theme: "dark",
           walletChainType: "solana-only",
         },
-        loginMethods: ["wallet"],
+        loginMethods: ["wallet", 'email'],
         externalWallets: {
           solana: {
             connectors: solanaConnectors,
