@@ -23,7 +23,7 @@ export function LiveUpdatesTable({
         <div className="w-full flex items-center justify-between">
           <h5>Live updates:</h5>
           <p className="text-primary/40 text-[14px] leading-[1.25]">
-            Last {recentTransactionsAmount} activities
+            Last activities
           </p>
         </div>
       }
