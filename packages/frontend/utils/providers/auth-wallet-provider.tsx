@@ -32,7 +32,7 @@ export function AuthWalletProvider({
             connectors: solanaConnectors,
           },
         },
-          embeddedWallets: {createOnLogin: 'users-without-wallets'}
+          // embeddedWallets: {createOnLogin: 'users-without-wallets'}
       }}
     >
       {children}
