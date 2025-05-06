@@ -237,6 +237,7 @@ export async function getRecentTransactions(): Promise<Transaction[]> {
       id: `${transaction.account}-${transaction.amountReised}-${transaction.leaderboard.position}-${transaction.recentPurchases}-record-no-${index}`,
       wallet: transaction.account,
       amount: transaction.amountReised,
+      betskiBonus: transaction.betskiBonus,
       leaderboardPos: transaction.leaderboard.position,
       recentTokenPurchasesAmount: transaction.recentPurchases,
     }))

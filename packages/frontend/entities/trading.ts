@@ -27,6 +27,7 @@ export interface Transaction {
   id: string;
   wallet: string;
   amount: number;
+  betskiBonus?: number;
   leaderboardPos: number;
   recentTokenPurchasesAmount: number;
 }
