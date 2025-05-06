@@ -26,14 +26,13 @@ export function AuthWalletProvider({
           theme: "dark",
           walletChainType: "solana-only",
         },
-        // loginMethods: ["wallet", 'email'],
-        loginMethods: ["wallet"],
+        loginMethods: ["wallet", 'email'],
         externalWallets: {
           solana: {
             connectors: solanaConnectors,
           },
         },
-          // embeddedWallets: {createOnLogin: 'users-without-wallets'}
+          embeddedWallets: {createOnLogin: 'users-without-wallets'}
       }}
     >
       {children}
