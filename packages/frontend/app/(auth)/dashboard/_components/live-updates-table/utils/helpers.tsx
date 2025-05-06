@@ -39,9 +39,7 @@ export function mapTableData(data: Transaction[]): TableProps["rows"] {
       [headerKeysMap.amount]: (
         <span className="text-success">{`$${formatNumber(item.amount)}`}</span>
       ),
-      [headerKeysMap.bonus]: (
-        <span className="text-success">{`$${formatNumber(item.betskiBonus || 0)}`}</span>
-      ),
+      [headerKeysMap.bonus]: `${formatNumber(item.betskiBonus || 0)}`,
       [headerKeysMap.leaderboard]: (
         <span className="text-base-475">{item.leaderboardPos}</span>
       ),
