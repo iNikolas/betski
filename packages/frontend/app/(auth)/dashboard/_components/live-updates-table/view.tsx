@@ -5,7 +5,7 @@ import React from "react";
 import { cn } from "@/utils/helpers";
 import { Table } from "@/components/ui/table";
 import { ContentCard } from "@/components/ui/content-card";
-import { recentTransactionsAmount } from "@/config/constants";
+// import { recentTransactionsAmount } from "@/config/constants";
 import { useRecentTransactionsQueryData } from "@/utils/hooks/queries";
 
 import { header } from "./config/constants";
