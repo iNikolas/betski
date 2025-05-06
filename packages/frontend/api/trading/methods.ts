@@ -241,7 +241,7 @@ export async function getRecentTransactions(): Promise<Transaction[]> {
       leaderboardPos: transaction.leaderboard.position,
       recentTokenPurchasesAmount: transaction.recentPurchases,
     }))
-    .slice(0, recentTransactionsAmount);
+    // .slice(0, recentTransactionsAmount);
 }
 
 export async function getTokenPurchaseData(): Promise<TokenPurchaseData> {
