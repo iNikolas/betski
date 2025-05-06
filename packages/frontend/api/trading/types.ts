@@ -46,6 +46,7 @@ export interface BuyTokenApiResponse {
 export interface TransactionApiResponse {
   account: string;
   amountReised: number;
+  betskiBonus?: number;
   leaderboard: {
     position: number;
   } & LadderboardApiRecord;

@@ -256,7 +256,7 @@ class PaymentService {
       .sort({
         orderId: "desc",
       })
-      .limit(50)
+      // .limit(50)
       .populate<IUser>("userId")
       .lean();
 
@@ -270,6 +270,7 @@ class PaymentService {
           return {
             account: (p.userId as IUser).address,
             amountReised: p.usdAmount,
+            betskiBonus: p.betskiBonus,
             leaderboard,
             recentPurchases: p.betskiAmount,
           };
