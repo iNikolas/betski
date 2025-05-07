@@ -17,7 +17,7 @@ export function LoginButton({
       onClick={login}
       {...props}
     >
-      Connect Wallet
+      Login: Email or Wallet
     </button>
   );
 }

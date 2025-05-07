@@ -31,7 +31,7 @@ export function Header({
           <div className="flex gap-4">
             <Link href={`${routes.dashboard}#${buyTokenElementId}`}>
               <button type="button" className="btn btn-primary min-w-36">
-                Buy now
+                Login
               </button>
             </Link>
             <HamburgerButton className="xl:hidden" />
