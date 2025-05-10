@@ -9,11 +9,13 @@ import { MobileMenu } from "../mobile-menu";
 import { Statistic } from "./components/statistic";
 import { Navigation } from "./components/navigation";
 import { HamburgerButton } from "./components/hamburger-button";
+import {useUserWallertAddress} from "@/utils/hooks";
 
 export function Header({
   className,
   ...props
 }: React.HTMLAttributes<HTMLElement>) {
+  const address = useUserWallertAddress();
   return (
     <header
       className={cn(
@@ -29,9 +31,9 @@ export function Header({
         <div className="max-xs:w-full flex items-center justify-between max-xs:px-4">
           <Logo className="xs:hidden mt-2 mb-[9px] mx-2.5" />
           <div className="flex gap-4">
-            <Link href={`${routes.dashboard}#${buyTokenElementId}`}>
+            <Link href={address ? `${routes.dashboard}#${buyTokenElementId}` : `${routes.login}`}>
               <button type="button" className="btn btn-primary min-w-36">
-                Login
+                {address ? 'Buy token' : 'Login'}
               </button>
             </Link>
             <HamburgerButton className="xl:hidden" />
