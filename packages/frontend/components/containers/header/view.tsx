@@ -9,7 +9,6 @@ import { MobileMenu } from "../mobile-menu";
 import { Statistic } from "./components/statistic";
 import { Navigation } from "./components/navigation";
 import { HamburgerButton } from "./components/hamburger-button";
-import {useUserWallertAddress} from "@/utils/hooks";
 import {usePrivy} from "@privy-io/react-auth";
 
 export function Header({
