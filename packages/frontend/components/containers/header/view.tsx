@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 
@@ -9,13 +11,13 @@ import { MobileMenu } from "../mobile-menu";
 import { Statistic } from "./components/statistic";
 import { Navigation } from "./components/navigation";
 import { HamburgerButton } from "./components/hamburger-button";
-import {usePrivy} from "@privy-io/react-auth";
+import { usePrivy } from "@privy-io/react-auth";
 
 export function Header({
   className,
   ...props
 }: React.HTMLAttributes<HTMLElement>) {
-  const {authenticated} = usePrivy();
+  const { authenticated } = usePrivy();
   return (
     <header
       className={cn(
@@ -31,9 +33,15 @@ export function Header({
         <div className="max-xs:w-full flex items-center justify-between max-xs:px-4">
           <Logo className="xs:hidden mt-2 mb-[9px] mx-2.5" />
           <div className="flex gap-4">
-            <Link href={authenticated ? `${routes.dashboard}#${buyTokenElementId}` : `${routes.login}`}>
+            <Link
+              href={
+                authenticated
+                  ? `${routes.dashboard}#${buyTokenElementId}`
+                  : `${routes.login}`
+              }
+            >
               <button type="button" className="btn btn-primary min-w-36">
-                {authenticated ? 'Buy token' : 'Login'}
+                {authenticated ? "Buy token" : "Login"}
               </button>
             </Link>
             <HamburgerButton className="xl:hidden" />
